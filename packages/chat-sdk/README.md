@@ -1,15 +1,15 @@
-# @swalvo/chat
+# @livqeno/chat
 
 Livqeno's browser chat SDK — durable, ordered messaging with presence,
 typing indicators, read receipts, reactions, threads and attachments.
 Connect, send and receive without writing a line of WebSocket code.
 
-Part of [Livqeno](https://github.com/atulsinghhhh/swalvo-sdks), open-source real-time communication infrastructure.
+Part of [Livqeno](https://livqeno.com), managed real-time communication infrastructure.
 
 ## Install
 
 ```bash
-npm install @swalvo/chat
+npm install @livqeno/chat
 ```
 
 ## Use
@@ -18,7 +18,7 @@ The chat token is minted by your backend (`POST /v1/chat/tokens`) and is a
 separate credential from an RTC token — neither works on the other plane.
 
 ```ts
-import { createChatClient } from '@swalvo/chat';
+import { createChatClient } from '@livqeno/chat';
 
 const chat = createChatClient({
   token: grant.token,
@@ -73,16 +73,16 @@ Beyond messaging:
 
 `createChatClient`, `ChatClient`, `MessagesApi`, `AttachmentsApi`,
 `ModerationApi`, `Inbox`, `Outbox`, `MemoryOutboxStorage`,
-`LocalStorageOutboxStorage`, `compareSeq`, `isSwalvoChatError`, the error
+`LocalStorageOutboxStorage`, `compareSeq`, `isLivqenoChatError`, the error
 classes, and the message/presence/reaction/inbox types (plus
 `RecoverySummary` and `RoomRecoveryResult` for the `recovered` event).
 
 ## Documentation
 
-- [Chat SDK reference](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/sdk/chat.md)
-- [Chat overview](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/chat/overview.md) · [architecture](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/chat/architecture.md) · [WebSocket protocol](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/chat/websocket.md)
-- Presence · typing · read receipts · reactions · threads · attachments — one page each under [`docs/chat/`](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/docs/chat)
-- Runnable example: [`examples/chat`](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/examples/chat)
+- [Chat SDK reference](https://docs.livqeno.com/chat)
+- [Chat overview](https://docs.livqeno.com/chat) · [architecture](https://docs.livqeno.com/chat) · [WebSocket protocol](https://docs.livqeno.com/chat/websocket)
+- Presence · typing · read receipts · reactions · threads · attachments — one page each under [`docs/chat/`](https://docs.livqeno.com/chat)
+- Runnable example: [`examples/chat`](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/examples/chat)
 
 ## License
 

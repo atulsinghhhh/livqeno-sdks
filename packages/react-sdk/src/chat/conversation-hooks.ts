@@ -11,10 +11,10 @@ import type {
   InboxSnapshot,
   ModerationActionOptions,
   MyModerationState,
-  SwalvoChatError,
+  LivqenoChatError,
   SendMessageResult,
-} from '@swalvo/chat';
-import { useSwalvoChatStore } from './chat-context';
+} from '@livqeno/chat';
+import { useLivqenoChatStore } from './chat-context';
 import { useChatClient } from './chat-hooks';
 import {
   getConversationStore,
@@ -30,7 +30,7 @@ import {
  * Same rule as chat-hooks.ts: every hook reads one slice through
  * `useSyncExternalStore`, so an unread badge does not re-render on every
  * keystroke in the composer. They all take the `ChatClient` from the
- * nearest `<SwalvoChat>` / `<ChatProvider>`; none opens a connection.
+ * nearest `<LivqenoChat>` / `<ChatProvider>`; none opens a connection.
  */
 
 const EMPTY_INBOX: InboxSnapshot = { conversations: [], totalUnread: 0, loading: false, hasMore: false, loaded: false };
@@ -121,7 +121,7 @@ export interface UseConversationResult {
   messages: ConversationMessage[];
   loading: boolean;
   hasMore: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
   pinned: string[];
   loadOlder(): Promise<void>;
   /** Resolves `undefined` when the send was queued for reconnect rather than stored now. */
@@ -214,7 +214,7 @@ export function useRoomTyping(room: string | undefined): string[] {
  * `room`, the provider's room.
  */
 export function usePresenceCount(room?: string): number {
-  const providerStore = useSwalvoChatStore();
+  const providerStore = useLivqenoChatStore();
   const provider = useSyncExternalStore(
     room === undefined ? providerStore.subscribe : noopSubscribe,
     () => providerStore.getSnapshot(),

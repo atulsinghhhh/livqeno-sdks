@@ -1,9 +1,9 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type { ErrorDetail, ErrorSummary, ListErrorsParams } from '../types';
 
 /** Classified RTC errors. Never a raw SFU or coturn error code. See docs/error-codes.md. */
 export class ErrorsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   list(params: ListErrorsParams = {}): Promise<ErrorSummary[]> {
     return this.http.request<ErrorSummary[]>('/v1/errors', {

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:swalvo_rtc/swalvo_rtc.dart';
+import 'package:livqeno_rtc/livqeno_rtc.dart';
 
 import '../services/backend_client.dart';
 import '../services/diagnostic_log.dart';
@@ -23,11 +23,11 @@ class _RtcTabState extends State<RtcTab> {
   final _identity = TextEditingController(text: 'tester');
   final _room = TextEditingController(text: 'sdk-test-room');
 
-  Swalvo? _swalvo;
-  SwalvoRoom? _activeRoom;
-  StreamSubscription<SwalvoConnectionState>? _connSub;
-  StreamSubscription<SwalvoMediaState>? _mediaSub;
-  StreamSubscription<List<SwalvoParticipant>>? _participantSub;
+  Livqeno? _livqeno;
+  LivqenoRoom? _activeRoom;
+  StreamSubscription<LivqenoConnectionState>? _connSub;
+  StreamSubscription<LivqenoMediaState>? _mediaSub;
+  StreamSubscription<List<LivqenoParticipant>>? _participantSub;
   bool _busy = false;
   String? _error;
 
@@ -45,7 +45,7 @@ class _RtcTabState extends State<RtcTab> {
       _error = null;
     });
     try {
-      final permissions = await SwalvoPermissions.request();
+      final permissions = await LivqenoPermissions.request();
       widget.diagnostics.log(DiagnosticCategory.room, 'Permissions requested: $permissions');
 
       final session = await widget.backendClient.createSession(
@@ -53,8 +53,8 @@ class _RtcTabState extends State<RtcTab> {
         identity: _identity.text.trim(),
       );
 
-      final swalvo = Swalvo(token: session.rtcToken, endpoint: session.endpoint, iceServers: session.iceServers);
-      final room = await swalvo.join(session.roomName);
+      final livqeno = Livqeno(token: session.rtcToken, endpoint: session.endpoint, iceServers: session.iceServers);
+      final room = await livqeno.join(session.roomName);
 
       _connSub = room.connectionStateChanges.listen((state) {
         widget.diagnostics.log(DiagnosticCategory.connection, 'RTC connection state: ${state.name}');
@@ -70,15 +70,15 @@ class _RtcTabState extends State<RtcTab> {
       });
 
       if (!mounted) {
-        await swalvo.leave();
+        await livqeno.leave();
         return;
       }
 
       setState(() {
-        _swalvo = swalvo;
+        _livqeno = livqeno;
         _activeRoom = room;
       });
-    } on SwalvoException catch (error) {
+    } on LivqenoException catch (error) {
       widget.diagnostics.log(DiagnosticCategory.error, 'RTC join failed: ${error.message}');
       if (mounted) setState(() => _error = error.message);
     } catch (error) {
@@ -90,9 +90,9 @@ class _RtcTabState extends State<RtcTab> {
   }
 
   Future<void> _leave() async {
-    final swalvo = _swalvo;
+    final livqeno = _livqeno;
     final room = _activeRoom;
-    _swalvo = null;
+    _livqeno = null;
     _activeRoom = null;
     await _connSub?.cancel();
     await _mediaSub?.cancel();
@@ -100,8 +100,8 @@ class _RtcTabState extends State<RtcTab> {
     _connSub = null;
     _mediaSub = null;
     _participantSub = null;
-    if (swalvo != null) {
-      await swalvo.leave();
+    if (livqeno != null) {
+      await livqeno.leave();
       widget.diagnostics.log(DiagnosticCategory.room, 'Left RTC room.');
     }
     room?.dispose();
@@ -152,7 +152,7 @@ class _RtcTabState extends State<RtcTab> {
 class _RoomView extends StatelessWidget {
   const _RoomView({required this.room});
 
-  final SwalvoRoom room;
+  final LivqenoRoom room;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -169,7 +169,7 @@ class _RoomView extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: SwalvoVideoView(
+                      child: LivqenoVideoView(
                         participant: featured,
                         room: room,
                         placeholder: Center(
@@ -186,7 +186,7 @@ class _RoomView extends StatelessWidget {
                       top: 8,
                       width: 90,
                       height: 130,
-                      child: SwalvoVideoView(participant: local, room: room),
+                      child: LivqenoVideoView(participant: local, room: room),
                     ),
                   ],
                 ),

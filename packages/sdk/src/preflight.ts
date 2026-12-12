@@ -2,7 +2,7 @@ import { RTCError, type RTCErrorCode } from './errors';
 import { createLogger, type LogLevel, type Logger } from './logger';
 import { createCameraTrack, createMicrophoneTrack } from './internal/media/capture';
 import { listDevices } from './internal/devices/enumerate';
-import { SwalvoAdapter } from './internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from './internal/sfu/livqeno-adapter';
 import type { SdkConnectionState } from './internal/sfu/types';
 import {
   sampleFromReport,
@@ -142,7 +142,7 @@ export interface ConnectionTestDeps {
   createAdapter(
     logger: Logger,
   ): Pick<
-    SwalvoAdapter,
+    LivqenoAdapter,
     'connect' | 'disconnect' | 'publish' | 'ensureDataChannel' | 'getStatsReport' | 'connectionState' | 'on' | 'off'
   >;
   probeTurn(servers: RTCIceServer[], timeoutMs: number): Promise<boolean>;
@@ -154,7 +154,7 @@ export interface ConnectionTestDeps {
 }
 
 const defaultDeps: ConnectionTestDeps = {
-  createAdapter: (logger) => new SwalvoAdapter(logger, false, { adaptiveStream: false, autoSubscribe: false }),
+  createAdapter: (logger) => new LivqenoAdapter(logger, false, { adaptiveStream: false, autoSubscribe: false }),
   probeTurn,
   captureCamera: () => createCameraTrack(),
   captureMicrophone: () => createMicrophoneTrack(),

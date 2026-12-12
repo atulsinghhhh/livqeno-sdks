@@ -9,8 +9,8 @@ here. If an SDK problem looks like a platform issue, say so in the report.
 ## Getting set up
 
 ```bash
-git clone https://github.com/atulsinghhhh/swalvo-sdks.git
-cd swalvo-sdks
+git clone https://github.com/atulsinghhhh/livqeno-sdks.git
+cd livqeno-sdks
 pnpm install
 pnpm build && pnpm typecheck && pnpm test
 ```

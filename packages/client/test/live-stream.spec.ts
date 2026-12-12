@@ -1,6 +1,6 @@
 /**
  * `LiveStream.join()` calls the real `createRTCClient` and
- * `createChatClient` factories from `@swalvo/rtc` and `@swalvo/chat`,
+ * `createChatClient` factories from `@livqeno/rtc` and `@livqeno/chat`,
  * and those packages have their own suites covering what a real
  * join/connect does over the network.
  *
@@ -9,15 +9,15 @@
  * `leave()` call through to the right underlying method. Both packages are
  * mocked, so nothing here sits waiting on a real WebRTC connection.
  */
-import { createChatClient } from '@swalvo/chat';
-import { createRTCClient } from '@swalvo/rtc';
+import { createChatClient } from '@livqeno/chat';
+import { createRTCClient } from '@livqeno/rtc';
 import { LiveStream, joinLiveStream } from '../src/live/live-stream';
 import type { LiveStreamCredentials } from '../src/live/types';
 
-jest.mock('@swalvo/rtc', () => ({
+jest.mock('@livqeno/rtc', () => ({
   createRTCClient: jest.fn(),
 }));
-jest.mock('@swalvo/chat', () => ({
+jest.mock('@livqeno/chat', () => ({
   createChatClient: jest.fn(),
 }));
 
@@ -362,6 +362,20 @@ describe('LiveStream over HLS (BROADCAST viewers)', () => {
     await expect(LiveStream.join({ ...playbackViewer, playback: { url: null, status: 'STARTING' } })).rejects.toThrow(
       /acceptPlayback/,
     );
+  });
+
+  it("re-emits the player's end as playbackEnded, so an app can show an ended state", async () => {
+    const stream = await LiveStream.join(playbackViewer);
+    const seen: string[] = [];
+    (stream as unknown as { on: (e: string, h: (r: string) => void) => void }).on('playbackEnded', (reason) =>
+      seen.push(reason),
+    );
+
+    const playback = (stream as unknown as { playback: { onEnded?: (r: string) => void } }).playback;
+    playback.onEnded?.('ended');
+    playback.onEnded?.('unavailable');
+
+    expect(seen).toEqual(['ended', 'unavailable']);
   });
 
   it('an HLS viewer promoted on stage gets a room', async () => {

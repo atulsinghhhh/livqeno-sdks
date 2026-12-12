@@ -6,14 +6,14 @@ import { writeCliConfig } from '../../src/lib/cli-config.js';
 import { writeProjectConfig } from '../../src/lib/project-config.js';
 import { CliError } from '../../src/lib/errors.js';
 
-describe('resolveProjectId; precedence: --project flag > swalvo.json > global config', () => {
+describe('resolveProjectId; precedence: --project flag > livqeno.json > global config', () => {
   let configDir: string;
   let cwd: string;
   let originalCwd: string;
 
   beforeEach(async () => {
-    configDir = await mkdtemp(join(tmpdir(), 'swalvo-cli-home-'));
-    cwd = await mkdtemp(join(tmpdir(), 'swalvo-cli-cwd-'));
+    configDir = await mkdtemp(join(tmpdir(), 'livqeno-cli-home-'));
+    cwd = await mkdtemp(join(tmpdir(), 'livqeno-cli-cwd-'));
     process.env.SWALVO_CONFIG_DIR = configDir;
     originalCwd = process.cwd();
     process.chdir(cwd);
@@ -36,13 +36,13 @@ describe('resolveProjectId; precedence: --project flag > swalvo.json > global co
     await expect(resolveProjectId()).resolves.toBe('proj-global');
   });
 
-  it('prefers swalvo.json over the global config', async () => {
+  it('prefers livqeno.json over the global config', async () => {
     await writeCliConfig({ apiUrl: 'http://x', currentProject: 'proj-global' });
     await writeProjectConfig({ project: 'proj-local' });
     await expect(resolveProjectId()).resolves.toBe('proj-local');
   });
 
-  it('an explicit --project flag overrides both swalvo.json and the global config', async () => {
+  it('an explicit --project flag overrides both livqeno.json and the global config', async () => {
     await writeCliConfig({ apiUrl: 'http://x', currentProject: 'proj-global' });
     await writeProjectConfig({ project: 'proj-local' });
     await expect(resolveProjectId('proj-explicit')).resolves.toBe('proj-explicit');

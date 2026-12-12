@@ -1,12 +1,12 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import type { LiveStream, LiveStreamRole } from '@swalvo/live';
+import type { LiveStream, LiveStreamRole } from '@livqeno/live';
 
-export type SwalvoLiveStreamStatus = 'connecting' | 'ready' | 'failed';
+export type LivqenoLiveStreamStatus = 'connecting' | 'ready' | 'failed';
 
-export interface SwalvoLiveStreamContextValue {
-  status: SwalvoLiveStreamStatus;
+export interface LivqenoLiveStreamContextValue {
+  status: LivqenoLiveStreamStatus;
   streamId: string;
   role: LiveStreamRole;
   /** `true` for HOST and CO_HOST. The SDK never infers this; it's only ever what the credentials said. */
@@ -18,13 +18,13 @@ export interface SwalvoLiveStreamContextValue {
   react(emoji: string): Promise<void>;
 }
 
-export const SwalvoLiveStreamContext = createContext<SwalvoLiveStreamContextValue | null>(null);
+export const LivqenoLiveStreamContext = createContext<LivqenoLiveStreamContextValue | null>(null);
 
-export function useSwalvoLiveStreamContext(): SwalvoLiveStreamContextValue {
-  const value = useContext(SwalvoLiveStreamContext);
+export function useLivqenoLiveStreamContext(): LivqenoLiveStreamContextValue {
+  const value = useContext(LivqenoLiveStreamContext);
   if (!value) {
     throw new Error(
-      '@swalvo/react Live Streaming hooks must be used inside a <SwalvoLiveStream>; see docs/sdk/react.md#live-streaming.',
+      '@livqeno/react Live Streaming hooks must be used inside a <LivqenoLiveStream>; see docs/sdk/react.md#live-streaming.',
     );
   }
   return value;

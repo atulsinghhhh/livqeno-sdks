@@ -1,14 +1,14 @@
 # Livqeno — video call with a chat panel
 
-`@swalvo/rtc` and `@swalvo/chat` on the same screen, doing different jobs.
+`@livqeno/rtc` and `@livqeno/chat` on the same screen, doing different jobs.
 
 ```
 ┌─────────────────────────────────────────┐
-│                Swalvo Room                │
+│                Livqeno Room                │
 ├──────────────────────┬──────────────────┤
 │                      │      Chat        │
 │       Video          │                  │
-│   (@swalvo/rtc)          │  alice: Hello    │
+│   (@livqeno/rtc)          │  alice: Hello    │
 │                      │  bob:   Hi       │
 │                      │                  │
 │  [camera] [mute]     │  [ message… ]    │
@@ -27,11 +27,11 @@ So Livqeno keeps them separate:
 
 | | Video | Chat |
 | --- | --- | --- |
-| SDK | `@swalvo/rtc` | `@swalvo/chat` |
+| SDK | `@livqeno/rtc` | `@livqeno/chat` |
 | Transport | WebRTC via Livqeno's SFU | WebSocket |
 | Token | RTC token (`aud: raven-rtc`) | Chat token (`aud: raven-chat`) |
 | Durability | none — media is live or gone | Postgres |
-| Provider | `<SwalvoRoom>` | `<SwalvoChat>` |
+| Provider | `<LivqenoRoom>` | `<LivqenoChat>` |
 
 The practical payoff: **either half can fail without the other noticing.** Kill
 the SFU container and the chat panel keeps working. Restart the Livqeno API
@@ -52,8 +52,8 @@ an API key from the project's API Keys tab.
 cd examples/rtc-chat
 npm install
 
-# Terminal 1 — backend (holds SWALVO_API_KEY, mints both tokens)
-SWALVO_API_KEY=rvk_xxx.yyy SWALVO_API_URL=https://api.livqeno.com npm run server
+# Terminal 1 — backend (holds LIVQENO_API_KEY, mints both tokens)
+LIVQENO_API_KEY=rvk_xxx.yyy LIVQENO_API_URL=https://api.livqeno.com npm run server
 
 # Terminal 2 — frontend
 npm run dev
@@ -64,8 +64,8 @@ identities, and allow camera/microphone access.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `SWALVO_API_KEY` | *(required)* | Project API key. Backend only. |
-| `SWALVO_API_URL` | `http://localhost:4100` | Livqeno Control API base URL. Set this to `https://api.livqeno.com` to use hosted Livqeno Cloud — the `localhost:4100` default only exists as a fallback for developers running Livqeno's own backend locally. |
+| `LIVQENO_API_KEY` | *(required)* | Project API key. Backend only. |
+| `LIVQENO_API_URL` | `http://localhost:4100` | Livqeno Control API base URL. Set this to `https://api.livqeno.com` to use hosted Livqeno Cloud — the `localhost:4100` default only exists as a fallback for developers running Livqeno's own backend locally. |
 | `PORT` | `8789` | Port for this example's backend. |
 
 ## Things worth trying
@@ -89,8 +89,8 @@ different audiences, so a leak on one plane doesn't compromise the other.
 
 ```js
 const [rtc, chat] = await Promise.all([
-  swalvo.tokens.create({ room: room.id, identity, permissions: { ... } }),
-  swalvo.chat.createToken({ userId: identity, conversations: [conversation.publicId] }),
+  livqeno.tokens.create({ room: room.id, identity, permissions: { ... } }),
+  livqeno.chat.createToken({ userId: identity, conversations: [conversation.publicId] }),
 ]);
 ```
 

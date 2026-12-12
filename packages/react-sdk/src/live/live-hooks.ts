@@ -1,24 +1,24 @@
 'use client';
 
-import type { LiveStream, LiveStreamRole } from '@swalvo/live';
+import type { LiveStream, LiveStreamRole } from '@livqeno/live';
 import { useCamera, useMicrophone } from '../hooks';
-import { useSwalvoLiveStreamContext, type SwalvoLiveStreamStatus } from './live-context';
+import { useLivqenoLiveStreamContext, type LivqenoLiveStreamStatus } from './live-context';
 
 /**
- * Live Streaming hooks for `@swalvo/react`.
+ * Live Streaming hooks for `@livqeno/react`.
  *
  * You'll notice there's no `useLiveStreamParticipants()` or
  * `useLiveStreamChat()`. That's deliberate. A stream's participants and
- * chat are a `@swalvo/rtc` roster and a `@swalvo/chat` conversation
+ * chat are a `@livqeno/rtc` roster and a `@livqeno/chat` conversation
  * like any other, so `useParticipants()`, `useMessages()`,
- * `useReactions()` and every other existing `@swalvo/react` hook already
- * work inside a `<SwalvoLiveStream>`. Adding parallel names for the same
+ * `useReactions()` and every other existing `@livqeno/react` hook already
+ * work inside a `<LivqenoLiveStream>`. Adding parallel names for the same
  * data is exactly the "separate chat/RTC implementation for streaming" the
  * spec tells us not to build.
  */
 
 export interface UseLiveStreamResult {
-  status: SwalvoLiveStreamStatus;
+  status: LivqenoLiveStreamStatus;
   streamId: string;
   role: LiveStreamRole;
   isHost: boolean;
@@ -30,17 +30,17 @@ export interface UseLiveStreamResult {
 
 /** The full picture: connection status, role, and the two actions every stream wants. */
 export function useLiveStream(): UseLiveStreamResult {
-  return useSwalvoLiveStreamContext();
+  return useLivqenoLiveStreamContext();
 }
 
 export function useLiveStreamRole(): { role: LiveStreamRole; isHost: boolean } {
-  const { role, isHost } = useSwalvoLiveStreamContext();
+  const { role, isHost } = useLivqenoLiveStreamContext();
   return { role, isHost };
 }
 
 /** The underlying `LiveStream`, once joined, for whatever the hooks don't cover. */
 export function useLiveStreamClient(): LiveStream | undefined {
-  return useSwalvoLiveStreamContext().stream;
+  return useLivqenoLiveStreamContext().stream;
 }
 
 export interface UseLiveStreamHostResult extends UseLiveStreamResult {

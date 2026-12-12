@@ -1,6 +1,6 @@
 # Livqeno Chat example
 
-A working chat client built on `@swalvo/chat` and `@swalvo/react`. Every message you
+A working chat client built on `@livqeno/chat` and `@livqeno/react`. Every message you
 see came out of Postgres and arrived over a real WebSocket — there is no mock
 message array anywhere in this example.
 
@@ -20,10 +20,10 @@ It demonstrates:
 ## Architecture
 
 ```
-Browser (@swalvo/chat)          Your backend (@swalvo/server)         Swalvo
+Browser (@livqeno/chat)          Your backend (@livqeno/server)         Livqeno
         │                              │                              │
         │  POST /api/chat/token        │                              │
-        ├─────────────────────────────►│  swalvo.chat.createToken()   │
+        ├─────────────────────────────►│  livqeno.chat.createToken()   │
         │                              ├─────────────────────────────►│
         │       short-lived token      │◄─────────────────────────────┤
         │◄─────────────────────────────┤                              │
@@ -32,7 +32,7 @@ Browser (@swalvo/chat)          Your backend (@swalvo/server)         Swalvo
         ├────────────────────────────────────────────────────────────►│
 ```
 
-`SWALVO_API_KEY` never leaves the backend. The browser only ever holds a token
+`LIVQENO_API_KEY` never leaves the backend. The browser only ever holds a token
 that expires, is scoped to one user, and can be revoked.
 
 ## Running it
@@ -48,7 +48,7 @@ cd examples/chat
 npm install
 
 # Terminal 1 — the backend that holds the API key
-SWALVO_API_KEY=rvk_xxx.yyy SWALVO_API_URL=https://api.livqeno.com npm run server
+LIVQENO_API_KEY=rvk_xxx.yyy LIVQENO_API_URL=https://api.livqeno.com npm run server
 
 # Terminal 2 — the frontend
 npm run dev
@@ -62,9 +62,9 @@ other.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `SWALVO_API_KEY` | *(required)* | Project API key. Backend only. |
-| `SWALVO_API_URL` | `http://localhost:4100` | Livqeno Control API base URL. Set this to `https://api.livqeno.com` to use hosted Livqeno Cloud — the `localhost:4100` default only exists as a fallback for developers running Livqeno's own backend locally. |
-| `SWALVO_CHAT_ROOM` | `example-chat` | Conversation name. Created on first run. |
+| `LIVQENO_API_KEY` | *(required)* | Project API key. Backend only. |
+| `LIVQENO_API_URL` | `http://localhost:4100` | Livqeno Control API base URL. Set this to `https://api.livqeno.com` to use hosted Livqeno Cloud — the `localhost:4100` default only exists as a fallback for developers running Livqeno's own backend locally. |
+| `LIVQENO_CHAT_ROOM` | `example-chat` | Conversation name. Created on first run. |
 | `PORT` | `8788` | Port for this example's backend. |
 
 ## Things worth trying

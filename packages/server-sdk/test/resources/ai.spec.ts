@@ -1,12 +1,12 @@
 import { AgentsResource, TranscriptionsResource } from '../../src/resources/ai';
-import type { SwalvoHttpClient } from '../../src/http-client';
+import type { LivqenoHttpClient } from '../../src/http-client';
 
 const httpMock = () => ({ request: jest.fn().mockResolvedValue(undefined) });
 
 describe('TranscriptionsResource', () => {
   it('starts, reads, stops and exports with the contract paths', async () => {
     const http = httpMock();
-    const trx = new TranscriptionsResource(http as unknown as SwalvoHttpClient);
+    const trx = new TranscriptionsResource(http as unknown as LivqenoHttpClient);
 
     await trx.start('r1', { language: 'en', providerKeys: { deepgram: 'k' } });
     await trx.get('r1');
@@ -32,7 +32,7 @@ describe('TranscriptionsResource', () => {
 describe('AgentsResource', () => {
   it('maps every agent call onto its route', async () => {
     const http = httpMock();
-    const agents = new AgentsResource(http as unknown as SwalvoHttpClient);
+    const agents = new AgentsResource(http as unknown as LivqenoHttpClient);
 
     await agents.create('r1', { name: 'Bot', instructions: 'Be nice' });
     await agents.list('r1');

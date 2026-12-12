@@ -1,4 +1,4 @@
-import type { SwalvoChatError } from '../errors';
+import type { LivqenoChatError } from '../errors';
 import type { Logger } from '../logger';
 import { parseSeq } from './seq';
 
@@ -51,7 +51,7 @@ export interface EventCatchUpResult {
   applied: number;
   /** The resume point had aged out of the log and history was re-read instead. */
   expired: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
 }
 
 interface RoomSequence {
@@ -250,7 +250,7 @@ export class EventSequencer {
         page = await this.deps.fetchEvents(room, after.toString(), EVENT_PAGE_SIZE);
         attempt = 0;
       } catch (error) {
-        const chatError = error as SwalvoChatError;
+        const chatError = error as LivqenoChatError;
         if (chatError?.code === 'EVENTS_EXPIRED') {
           this.deps.logger.warn(`event log for ${room} no longer reaches ${after}; re-reading history`);
           // The resume point is useless now. Whatever is held becomes the
@@ -259,7 +259,7 @@ export class EventSequencer {
           try {
             await this.deps.onExpired(room);
           } catch (resyncError) {
-            return { room, applied, expired: true, error: resyncError as SwalvoChatError };
+            return { room, applied, expired: true, error: resyncError as LivqenoChatError };
           }
           return { room, applied, expired: true };
         }

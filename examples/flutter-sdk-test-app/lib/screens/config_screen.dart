@@ -7,7 +7,7 @@ import '../services/diagnostic_log.dart';
 enum ConnectionStatus { notConfigured, checking, connected, error }
 
 /// Where a developer points the app at their own dev-helper backend and,
-/// optionally, hands it a Swalvo API key to hold for this session.
+/// optionally, hands it a Livqeno API key to hold for this session.
 ///
 /// The API key field exists to satisfy "configure the API key in the app"
 /// — but the key is relayed once to the backend's `/api/configure` and
@@ -34,9 +34,9 @@ class ConfigScreen extends StatefulWidget {
 class _ConfigScreenState extends State<ConfigScreen> {
   final _apiKey = TextEditingController();
   // http://localhost:4100 is apps/api's own default dev port (and
-  // @swalvo/server's default baseUrl for local development) — there is no
-  // hosted Swalvo Cloud for this repo to point at instead.
-  final _swalvoBaseUrl = TextEditingController(text: 'http://localhost:4100');
+  // @livqeno/server's default baseUrl for local development) — there is no
+  // hosted Livqeno Cloud for this repo to point at instead.
+  final _livqenoBaseUrl = TextEditingController(text: 'http://localhost:4100');
   late final TextEditingController _backendUrl = TextEditingController(text: widget.config.backendUrl);
 
   ConnectionStatus _status = ConnectionStatus.notConfigured;
@@ -46,7 +46,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
   @override
   void dispose() {
     _apiKey.dispose();
-    _swalvoBaseUrl.dispose();
+    _livqenoBaseUrl.dispose();
     _backendUrl.dispose();
     super.dispose();
   }
@@ -63,8 +63,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
     try {
       final apiKey = _apiKey.text.trim();
       if (apiKey.isNotEmpty) {
-        final swalvoBaseUrl = _swalvoBaseUrl.text.trim();
-        await client.configure(apiKey: apiKey, swalvoBaseUrl: swalvoBaseUrl.isEmpty ? null : swalvoBaseUrl);
+        final livqenoBaseUrl = _livqenoBaseUrl.text.trim();
+        await client.configure(apiKey: apiKey, livqenoBaseUrl: livqenoBaseUrl.isEmpty ? null : livqenoBaseUrl);
         widget.diagnostics.log(
           DiagnosticCategory.connection,
           'Relayed API key to dev-helper backend at ${widget.config.backendUrl}.',
@@ -78,13 +78,13 @@ class _ConfigScreenState extends State<ConfigScreen> {
       if (!health.configured) {
         throw BackendException(
           'Backend is reachable but has no API key yet. Enter one above, or set '
-          'SWALVO_API_KEY on the backend and restart it.',
+          'LIVQENO_API_KEY on the backend and restart it.',
         );
       }
 
       widget.diagnostics.log(
         DiagnosticCategory.connection,
-        'Connected to dev-helper backend (Swalvo base URL: ${health.baseUrl ?? 'default'}).',
+        'Connected to dev-helper backend (Livqeno base URL: ${health.baseUrl ?? 'default'}).',
       );
 
       if (!mounted) return;
@@ -105,14 +105,14 @@ class _ConfigScreenState extends State<ConfigScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Swalvo SDK Test App')),
+        appBar: AppBar(title: const Text('Livqeno SDK Test App')),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'This app never ships a Swalvo API key. The key below is sent once, '
+                'This app never ships a Livqeno API key. The key below is sent once, '
                 "directly from this device to the dev-helper backend you run yourself "
                 "(server.mjs), which holds it in memory and mints short-lived tokens. "
                 'A key embedded in a distributed app binary is extractable — a '
@@ -121,17 +121,17 @@ class _ConfigScreenState extends State<ConfigScreen> {
                 style: TextStyle(color: Colors.orangeAccent, fontSize: 13),
               ),
               const SizedBox(height: 24),
-              SegmentedButton<SwalvoEnvironment>(
+              SegmentedButton<LivqenoEnvironment>(
                 segments: const [
-                  ButtonSegment(value: SwalvoEnvironment.local, label: Text('Local backend')),
-                  ButtonSegment(value: SwalvoEnvironment.deployed, label: Text('Deployed backend')),
+                  ButtonSegment(value: LivqenoEnvironment.local, label: Text('Local backend')),
+                  ButtonSegment(value: LivqenoEnvironment.deployed, label: Text('Deployed backend')),
                 ],
                 selected: {widget.config.environment},
                 onSelectionChanged: (selection) {
                   final env = selection.first;
                   setState(() {
                     widget.config.setEnvironment(env);
-                    if (env == SwalvoEnvironment.local) {
+                    if (env == LivqenoEnvironment.local) {
                       _backendUrl.text = 'http://localhost:8792';
                     }
                   });
@@ -151,15 +151,15 @@ class _ConfigScreenState extends State<ConfigScreen> {
                 key: const Key('apiKeyField'),
                 controller: _apiKey,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Swalvo API key (dev only — never persisted)'),
+                decoration: const InputDecoration(labelText: 'Livqeno API key (dev only — never persisted)'),
               ),
               const SizedBox(height: 12),
               TextField(
-                key: const Key('swalvoBaseUrlField'),
-                controller: _swalvoBaseUrl,
+                key: const Key('livqenoBaseUrlField'),
+                controller: _livqenoBaseUrl,
                 decoration: const InputDecoration(
-                  labelText: 'Swalvo API base URL',
-                  helperText: "Your own running apps/api — there is no hosted Swalvo Cloud.",
+                  labelText: 'Livqeno API base URL',
+                  helperText: "Your own running apps/api — there is no hosted Livqeno Cloud.",
                 ),
               ),
               const SizedBox(height: 24),

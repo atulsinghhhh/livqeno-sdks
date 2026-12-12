@@ -1,4 +1,4 @@
-import { SwalvoChatError } from '../errors';
+import { LivqenoChatError } from '../errors';
 import type { Logger } from '../logger';
 import type { ChatMessage, MessagePage } from '../types';
 
@@ -35,7 +35,7 @@ export interface RoomRecoveryResult {
    * newest page instead, so messages before it were skipped.
    */
   gap: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
 }
 
 /**
@@ -212,7 +212,7 @@ export class RecoveryTracker {
         page = await this.deps.listMessages({ room, after: cursor, limit: RECOVERY_PAGE_SIZE });
         attempt = 0;
       } catch (error) {
-        const chatError = error as SwalvoChatError;
+        const chatError = error as LivqenoChatError;
 
         if (chatError?.code === 'INVALID_CURSOR') {
           // The resume point is unusable — a corrupted value, or one from
@@ -246,7 +246,7 @@ export class RecoveryTracker {
 
       // History comes back newest-first. Deliver oldest-first so a
       // sender's messages reach the application in the order they were
-      // sent, which is the ordering Swalvo actually promises.
+      // sent, which is the ordering Livqeno actually promises.
       for (const message of [...page.data].reverse()) {
         if (this.accept(message)) {
           this.deps.deliver(message);

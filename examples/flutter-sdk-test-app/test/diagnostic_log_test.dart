@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swalvo_sdk_test_app/services/diagnostic_log.dart';
+import 'package:livqeno_sdk_test_app/services/diagnostic_log.dart';
 
 void main() {
   group('redactSecrets', () {

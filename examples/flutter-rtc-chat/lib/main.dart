@@ -3,13 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:swalvo_chat/swalvo_chat.dart';
-import 'package:swalvo_rtc/swalvo_rtc.dart';
+import 'package:livqeno_chat/livqeno_chat.dart';
+import 'package:livqeno_rtc/livqeno_rtc.dart';
 
-/// A Swalvo video call with a chat panel, in Flutter.
+/// A Livqeno video call with a chat panel, in Flutter.
 ///
-/// Everything is real: WebRTC media through Swalvo's SFU, messages through
-/// Swalvo Chat into Postgres. No mock participants, no fake message list
+/// Everything is real: WebRTC media through Livqeno's SFU, messages through
+/// Livqeno Chat into Postgres. No mock participants, no fake message list
 /// (spec §11).
 ///
 /// Devices on the same Wi-Fi should point this at the host machine's LAN
@@ -19,14 +19,14 @@ const String backendUrl = String.fromEnvironment(
   defaultValue: 'http://localhost:8791',
 );
 
-void main() => runApp(const SwalvoExampleApp());
+void main() => runApp(const LivqenoExampleApp());
 
-class SwalvoExampleApp extends StatelessWidget {
-  const SwalvoExampleApp({super.key});
+class LivqenoExampleApp extends StatelessWidget {
+  const LivqenoExampleApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Swalvo',
+        title: 'Livqeno',
         theme: ThemeData.dark(useMaterial3: true),
         home: const JoinScreen(),
       );
@@ -59,7 +59,7 @@ class Session {
       chatRoomId: chat['roomId'] as String,
       iceServers: (rtc['iceServers'] as List<dynamic>? ?? const [])
           .map((value) =>
-              SwalvoIceServer.fromJson(value as Map<String, dynamic>))
+              LivqenoIceServer.fromJson(value as Map<String, dynamic>))
           .toList(growable: false),
     );
   }
@@ -71,7 +71,7 @@ class Session {
   final String chatToken;
   final String chatApiUrl;
   final String chatRoomId;
-  final List<SwalvoIceServer> iceServers;
+  final List<LivqenoIceServer> iceServers;
 }
 
 class JoinScreen extends StatefulWidget {
@@ -101,7 +101,7 @@ class _JoinScreenState extends State<JoinScreen> {
     });
 
     try {
-      // The app authenticates against its OWN backend. A Swalvo API key
+      // The app authenticates against its OWN backend. A Livqeno API key
       // never exists on the device (spec §15).
       final response = await http.post(
         Uri.parse('$backendUrl/api/session'),
@@ -139,7 +139,7 @@ class _JoinScreenState extends State<JoinScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Swalvo', style: TextStyle(fontSize: 32)),
+                const Text('Livqeno', style: TextStyle(fontSize: 32)),
                 const SizedBox(height: 8),
                 const Text('Video and chat, on the same screen.'),
                 const SizedBox(height: 24),
@@ -178,11 +178,11 @@ class CallScreen extends StatefulWidget {
 }
 
 class _CallScreenState extends State<CallScreen> {
-  Swalvo? _swalvo;
-  SwalvoRoom? _room;
-  SwalvoChat? _chat;
+  Livqeno? _livqeno;
+  LivqenoRoom? _room;
+  LivqenoChat? _chat;
 
-  final _messages = <SwalvoMessage>[];
+  final _messages = <LivqenoMessage>[];
   final _composer = TextEditingController();
   final _typingUsers = <String>{};
 
@@ -200,8 +200,8 @@ class _CallScreenState extends State<CallScreen> {
     _composer.dispose();
     // Order matters: leave the room, then tear down chat. Both hold
     // native resources that outlive the widget if not released.
-    final swalvo = _swalvo;
-    if (swalvo != null) unawaited(swalvo.leave());
+    final livqeno = _livqeno;
+    if (livqeno != null) unawaited(livqeno.leave());
     _chat?.dispose();
     _room?.dispose();
     super.dispose();
@@ -213,16 +213,16 @@ class _CallScreenState extends State<CallScreen> {
     try {
       // Prompt before joining. Discovering a refused camera mid-call is a
       // worse experience than being asked up front.
-      await SwalvoPermissions.request();
+      await LivqenoPermissions.request();
 
-      final swalvo = Swalvo(
+      final livqeno = Livqeno(
         token: session.rtcToken,
         endpoint: session.endpoint,
         iceServers: session.iceServers,
       );
-      final room = await swalvo.join(session.roomName);
+      final room = await livqeno.join(session.roomName);
 
-      final chat = SwalvoChat(
+      final chat = LivqenoChat(
         token: session.chatToken,
         apiUrl: session.chatApiUrl,
       );
@@ -254,22 +254,22 @@ class _CallScreenState extends State<CallScreen> {
       if (!mounted) {
         // The screen went away while connecting. Release everything
         // instead of leaving a call running behind a dismissed route.
-        await swalvo.leave();
+        await livqeno.leave();
         chat.dispose();
         return;
       }
 
       setState(() {
-        _swalvo = swalvo;
+        _livqeno = livqeno;
         _room = room;
         _chat = chat;
         _messages
           ..clear()
           ..addAll(history.messages.reversed);
       });
-    } on SwalvoException catch (error) {
+    } on LivqenoException catch (error) {
       if (mounted) setState(() => _error = error.message);
-    } on SwalvoChatException catch (error) {
+    } on LivqenoChatException catch (error) {
       // Chat failing must not take the call down with it.
       debugPrint('[example] chat unavailable: ${error.message}');
     }
@@ -282,7 +282,7 @@ class _CallScreenState extends State<CallScreen> {
 
     _composer.clear();
     await chat.stopTyping();
-    // Completes once Swalvo has durably stored it; the message itself
+    // Completes once Livqeno has durably stored it; the message itself
     // arrives through the normal stream.
     await chat.send(text);
   }
@@ -332,7 +332,7 @@ class _CallScreenState extends State<CallScreen> {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: SwalvoVideoView(
+                      child: LivqenoVideoView(
                         participant: featured,
                         room: room,
                         placeholder: Center(
@@ -351,7 +351,7 @@ class _CallScreenState extends State<CallScreen> {
                       height: 140,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: SwalvoVideoView(
+                        child: LivqenoVideoView(
                           participant: room.localParticipant,
                           room: room,
                         ),
@@ -458,7 +458,7 @@ class _CallScreenState extends State<CallScreen> {
         ),
       );
 
-  Widget _buildControls(SwalvoRoom room) {
+  Widget _buildControls(LivqenoRoom room) {
     final local = room.localParticipant;
 
     return Padding(

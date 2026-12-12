@@ -14,20 +14,20 @@ contains only the SDKs and examples.
 
 | Package | Path | What it is |
 |---|---|---|
-| `@swalvo/rtc` | `packages/sdk` | Browser RTC SDK |
-| `@swalvo/chat` | `packages/chat-sdk` | Browser chat SDK |
-| `@swalvo/live` | `packages/client` | RTC + chat behind one object |
-| `@swalvo/react` | `packages/react-sdk` | React hooks and UI for `@swalvo/rtc` |
-| `@swalvo/react-native` | `packages/react-native-sdk` | React Native SDK |
-| `@swalvo/server` | `packages/server-sdk` | Server-side token, room and diagnostics SDK |
-| `@swalvo/cli` | `packages/cli` | The `swalvo` command line tool |
+| `@livqeno/rtc` | `packages/sdk` | Browser RTC SDK |
+| `@livqeno/chat` | `packages/chat-sdk` | Browser chat SDK |
+| `@livqeno/live` | `packages/client` | RTC + chat behind one object |
+| `@livqeno/react` | `packages/react-sdk` | React hooks and UI for `@livqeno/rtc` |
+| `@livqeno/react-native` | `packages/react-native-sdk` | React Native SDK |
+| `@livqeno/server` | `packages/server-sdk` | Server-side token, room and diagnostics SDK |
+| `@livqeno/cli` | `packages/cli` | The `livqeno` command line tool |
 
 ## Available SDKs
 
 | Platform | Package | Path |
 |---|---|---|
-| JavaScript / TypeScript | the `@swalvo/*` packages above | `packages/` |
-| Flutter | `swalvo_rtc`, `swalvo_chat`, `swalvo_live` | `sdks/flutter` |
+| JavaScript / TypeScript | the `@livqeno/*` packages above | `packages/` |
+| Flutter | `livqeno_rtc`, `livqeno_chat`, `livqeno_live` | `sdks/flutter` |
 
 Runnable samples are in `examples/`.
 
@@ -48,11 +48,11 @@ the docs at <https://docs.livqeno.com>.
 ## How it fits together
 
 ```
-Your backend  --API key-->  Swalvo Control API  --> short-lived token
+Your backend  --API key-->  Livqeno Control API  --> short-lived token
                                                          |
 Your frontend <------------------------------------------+
       |
-      +--token--> Swalvo signaling --> Swalvo SFU --> other participants
+      +--token--> Livqeno signaling --> Livqeno SFU --> other participants
 ```
 
 Your API key stays on your server and is never shipped to a browser or app.

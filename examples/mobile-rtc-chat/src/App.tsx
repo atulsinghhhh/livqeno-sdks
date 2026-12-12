@@ -12,22 +12,22 @@ import {
   View,
 } from 'react-native';
 import {
-  Swalvo,
-  SwalvoVideoView,
+  Livqeno,
+  LivqenoVideoView,
   useCamera,
   useConnectionState,
   useMicrophone,
   useRemoteParticipants,
-  type SwalvoChatHandle,
+  type LivqenoChatHandle,
   type Room,
-} from '@swalvo/react-native';
-import type { ChatMessage } from '@swalvo/chat';
+} from '@livqeno/react-native';
+import type { ChatMessage } from '@livqeno/chat';
 
 /**
- * A Swalvo video call with a chat panel, on a phone.
+ * A Livqeno video call with a chat panel, on a phone.
  *
- * Everything here is real: real WebRTC media through Swalvo's SFU, real
- * messages through Swalvo Chat into Postgres. There are no mock arrays and
+ * Everything here is real: real WebRTC media through Livqeno's SFU, real
+ * messages through Livqeno Chat into Postgres. There are no mock arrays and
  * no fake participants anywhere in this file (spec §11).
  *
  * Note what the app never does: construct a WebSocket, register WebRTC
@@ -67,7 +67,7 @@ function JoinScreen({ onJoined }: { onJoined: (session: Session) => void }) {
     setBusy(true);
     setError(null);
     try {
-      // The app authenticates against its OWN backend. A Swalvo API key
+      // The app authenticates against its OWN backend. A Livqeno API key
       // never exists on the device (spec §15).
       const response = await fetch(`${BACKEND_URL}/api/session`, {
         method: 'POST',
@@ -86,7 +86,7 @@ function JoinScreen({ onJoined }: { onJoined: (session: Session) => void }) {
 
   return (
     <View style={styles.centered}>
-      <Text style={styles.title}>Swalvo</Text>
+      <Text style={styles.title}>Livqeno</Text>
       <Text style={styles.subtitle}>Video and chat, on the same screen.</Text>
 
       <TextInput
@@ -108,15 +108,15 @@ function JoinScreen({ onJoined }: { onJoined: (session: Session) => void }) {
 }
 
 function CallScreen({ session, onLeave }: { session: Session; onLeave: () => void }) {
-  const [swalvo, setSwalvo] = useState<Swalvo>();
+  const [livqeno, setLivqeno] = useState<Livqeno>();
   const [room, setRoom] = useState<Room>();
   const [error, setError] = useState<string>();
   const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
-    // One Swalvo instance for the life of this screen. Constructing it
+    // One Livqeno instance for the life of this screen. Constructing it
     // registers the WebRTC globals; nothing else has to.
-    const instance = new Swalvo({
+    const instance = new Livqeno({
       token: session.rtc.token,
       endpoint: session.rtc.endpoint,
       iceServers: session.rtc.iceServers,
@@ -125,7 +125,7 @@ function CallScreen({ session, onLeave }: { session: Session; onLeave: () => voi
       chatApiUrl: session.chat.apiUrl,
       logLevel: 'info',
     });
-    setSwalvo(instance);
+    setLivqeno(instance);
 
     let cancelled = false;
 
@@ -183,7 +183,7 @@ function CallScreen({ session, onLeave }: { session: Session; onLeave: () => voi
   return (
     <View style={styles.flex}>
       <View style={styles.stage}>
-        <SwalvoVideoView
+        <LivqenoVideoView
           participant={featured}
           room={room}
           style={styles.flex}
@@ -198,7 +198,7 @@ function CallScreen({ session, onLeave }: { session: Session; onLeave: () => voi
 
         {/* The local preview floats above the remote video — zOrder 1 is
             what puts it there on Android. */}
-        <SwalvoVideoView participant={room.localParticipant} room={room} style={styles.pip} zOrder={1} />
+        <LivqenoVideoView participant={room.localParticipant} room={room} style={styles.pip} zOrder={1} />
 
         <View style={styles.statusBar}>
           <Text style={styles.statusText}>
@@ -208,7 +208,7 @@ function CallScreen({ session, onLeave }: { session: Session; onLeave: () => voi
         </View>
       </View>
 
-      {chatOpen ? <ChatPanel chat={swalvo?.chat} identity={session.identity} /> : null}
+      {chatOpen ? <ChatPanel chat={livqeno?.chat} identity={session.identity} /> : null}
 
       <View style={styles.controls}>
         <ControlButton
@@ -230,7 +230,7 @@ function CallScreen({ session, onLeave }: { session: Session; onLeave: () => voi
   );
 }
 
-function ChatPanel({ chat, identity }: { chat?: SwalvoChatHandle; identity: string }) {
+function ChatPanel({ chat, identity }: { chat?: LivqenoChatHandle; identity: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
@@ -275,7 +275,7 @@ function ChatPanel({ chat, identity }: { chat?: SwalvoChatHandle; identity: stri
     if (!text || !chat) return;
     setDraft('');
     await chat.stopTyping().catch(() => undefined);
-    // Resolves once Swalvo has durably stored it. The message itself
+    // Resolves once Livqeno has durably stored it. The message itself
     // arrives through the normal event stream.
     await chat.send(text).catch(() => undefined);
   }, [draft, chat]);

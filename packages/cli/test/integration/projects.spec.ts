@@ -6,12 +6,12 @@ import { writeCredentials } from '../../src/lib/auth-store.js';
 import { writeCliConfig } from '../../src/lib/cli-config.js';
 import { mockApi, runCli } from './helpers.js';
 
-describe('swalvo projects (integration)', () => {
+describe('livqeno projects (integration)', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-int-'));
-    process.env.SWALVO_CONFIG_DIR = dir;
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-int-'));
+    process.env.LIVQENO_CONFIG_DIR = dir;
     await writeCliConfig({ apiUrl: 'http://api.test' });
     await writeCredentials({
       token: 'jwt-token',
@@ -22,7 +22,7 @@ describe('swalvo projects (integration)', () => {
   });
 
   afterEach(async () => {
-    delete process.env.SWALVO_CONFIG_DIR;
+    delete process.env.LIVQENO_CONFIG_DIR;
     await rm(dir, { recursive: true, force: true });
     jest.restoreAllMocks();
   });
@@ -170,7 +170,7 @@ describe('swalvo projects (integration)', () => {
     const result = await runCli(['projects', 'list']);
 
     expect(result.exitCode).toBe(3);
-    expect(result.stderr).toContain('swalvo login');
+    expect(result.stderr).toContain('livqeno login');
     expect(result.stderr).not.toContain(' at ');
   });
 

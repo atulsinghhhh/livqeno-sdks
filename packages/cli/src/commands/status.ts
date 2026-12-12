@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import { getPublicApiClient, requireCredentials } from '../lib/context.js';
 import { resolveProjectId } from '../lib/project-context.js';
-import { SwalvoApiClient } from '../lib/api-client.js';
+import { LivqenoApiClient } from '../lib/api-client.js';
 import { printField, printJson } from '../lib/output.js';
 import { statusIcon } from '../lib/output.js';
 import { withErrorHandling } from '../lib/run.js';
@@ -10,7 +10,7 @@ import type { DependencyStatus } from '../lib/types.js';
 export function registerStatusCommand(program: Command): void {
   program
     .command('status')
-    .description('Show Swalvo infrastructure health and the current project')
+    .description('Show Livqeno infrastructure health and the current project')
     .option('-p, --project <project>', 'project ID (overrides the current project context)')
     .option('--json', 'output as JSON')
     .action(
@@ -22,7 +22,7 @@ export function registerStatusCommand(program: Command): void {
         try {
           const projectId = await resolveProjectId(opts.project);
           const credentials = await requireCredentials();
-          const authedClient = new SwalvoApiClient(credentials.apiUrl, credentials.token);
+          const authedClient = new LivqenoApiClient(credentials.apiUrl, credentials.token);
           const project = await authedClient.getProject(projectId);
           projectName = project.name;
         } catch {

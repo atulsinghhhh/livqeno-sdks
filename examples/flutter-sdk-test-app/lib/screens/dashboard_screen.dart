@@ -69,7 +69,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const DrawerHeader(child: Text('Swalvo SDK Test App')),
+            const DrawerHeader(child: Text('Livqeno SDK Test App')),
             for (var i = 0; i < _titles.length; i++)
               ListTile(
                 title: Text(_titles[i]),

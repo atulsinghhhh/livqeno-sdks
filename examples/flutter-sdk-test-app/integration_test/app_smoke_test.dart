@@ -11,7 +11,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:swalvo_sdk_test_app/main.dart' as app;
+import 'package:livqeno_sdk_test_app/main.dart' as app;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +20,7 @@ void main() {
     app.main();
     await tester.pumpAndSettle();
 
-    expect(find.text('Swalvo SDK Test App'), findsWidgets);
+    expect(find.text('Livqeno SDK Test App'), findsWidgets);
     expect(find.byKey(const Key('apiKeyField')), findsOneWidget);
     expect(find.byKey(const Key('backendUrlField')), findsOneWidget);
     expect(find.byKey(const Key('saveAndConnectButton')), findsOneWidget);

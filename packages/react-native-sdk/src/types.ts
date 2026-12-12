@@ -1,20 +1,20 @@
-import type { LogLevel } from '@swalvo/rtc';
-import type { ChatClient } from '@swalvo/chat';
-import type { SwalvoAppState } from './internal/lifecycle';
+import type { LogLevel } from '@livqeno/rtc';
+import type { ChatClient } from '@livqeno/chat';
+import type { LivqenoAppState } from './internal/lifecycle';
 
 /**
- * Everything `new Swalvo(...)` needs.
+ * Everything `new Livqeno(...)` needs.
  *
  * The RTC fields are exactly what `createRTCClient` takes on web, same
  * meanings, same rule: they come from your backend's token-mint response,
  * and none of them should ever be built by hand.
  */
-export interface SwalvoConfig {
+export interface LivqenoConfig {
   /**
    * RTC token from your backend. Never mint one in the app (spec §15).
    *
    * Optional alongside `endpoint`. Leave both out for a messaging-only app
-   * and `swalvo.chat` works with no RTC connection ever being created.
+   * and `livqeno.chat` works with no RTC connection ever being created.
    * `join()` then throws a clear error rather than a baffling null
    * reference.
    */
@@ -40,7 +40,7 @@ export interface SwalvoConfig {
   refreshToken?: () => Promise<string>;
   /**
    * Defaults to true. Pauses remote video nobody can see — a
-   * `SwalvoVideoView` with `visible={false}`, laid out at zero size, or no
+   * `LivqenoVideoView` with `visible={false}`, laid out at zero size, or no
    * longer mounted — and resumes it when it is shown again. Same option as
    * on web; there it also sizes each video's layer to its element, which a
    * React Native view cannot report yet.
@@ -48,7 +48,7 @@ export interface SwalvoConfig {
   adaptiveStream?: boolean;
   /**
    * Defaults to true. Set false for a large room: remote video then starts
-   * paused until a `SwalvoVideoView` shows it, or `track.setEnabled(true)`.
+   * paused until a `LivqenoVideoView` shows it, or `track.setEnabled(true)`.
    * Audio is always on. Same option as `createRTCClient()` on web.
    */
   autoSubscribe?: boolean;
@@ -66,7 +66,7 @@ export interface SwalvoConfig {
 
   /**
    * Chat token from your backend's `POST /v1/chat/tokens`. Leave it out for
-   * an RTC-only app and `swalvo.chat` simply isn't there. Supply it
+   * an RTC-only app and `livqeno.chat` simply isn't there. Supply it
    * *without* `token`/`endpoint` for a messaging-only app.
    *
    * A *separate* credential from `token` above, by design. The two planes
@@ -86,13 +86,13 @@ export interface SwalvoConfig {
   onChatTokenExpiring?: () => Promise<string> | string;
 
   /**
-   * Set false if your app already owns the audio session. Otherwise Swalvo
+   * Set false if your app already owns the audio session. Otherwise Livqeno
    * starts one on join and stops it on leave.
    */
   manageAudioSession?: boolean;
 
   /** Notified when the app moves between foreground and background. */
-  onAppStateChange?: (state: SwalvoAppState) => void;
+  onAppStateChange?: (state: LivqenoAppState) => void;
   /**
    * Fires when connectivity comes back *and* the room is beyond the SDK's
    * own recovery (`disconnected` or `failed`): somewhere to offer a rejoin.
@@ -105,31 +105,31 @@ export interface SwalvoConfig {
 }
 
 /**
- * The chat surface hanging off `swalvo.chat`.
+ * The chat surface hanging off `livqeno.chat`.
  *
- * Structurally it's `@swalvo/chat`'s `ChatClient` with a mobile-shaped
+ * Structurally it's `@livqeno/chat`'s `ChatClient` with a mobile-shaped
  * `connect(room)` bolted on the front. On web you construct a client and
  * connect it; here the client already exists and joining a room is the only
  * step left. Everything else is the identical API, because it *is* the
  * same object: `sendMessage`, `on`, `messages.list`, presence, typing,
  * reactions, read receipts, threads.
  */
-export interface SwalvoChatHandle extends Omit<ChatClient, 'connect'> {
+export interface LivqenoChatHandle extends Omit<ChatClient, 'connect'> {
   /** Connects if it needs to, then joins a conversation. Takes a `conv_` id, a name, or an attached RTC room id. */
   connect(room: string): Promise<void>;
   /** Shorthand for `sendMessage({ text })`, which is the common case on a phone. */
   send(text: string): Promise<unknown>;
 }
 
-export type { SwalvoAppState };
+export type { LivqenoAppState };
 
 /**
- * Live Streaming (Phase 14). Mirrors `@swalvo/live`'s
+ * Live Streaming (Phase 14). Mirrors `@livqeno/live`'s
  * `LiveStreamCredentials` and `LiveStreamRole` field for field.
  *
  * This package keeps its own copy instead of depending on
- * `@swalvo/live`, which composes `@swalvo/rtc` and `@swalvo/chat`
- * for a *browser*. Out here `Swalvo` already does that composition in a
+ * `@livqeno/live`, which composes `@livqeno/rtc` and `@livqeno/chat`
+ * for a *browser*. Out here `Livqeno` already does that composition in a
  * way that suits mobile.
  */
 export type LiveStreamRole = 'HOST' | 'CO_HOST' | 'VIEWER';

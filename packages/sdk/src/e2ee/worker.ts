@@ -2,7 +2,7 @@
  * The E2EE transform worker. Bundled on its own (IIFE) and inlined into
  * the SDK as a string by `tsup.config.ts`, so it is only reachable through
  * `createKeyProvider()` / `createSharedKeyProvider()` and an app that never
- * calls them never ships it. Also published as `@swalvo/rtc/e2ee-worker`
+ * calls them never ships it. Also published as `@livqeno/rtc/e2ee-worker`
  * for apps whose CSP forbids `blob:` workers (`e2ee.worker`).
  *
  * Two ways frames arrive:

@@ -1,37 +1,37 @@
-# @swalvo/react
+# @livqeno/react
 
-React hooks and optional UI primitives for [`@swalvo/rtc`](https://www.npmjs.com/package/@swalvo/rtc)
-and [`@swalvo/chat`](https://www.npmjs.com/package/@swalvo/chat).
+React hooks and optional UI primitives for [`@livqeno/rtc`](https://www.npmjs.com/package/@livqeno/rtc)
+and [`@livqeno/chat`](https://www.npmjs.com/package/@livqeno/chat).
 Headless by default — no UI lock-in.
 
-Part of [Livqeno](https://github.com/atulsinghhhh/swalvo-sdks), open-source real-time communication infrastructure.
+Part of [Livqeno](https://livqeno.com), managed real-time communication infrastructure.
 
 ## Install
 
 ```bash
-npm install @swalvo/react @swalvo/rtc
+npm install @livqeno/react @livqeno/rtc
 ```
 
-`@swalvo/rtc`, `@swalvo/chat`, `@swalvo/live` and `react` are **peer dependencies**: your app chooses the versions, and
-there must be exactly one copy of `@swalvo/rtc` in the tree.
+`@livqeno/rtc`, `@livqeno/chat`, `@livqeno/live` and `react` are **peer dependencies**: your app chooses the versions, and
+there must be exactly one copy of `@livqeno/rtc` in the tree.
 
 ## Use
 
 ```tsx
 'use client';
 import {
-  SwalvoRoom,
+  LivqenoRoom,
   useConnectionState,
   useCamera,
   useLocalParticipant,
   ParticipantView,
-} from '@swalvo/react';
+} from '@livqeno/react';
 
 export function CallPage({ token, endpoint, room }) {
   return (
-    <SwalvoRoom token={token} endpoint={endpoint} room={room} fallback={<p>Connecting…</p>}>
+    <LivqenoRoom token={token} endpoint={endpoint} room={room} fallback={<p>Connecting…</p>}>
       <Call />
-    </SwalvoRoom>
+    </LivqenoRoom>
   );
 }
 
@@ -54,13 +54,13 @@ function Call() {
 
 ## Hooks
 
-`useSwalvo`, `useSwalvoClient`, `useRoom`, `useConnectionState`,
+`useLivqeno`, `useLivqenoClient`, `useRoom`, `useConnectionState`,
 `useCamera`, `useMicrophone`, `useLocalParticipant`,
-`useRemoteParticipants`, `useParticipants`, `useSwalvoError`,
+`useRemoteParticipants`, `useParticipants`, `useLivqenoError`,
 `useActiveSpeakers`, `useIsSpeaking`, `useConnectionQuality`,
 `useTrackSubscriptionState`, `useE2EEState`.
 
-`<SwalvoRoom>` takes every `createRTCClient` option, including
+`<LivqenoRoom>` takes every `createRTCClient` option, including
 `e2ee={{ keyProvider: createSharedKeyProvider(passphrase) }}` (re-exported
 here), `videoCodec` and `audioRed`.
 
@@ -72,12 +72,12 @@ you prefer — nothing forces you through `ParticipantView`.
 A whole call screen in one component, plus every piece on its own:
 
 ```tsx
-import { SwalvoRoom, VideoConference } from '@swalvo/react';
-import '@swalvo/react/video/styles.css'; // optional
+import { LivqenoRoom, VideoConference } from '@livqeno/react';
+import '@livqeno/react/video/styles.css'; // optional
 
-<SwalvoRoom token={grant.token} endpoint={grant.endpoint} room={grant.roomName}>
+<LivqenoRoom token={grant.token} endpoint={grant.endpoint} room={grant.roomName}>
   <VideoConference onLeave={() => router.back()} />
-</SwalvoRoom>;
+</LivqenoRoom>;
 ```
 
 Components: `VideoConference`, `PreJoin`, `GridLayout`, `FocusLayout`,
@@ -87,13 +87,13 @@ Components: `VideoConference`, `PreJoin`, `GridLayout`, `FocusLayout`,
 Hooks: `useTracks`, `useTrackToggle`, `useScreenShare`, `useMediaDevices`,
 `useMediaDeviceSelect`, `useRoomConnectionState`, `useDisconnectButton`,
 `usePinnedTracks`, `useChatToggle`, `useAudioPlayback`, `useAudioLevel`.
-Unstyled by default (`swalvo-*` classes, `data-*` state); the stylesheet is
+Unstyled by default (`livqeno-*` classes, `data-*` state); the stylesheet is
 themed with CSS variables. See `apps/docs/content/sdk/react-components.mdx`.
 
 ## Documentation
 
-- [React SDK reference](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/sdk/react.md)
-- Runnable example: [`examples/react-video-call`](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/examples/react-video-call)
+- [React SDK reference](https://docs.livqeno.com/sdk/react)
+- Runnable example: [`examples/react-video-call`](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/examples/react-video-call)
 
 ## License
 

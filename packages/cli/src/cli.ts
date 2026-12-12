@@ -26,8 +26,8 @@ export function buildCli(): Command {
   const program = new Command();
 
   program
-    .name('swalvo')
-    .description('Swalvo CLI; manage projects, API keys, rooms, RTC, chat, and live streams from the terminal.')
+    .name('livqeno')
+    .description('Livqeno CLI; manage projects, API keys, rooms, RTC, chat, and live streams from the terminal.')
     .version(CLI_VERSION, '--version', 'output the current version')
     .option('--debug', 'print verbose request/response logs (never includes secrets)')
     .hook('preAction', (thisCommand) => {

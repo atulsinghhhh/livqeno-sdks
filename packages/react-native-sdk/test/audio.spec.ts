@@ -1,6 +1,6 @@
 import { audio } from '../src/audio';
 import type { NativeAudioAdapter } from '../src/audio';
-import { isRTCError } from '@swalvo/rtc';
+import { isRTCError } from '@livqeno/rtc';
 import { __calls, __resetCalls } from './mocks/react-native-incall-manager';
 import { __setPlatform } from './mocks/react-native';
 
@@ -67,7 +67,7 @@ describe('audio', () => {
       expect(__calls.chosenRoutes).toEqual(['BLUETOOTH']);
     });
 
-    it('maps every Swalvo output onto an Android route', async () => {
+    it('maps every Livqeno output onto an Android route', async () => {
       await audio.setOutput('speaker');
       await audio.setOutput('earpiece');
       await audio.setOutput('headset');

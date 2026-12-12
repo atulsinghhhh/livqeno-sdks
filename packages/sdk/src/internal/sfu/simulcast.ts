@@ -39,7 +39,7 @@ export interface SimulcastLayer {
  * where halving the frame rate is invisible and halves the bitrate again.
  *
  * Kept identical to the Flutter SDK's
- * (`sdks/flutter/swalvo_rtc/lib/src/internal/engine.dart`). The RIDs in
+ * (`sdks/flutter/livqeno_rtc/lib/src/internal/engine.dart`). The RIDs in
  * particular are not labels — they travel in an RTP header extension on
  * every packet and the SFU maps them straight onto its own layer names
  * (`services/sfu/internal/room/downtrack.go`, `layerFromRID`). A RID that

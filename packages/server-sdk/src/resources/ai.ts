@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type {
   Agent,
   CreateAgentParams,
@@ -14,14 +14,14 @@ const enc = encodeURIComponent;
  * Live transcription (one per room) and its stored transcript.
  *
  * ```ts
- * const trx = await swalvo.transcriptions.start(roomId, { language: 'en' });
+ * const trx = await livqeno.transcriptions.start(roomId, { language: 'en' });
  * // ...later
- * await swalvo.transcriptions.stop(roomId);
- * const vtt = await swalvo.transcriptions.export(trx.id, 'vtt');
+ * await livqeno.transcriptions.stop(roomId);
+ * const vtt = await livqeno.transcriptions.export(trx.id, 'vtt');
  * ```
  */
 export class TranscriptionsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   /** Not retried: a retry after a lost response would hit the one-per-room 409. */
   start(roomId: string, params: StartTranscriptionParams = {}): Promise<Transcription> {
@@ -32,7 +32,7 @@ export class TranscriptionsResource {
     });
   }
 
-  /** The room's active transcription; a 404 `SwalvoError` when there is none. */
+  /** The room's active transcription; a 404 `LivqenoError` when there is none. */
   get(roomId: string): Promise<Transcription> {
     return this.http.request<Transcription>(`/v1/rooms/${enc(roomId)}/transcription`);
   }
@@ -59,7 +59,7 @@ export class TranscriptionsResource {
 
 /** AI voice agents: an LLM that listens and speaks in a room. */
 export class AgentsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   /** Not retried: a retry after a lost response would start a second agent. */
   create(roomId: string, params: CreateAgentParams): Promise<Agent> {

@@ -1,6 +1,6 @@
 import { RestClient } from '../src/internal/rest-client';
 import { MessagesApi } from '../src/messages-api';
-import { SwalvoMessageError, SwalvoRateLimitError } from '../src/errors';
+import { LivqenoMessageError, LivqenoRateLimitError } from '../src/errors';
 
 /** Captures whatever request the SDK would have made, so we can assert on the URL it builds. */
 function stubFetch(response: { status?: number; body?: unknown } = {}) {
@@ -102,18 +102,18 @@ describe('messages mutations', () => {
 });
 
 describe('error translation', () => {
-  it('turns a server error body into the specific Swalvo error class', async () => {
+  it('turns a server error body into the specific Livqeno error class', async () => {
     stubFetch({ status: 413, body: { code: 'MESSAGE_TOO_LARGE', message: 'too long' } });
-    await expect(makeApi().update('msg_1', { text: 'x' })).rejects.toBeInstanceOf(SwalvoMessageError);
+    await expect(makeApi().update('msg_1', { text: 'x' })).rejects.toBeInstanceOf(LivqenoMessageError);
   });
 
   it('carries retryAfterSeconds through from a 429', async () => {
     stubFetch({ status: 429, body: { code: 'RATE_LIMITED', message: 'slow down', retryAfterSeconds: 5 } });
     await expect(makeApi().list({})).rejects.toMatchObject({ retryAfterSeconds: 5 });
-    await expect(makeApi().list({})).rejects.toBeInstanceOf(SwalvoRateLimitError);
+    await expect(makeApi().list({})).rejects.toBeInstanceOf(LivqenoRateLimitError);
   });
 
-  it('reports a network failure as a Swalvo error, not a raw TypeError', async () => {
+  it('reports a network failure as a Livqeno error, not a raw TypeError', async () => {
     (globalThis as unknown as { fetch: unknown }).fetch = jest.fn(async () => {
       throw new TypeError('Failed to fetch');
     });

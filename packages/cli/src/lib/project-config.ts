@@ -1,19 +1,19 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { LEGACY_PROJECT_CONFIG_FILENAME, PROJECT_CONFIG_FILENAME } from './paths.js';
+import { LEGACY_PROJECT_CONFIG_FILENAMES, PROJECT_CONFIG_FILENAME } from './paths.js';
 
 export interface ProjectConfig {
   project: string;
 }
 
 /**
- * swalvo.json links this directory to a Swalvo project ID. Nothing but the ID
+ * livqeno.json links this directory to a Livqeno project ID. Nothing but the ID
  * lives in it. No secrets, safe to commit.
  */
 export async function readProjectConfig(cwd: string = process.cwd()): Promise<ProjectConfig | undefined> {
-  // A directory linked before the Swalvo rename has a raven.json; it is read
-  // when there's no swalvo.json, and left in place.
-  for (const filename of [PROJECT_CONFIG_FILENAME, LEGACY_PROJECT_CONFIG_FILENAME]) {
+  // A directory linked before the rename has a swalvo.json or raven.json; the
+  // first one found is read when there's no livqeno.json, and left in place.
+  for (const filename of [PROJECT_CONFIG_FILENAME, ...LEGACY_PROJECT_CONFIG_FILENAMES]) {
     try {
       const raw = await readFile(join(cwd, filename), 'utf8');
       return JSON.parse(raw) as ProjectConfig;

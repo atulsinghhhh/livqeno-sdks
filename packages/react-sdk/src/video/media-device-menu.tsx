@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { DeviceKind, Room } from '@swalvo/rtc';
+import type { DeviceKind, Room } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { ChevronIcon } from './icons';
 import { supportsAudioOutputSelection, useMediaDeviceSelect } from './video-hooks';
@@ -125,11 +125,11 @@ export function MediaDeviceMenu({
   if (sections.length === 0) return null;
 
   return (
-    <div ref={rootRef} className={cx('swalvo-device-menu', className)} data-open={open || undefined}>
+    <div ref={rootRef} className={cx('livqeno-device-menu', className)} data-open={open || undefined}>
       <button
         ref={triggerRef}
         type="button"
-        className="swalvo-button swalvo-device-menu__trigger"
+        className="livqeno-button livqeno-device-menu__trigger"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -145,7 +145,7 @@ export function MediaDeviceMenu({
           id={menuId}
           role="menu"
           aria-label={triggerLabel}
-          className="swalvo-menu"
+          className="livqeno-menu"
           onKeyDown={onMenuKeyDown}
         >
           {sections.map((sectionKind) => (
@@ -202,12 +202,12 @@ function DeviceSection({
   };
 
   return (
-    <div role="group" aria-labelledby={headingId} className="swalvo-menu__group" data-kind={kind}>
-      <div id={headingId} className="swalvo-menu__heading" data-hidden={!showHeading || undefined}>
+    <div role="group" aria-labelledby={headingId} className="livqeno-menu__group" data-kind={kind}>
+      <div id={headingId} className="livqeno-menu__heading" data-hidden={!showHeading || undefined}>
         {KIND_LABELS[kind]}
       </div>
       {devices.length === 0 ? (
-        <div role="menuitemradio" aria-checked={false} aria-disabled="true" className="swalvo-menu__item" tabIndex={-1}>
+        <div role="menuitemradio" aria-checked={false} aria-disabled="true" className="livqeno-menu__item" tabIndex={-1}>
           No {KIND_LABELS[kind].toLowerCase()} found
         </div>
       ) : (
@@ -219,7 +219,7 @@ function DeviceSection({
               role="menuitemradio"
               aria-checked={checked}
               tabIndex={-1}
-              className="swalvo-menu__item"
+              className="livqeno-menu__item"
               data-active={checked || undefined}
               onClick={() => pick(device.deviceId)}
               onKeyDown={(event) => {

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:swalvo_live/swalvo_live.dart';
-import 'package:swalvo_rtc/swalvo_rtc.dart' show SwalvoVideoView;
+import 'package:livqeno_live/livqeno_live.dart';
+import 'package:livqeno_rtc/livqeno_rtc.dart' show LivqenoVideoView;
 
 import '../services/backend_client.dart';
 import '../services/diagnostic_log.dart';
@@ -29,7 +29,7 @@ class _LiveTabState extends State<LiveTab> {
   final _streamId = TextEditingController();
   bool _acceptPlayback = false;
 
-  SwalvoLiveStream? _stream;
+  LivqenoLiveStream? _stream;
   bool _busy = false;
   String? _error;
   LiveStatus? _status;
@@ -54,8 +54,8 @@ class _LiveTabState extends State<LiveTab> {
         title: _title.text.trim(),
         identity: _identity.text.trim(),
       );
-      final credentials = SwalvoLiveStreamCredentials.fromJson(json);
-      final stream = await SwalvoLiveStream.join(credentials);
+      final credentials = LivqenoLiveStreamCredentials.fromJson(json);
+      final stream = await LivqenoLiveStream.join(credentials);
       widget.diagnostics.log(
         DiagnosticCategory.live,
         'Joined as host: stream ${stream.streamId}, delivery=${stream.delivery}.',
@@ -91,8 +91,8 @@ class _LiveTabState extends State<LiveTab> {
         identity: _identity.text.trim(),
         acceptPlayback: _acceptPlayback,
       );
-      final credentials = SwalvoLiveStreamCredentials.fromJson(json);
-      final stream = await SwalvoLiveStream.join(credentials);
+      final credentials = LivqenoLiveStreamCredentials.fromJson(json);
+      final stream = await LivqenoLiveStream.join(credentials);
       widget.diagnostics.log(
         DiagnosticCategory.live,
         'Joined as viewer: stream ${stream.streamId}, delivery=${stream.delivery}.',
@@ -215,7 +215,7 @@ class _LiveStreamView extends StatelessWidget {
     required this.onRefreshStatus,
   });
 
-  final SwalvoLiveStream stream;
+  final LivqenoLiveStream stream;
   final LiveStatus? status;
   final VoidCallback onLeave;
   final Future<void> Function() onRefreshStatus;
@@ -252,7 +252,7 @@ class _LiveStreamView extends StatelessWidget {
     if (url == null) {
       return const Center(child: Text('Stream has not started publishing an HLS manifest yet.'));
     }
-    return SwalvoLivePlayer(url: url, lowLatencyUrl: stream.lowLatencyPlaybackUrl, beacon: stream.playbackBeacon);
+    return LivqenoLivePlayer(url: url, lowLatencyUrl: stream.lowLatencyPlaybackUrl, beacon: stream.playbackBeacon);
   }
 
   Widget _buildRtcView() => ListenableBuilder(
@@ -264,7 +264,7 @@ class _LiveStreamView extends StatelessWidget {
           return Stack(
             children: [
               Positioned.fill(
-                child: SwalvoVideoView(
+                child: LivqenoVideoView(
                   participant: featured,
                   room: room,
                   placeholder: const Center(child: Text('Waiting for video…')),
@@ -276,7 +276,7 @@ class _LiveStreamView extends StatelessWidget {
                   top: 8,
                   width: 90,
                   height: 130,
-                  child: SwalvoVideoView(participant: room.localParticipant, room: room),
+                  child: LivqenoVideoView(participant: room.localParticipant, room: room),
                 ),
             ],
           );

@@ -1,4 +1,4 @@
-import { SwalvoAttachmentError } from './errors';
+import { LivqenoAttachmentError } from './errors';
 import type { RestClient } from './internal/rest-client';
 
 export interface AttachmentUploadTicket {
@@ -19,7 +19,7 @@ export interface AttachmentUploadTicket {
  * `chat.attachments.*`.
  *
  * Bytes go straight from the browser to object storage over a short-lived
- * signed URL. They never pass through Swalvo's API and never touch the
+ * signed URL. They never pass through Livqeno's API and never touch the
  * WebSocket (spec §30). Storage credentials stay server-side, and the
  * browser only ever holds a URL that expires and addresses exactly one
  * object.
@@ -79,14 +79,14 @@ export class AttachmentsApi {
         body: file,
       });
     } catch (error) {
-      throw new SwalvoAttachmentError('Could not reach object storage to upload the file', 'NETWORK_ERROR', error);
+      throw new LivqenoAttachmentError('Could not reach object storage to upload the file', 'NETWORK_ERROR', error);
     }
 
     if (!response.ok) {
       // Don't confirm an upload that never happened. The attachment stays
       // PENDING and can never be attached to a message, which is the right
       // end state for a failed upload.
-      throw new SwalvoAttachmentError(
+      throw new LivqenoAttachmentError(
         `Object storage rejected the upload (status ${response.status})`,
         'ATTACHMENT_NOT_FOUND',
       );

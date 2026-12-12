@@ -24,7 +24,7 @@ export function registerStreamsListCommand(streams: Command): void {
         }
 
         if (list.length === 0) {
-          printEmpty('No live streams yet.', 'Run `swalvo streams create` to create one.');
+          printEmpty('No live streams yet.', 'Run `livqeno streams create` to create one.');
           return;
         }
 

@@ -1,19 +1,20 @@
 {
-  "name": "@swalvo/cli",
+  "name": "@livqeno/cli",
   "version": "0.1.0",
-  "description": "Official CLI for the Swalvo hosted platform — manage projects, API keys, and rooms from the terminal; wire up a local app for RTC development.",
+  "description": "Official CLI for the Livqeno hosted platform — manage projects, API keys, and rooms from the terminal; wire up a local app for RTC development.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atulsinghhhh/swalvo-sdks.git",
+    "url": "git+https://github.com/atulsinghhhh/livqeno-sdks.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/atulsinghhhh/swalvo-sdks/tree/main/packages/cli#readme",
+  "homepage": "https://github.com/atulsinghhhh/livqeno-sdks/tree/main/packages/cli#readme",
   "bugs": {
-    "url": "https://github.com/atulsinghhhh/swalvo-sdks/issues"
+    "url": "https://github.com/atulsinghhhh/livqeno-sdks/issues"
   },
   "type": "module",
   "bin": {
+    "livqeno": "dist/index.js",
     "swalvo": "dist/index.js",
     "raven": "dist/raven.js"
   },
@@ -32,16 +33,16 @@
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch"
   },
   "dependencies": {
-    "chalk": "^6.0.0",
-    "commander": "^15.0.0",
-    "open": "^11.0.2"
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "open": "^11.0.4"
   },
   "devDependencies": {
-    "@jest/globals": "^30.5.1",
+    "@jest/globals": "^30.5.2",
     "@types/jest": "^29.5.14",
-    "@types/node": "^22.10.2",
+    "@types/node": "^22.20.7",
     "jest": "^29.7.0",
-    "ts-jest": "^29.2.5",
+    "ts-jest": "^29.4.15",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2"
   },
@@ -69,7 +70,7 @@
     }
   },
   "keywords": [
-    "swalvo",
+    "livqeno",
     "cli",
     "webrtc",
     "rtc",

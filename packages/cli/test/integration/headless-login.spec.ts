@@ -7,7 +7,7 @@ import { writeCliConfig } from '../../src/lib/cli-config.js';
 import { mockApi, runCli } from './helpers.js';
 
 /**
- * `swalvo login --token` and $SWALVO_TOKEN, end to end through the real
+ * `livqeno login --token` and $LIVQENO_TOKEN, end to end through the real
  * command tree.
  *
  * Neither path is allowed to open a browser; that's the entire point of
@@ -26,15 +26,15 @@ describe('headless login (integration)', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-headless-int-'));
-    process.env.SWALVO_CONFIG_DIR = dir;
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-headless-int-'));
+    process.env.LIVQENO_CONFIG_DIR = dir;
     await writeCliConfig({ apiUrl: 'http://api.test' });
   });
 
   afterEach(async () => {
-    delete process.env.SWALVO_CONFIG_DIR;
+    delete process.env.LIVQENO_CONFIG_DIR;
     delete process.env[TOKEN_ENV_VAR];
-    delete process.env.SWALVO_API_URL;
+    delete process.env.LIVQENO_API_URL;
     await rm(dir, { recursive: true, force: true });
     jest.restoreAllMocks();
   });
@@ -100,7 +100,7 @@ describe('headless login (integration)', () => {
     expect(result.exitCode).toBe(2); // InvalidUsage
   });
 
-  it('authenticates a normal command straight from $SWALVO_TOKEN', async () => {
+  it('authenticates a normal command straight from $LIVQENO_TOKEN', async () => {
     // No login step at all, and no writable home directory needed.
     process.env[TOKEN_ENV_VAR] = CI_TOKEN;
     mockApi({
@@ -128,9 +128,9 @@ describe('headless login (integration)', () => {
     await expect(readCredentials()).resolves.toBeUndefined();
   });
 
-  it('routes $SWALVO_TOKEN requests to $SWALVO_API_URL', async () => {
+  it('routes $LIVQENO_TOKEN requests to $LIVQENO_API_URL', async () => {
     process.env[TOKEN_ENV_VAR] = CI_TOKEN;
-    process.env.SWALVO_API_URL = 'http://override.test';
+    process.env.LIVQENO_API_URL = 'http://override.test';
 
     let seenHost: string | undefined;
     mockApi({

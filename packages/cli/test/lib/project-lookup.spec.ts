@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { SwalvoApiClient } from '../../src/lib/api-client.js';
+import type { LivqenoApiClient } from '../../src/lib/api-client.js';
 import { lookupProject } from '../../src/lib/project-lookup.js';
 import type { Project } from '../../src/lib/types.js';
 
@@ -10,7 +10,7 @@ function fakeClient(projects: Array<Pick<Project, 'id' | 'name'>>) {
   return {
     getProject: jest.fn(async (id: string) => projects.find((p) => p.id === id) as Project),
     listProjects: jest.fn(async () => projects as Project[]),
-  } as unknown as SwalvoApiClient & { getProject: jest.Mock; listProjects: jest.Mock };
+  } as unknown as LivqenoApiClient & { getProject: jest.Mock; listProjects: jest.Mock };
 }
 
 describe('lookupProject', () => {

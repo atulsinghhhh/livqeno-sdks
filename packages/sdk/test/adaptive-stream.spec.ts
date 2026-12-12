@@ -79,7 +79,7 @@ describe('layerForWidth', () => {
 
   describe('parity with the Flutter SDK', () => {
     it('maps the documented sizes to the documented layers', () => {
-      // sdks/flutter/swalvo_rtc/test/adaptive_layer_test.dart asserts the
+      // sdks/flutter/livqeno_rtc/test/adaptive_layer_test.dart asserts the
       // identical triple against the identical thresholds. If one moves
       // without the other, the same call renders at different quality on a
       // phone and a laptop for no reason a user could discover.

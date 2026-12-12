@@ -7,7 +7,7 @@ import { withErrorHandling } from '../../lib/run.js';
 export function registerProjectsInspectCommand(projects: Command): void {
   projects
     .command('inspect <project>')
-    .description('Show details for a Swalvo project')
+    .description('Show details for a Livqeno project')
     .option('--json', 'output as JSON')
     .action(
       withErrorHandling(async (projectRef: string, opts: { json?: boolean }) => {
@@ -23,8 +23,8 @@ export function registerProjectsInspectCommand(projects: Command): void {
         printField('ID', project.id);
         printField('Environment', 'development');
         // No per-project RTC endpoint yet; everything shares one Control
-        // API deployment. `swalvo init` has the real token-mint flow.
-        printField('RTC endpoint', 'See `swalvo init` for SDK setup');
+        // API deployment. `livqeno init` has the real token-mint flow.
+        printField('RTC endpoint', 'See `livqeno init` for SDK setup');
         printField('Status', project.status);
         printField('Created', new Date(project.createdAt).toLocaleString());
       }),

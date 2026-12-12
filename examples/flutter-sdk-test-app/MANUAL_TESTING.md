@@ -17,11 +17,11 @@ Checklist tab to record pass/fail/skip as you go.
    means the phone).
 3. Install the app on the device:
    ```bash
-   flutter run --dart-define=SWALVO_BACKEND_URL=http://<lan-ip>:8792
+   flutter run --dart-define=LIVQENO_BACKEND_URL=http://<lan-ip>:8792
    ```
 4. On the Config screen, confirm the backend URL matches, paste your
-   Swalvo API key (or confirm "Swalvo API key configured: true" if you
-   set `SWALVO_API_KEY` on the backend instead), and tap **Save & Connect**.
+   Livqeno API key (or confirm "Livqeno API key configured: true" if you
+   set `LIVQENO_API_KEY` on the backend instead), and tap **Save & Connect**.
 
 ### Android emulator only — real media needs four more overrides
 
@@ -99,7 +99,7 @@ one as Viewer (paste the streamId the host screen shows once joined).
 - Confirm the viewer's tile shows the host's video for an RTC-delivery
   stream.
 - If testing a BROADCAST/HLS stream, enable "Accept HLS playback" on the
-  viewer and confirm `SwalvoLivePlayer` eventually plays once the host has
+  viewer and confirm `LivqenoLivePlayer` eventually plays once the host has
   started publishing (the manifest may 404 for a few seconds after join —
   the player retries on its own).
 - Tap **Refresh status** on either device and confirm the viewer count
@@ -120,4 +120,4 @@ error (via `BackendException`) rather than spinning indefinitely.
 
 Use the in-app Checklist tab during the run, then transcribe into
 `TEST_RESULTS.md` under "Real-backend results" with the date, device
-models/OS versions, and backend/Swalvo environment used.
+models/OS versions, and backend/Livqeno environment used.

@@ -118,6 +118,8 @@ export interface SignalingClientOptions {
   refreshToken?: () => Promise<string>;
   /** See `RTCClientConfig.autoSubscribe`. Re-sent on every rejoin, since each one is a fresh SFU session. */
   autoSubscribe?: boolean;
+  /** The room's `conn_…` id. Sent on every join, rejoins included, so the server side logs one id per call. */
+  connectionId?: string;
 }
 
 /** Why the last join attempt on a socket failed, for the reconnect decision. */
@@ -377,6 +379,8 @@ export class SignalingClient extends TypedEventEmitter<SignalingClientEvents> {
         // Only the non-default value goes on the wire, so a join from an
         // application that never set it is byte-for-byte what it was.
         ...(this.options.autoSubscribe === false ? { autoSubscribe: false as const } : {}),
+        // Diagnostics only: the server logs it and never acts on it.
+        ...(this.options.connectionId ? { connectionId: this.options.connectionId } : {}),
       });
     });
   }
@@ -812,7 +816,7 @@ export class SignalingClient extends TypedEventEmitter<SignalingClientEvents> {
 
   private parse(data: unknown): ServerMessage | undefined {
     if (typeof data !== 'string') {
-      // Swalvo's signaling is text-only. A binary frame means something
+      // Livqeno's signaling is text-only. A binary frame means something
       // else has got onto this socket, and guessing at it beats ignoring it
       // exactly never.
       this.logger.warn('ignoring non-text signaling frame');

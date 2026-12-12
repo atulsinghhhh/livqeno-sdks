@@ -19,16 +19,16 @@ export function createLogger(level: LogLevel = 'silent'): Logger {
 
   return {
     error: (...args) => {
-      if (enabled('error')) console.error('[swalvo-chat]', ...args);
+      if (enabled('error')) console.error('[livqeno-chat]', ...args);
     },
     warn: (...args) => {
-      if (enabled('warn')) console.warn('[swalvo-chat]', ...args);
+      if (enabled('warn')) console.warn('[livqeno-chat]', ...args);
     },
     info: (...args) => {
-      if (enabled('info')) console.info('[swalvo-chat]', ...args);
+      if (enabled('info')) console.info('[livqeno-chat]', ...args);
     },
     debug: (...args) => {
-      if (enabled('debug')) console.debug('[swalvo-chat]', ...args);
+      if (enabled('debug')) console.debug('[livqeno-chat]', ...args);
     },
   };
 }

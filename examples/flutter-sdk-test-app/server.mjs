@@ -1,6 +1,6 @@
 // Dev-helper backend for the Flutter SDK integration test app.
 //
-// Same security model as every other Swalvo example
+// Same security model as every other Livqeno example
 // (examples/flutter-rtc-chat/server.mjs): the API key lives here, never on
 // a device. The one difference from that example is that this backend's
 // config is *settable at runtime* via POST /api/configure, so the test
@@ -12,20 +12,20 @@
 // Run with:
 //   node server.mjs
 //   # then, from the Flutter app's Config screen, POST your API key to
-//   # /api/configure — or export SWALVO_API_KEY/SWALVO_API_URL first to
+//   # /api/configure — or export LIVQENO_API_KEY/LIVQENO_API_URL first to
 //   # skip that step.
 import express from 'express';
-import { Swalvo, SwalvoError } from '@swalvo/server';
+import { Livqeno, LivqenoError } from '@livqeno/server';
 
 let config = {
-  apiKey: process.env.SWALVO_API_KEY || null,
-  baseUrl: process.env.SWALVO_API_URL || null,
+  apiKey: process.env.LIVQENO_API_KEY || null,
+  baseUrl: process.env.LIVQENO_API_URL || null,
 };
-let swalvo = config.apiKey ? new Swalvo({ apiKey: config.apiKey, baseUrl: config.baseUrl }) : null;
+let livqeno = config.apiKey ? new Livqeno({ apiKey: config.apiKey, baseUrl: config.baseUrl }) : null;
 
 function requireConfigured(res) {
-  if (!swalvo) {
-    res.status(400).json({ error: 'Not configured: POST /api/configure first (or set SWALVO_API_KEY).' });
+  if (!livqeno) {
+    res.status(400).json({ error: 'Not configured: POST /api/configure first (or set LIVQENO_API_KEY).' });
     return false;
   }
   return true;
@@ -50,8 +50,8 @@ function requireConfigured(res) {
  * contexts hitting this exact path before this fix.
  */
 async function ensureRoomAndConversation(roomName) {
-  const room = await swalvo.rooms.create({ name: roomName, getOrCreate: true });
-  const conversation = await swalvo.chat.createConversation({
+  const room = await livqeno.rooms.create({ name: roomName, getOrCreate: true });
+  const conversation = await livqeno.chat.createConversation({
     name: `${roomName}-chat`,
     roomId: room.id,
     getOrCreate: true,
@@ -59,9 +59,9 @@ async function ensureRoomAndConversation(roomName) {
   return { room, conversation };
 }
 
-function sendSwalvoError(res, error) {
-  if (error instanceof SwalvoError) {
-    console.error(`Swalvo request failed [${error.code}] (request ${error.requestId ?? 'n/a'})`);
+function sendLivqenoError(res, error) {
+  if (error instanceof LivqenoError) {
+    console.error(`Livqeno request failed [${error.code}] (request ${error.requestId ?? 'n/a'})`);
     res.status(error.statusCode ?? 502).json({ error: error.message, code: error.code });
     return;
   }
@@ -100,13 +100,13 @@ app.post('/api/configure', (req, res) => {
     return;
   }
   config = { apiKey, baseUrl: baseUrl || null };
-  swalvo = new Swalvo({ apiKey: config.apiKey, baseUrl: config.baseUrl });
+  livqeno = new Livqeno({ apiKey: config.apiKey, baseUrl: config.baseUrl });
   // Never echo the key back, and never log it.
   res.json({ ok: true });
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ configured: Boolean(swalvo), baseUrl: config.baseUrl });
+  res.json({ configured: Boolean(livqeno), baseUrl: config.baseUrl });
 });
 
 // RTC + chat session, same shape as the flutter-rtc-chat example ------------
@@ -122,10 +122,10 @@ app.post('/api/session', async (req, res) => {
 
   try {
     const { room, conversation } = await ensureRoomAndConversation(roomName);
-    await swalvo.chat.addMember(conversation.publicId, { userId: identity, role: 'MEMBER' });
+    await livqeno.chat.addMember(conversation.publicId, { userId: identity, role: 'MEMBER' });
 
     const [rtc, chat] = await Promise.all([
-      swalvo.tokens.create({
+      livqeno.tokens.create({
         room: room.id,
         identity,
         permissions: {
@@ -137,7 +137,7 @@ app.post('/api/session', async (req, res) => {
         },
         expiresIn: 3600,
       }),
-      swalvo.chat.createToken({
+      livqeno.chat.createToken({
         userId: identity,
         conversations: [conversation.publicId],
         expiresIn: 3600,
@@ -150,7 +150,7 @@ app.post('/api/session', async (req, res) => {
       chat: { ...chat, roomId: conversation.publicId },
     });
   } catch (error) {
-    sendSwalvoError(res, error);
+    sendLivqenoError(res, error);
   }
 });
 
@@ -172,14 +172,14 @@ app.post('/api/live/host', async (req, res) => {
         res.status(400).json({ error: 'title is required when creating a new stream' });
         return;
       }
-      const stream = await swalvo.liveStreams.create({ title, hostIdentity: identity });
+      const stream = await livqeno.liveStreams.create({ title, hostIdentity: identity });
       streamId = stream.id;
     }
 
-    const credential = await swalvo.liveStreams.addHost(streamId, { identity });
+    const credential = await livqeno.liveStreams.addHost(streamId, { identity });
     res.json({ ...credential, streamId: credential.streamId ?? streamId });
   } catch (error) {
-    sendSwalvoError(res, error);
+    sendLivqenoError(res, error);
   }
 });
 
@@ -193,12 +193,12 @@ app.post('/api/live/viewer', async (req, res) => {
   }
 
   try {
-    const credential = await swalvo.liveStreams.createViewerToken(streamId, identity, {
+    const credential = await livqeno.liveStreams.createViewerToken(streamId, identity, {
       acceptPlayback: Boolean(acceptPlayback),
     });
     res.json({ ...credential, streamId: credential.streamId ?? streamId });
   } catch (error) {
-    sendSwalvoError(res, error);
+    sendLivqenoError(res, error);
   }
 });
 
@@ -206,7 +206,7 @@ app.get('/api/live/:streamId/status', async (req, res) => {
   if (!requireConfigured(res)) return;
 
   try {
-    const stream = await swalvo.liveStreams.get(req.params.streamId);
+    const stream = await livqeno.liveStreams.get(req.params.streamId);
     res.json({
       streamId: req.params.streamId,
       status: stream.status,
@@ -214,37 +214,37 @@ app.get('/api/live/:streamId/status', async (req, res) => {
       peakViewerCount: stream.peakViewerCount,
     });
   } catch (error) {
-    sendSwalvoError(res, error);
+    sendLivqenoError(res, error);
   }
 });
 
 app.post('/api/live/:streamId/start', async (req, res) => {
   if (!requireConfigured(res)) return;
   try {
-    await swalvo.liveStreams.start(req.params.streamId);
+    await livqeno.liveStreams.start(req.params.streamId);
     res.json({ ok: true });
   } catch (error) {
-    sendSwalvoError(res, error);
+    sendLivqenoError(res, error);
   }
 });
 
 app.post('/api/live/:streamId/end', async (req, res) => {
   if (!requireConfigured(res)) return;
   try {
-    await swalvo.liveStreams.end(req.params.streamId);
+    await livqeno.liveStreams.end(req.params.streamId);
     res.json({ ok: true });
   } catch (error) {
-    sendSwalvoError(res, error);
+    sendLivqenoError(res, error);
   }
 });
 
 const port = process.env.PORT ?? 8792;
 app.listen(port, () => {
-  console.log(`Swalvo SDK test-app backend listening on http://localhost:${port}`);
+  console.log(`Livqeno SDK test-app backend listening on http://localhost:${port}`);
   console.log(
     config.apiKey
-      ? 'Configured from SWALVO_API_KEY.'
-      : 'Not configured yet — POST /api/configure or set SWALVO_API_KEY and restart.',
+      ? 'Configured from LIVQENO_API_KEY.'
+      : 'Not configured yet — POST /api/configure or set LIVQENO_API_KEY and restart.',
   );
   console.log("Devices on the same Wi-Fi should point the app's backend URL at this machine's LAN IP, not localhost.");
 });

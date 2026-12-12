@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
-import type { SwalvoChatError, SendMessageResult } from '@swalvo/chat';
+import type { LivqenoChatError, SendMessageResult } from '@livqeno/chat';
 import { useChatClient, useTyping } from '../chat-hooks';
 import { useConversation, useModeration } from '../conversation-hooks';
 import { cx } from './cx';
@@ -23,7 +23,7 @@ export interface MessageComposerProps {
   allowAttachments?: boolean;
   placeholder?: string;
   onSent?: (message: SendMessageResult | undefined) => void;
-  onError?: (error: SwalvoChatError) => void;
+  onError?: (error: LivqenoChatError) => void;
   className?: string;
 }
 
@@ -114,7 +114,7 @@ export function MessageComposer({
       typing.stop();
       onSent?.(result);
     } catch (caught) {
-      const chatError = caught as SwalvoChatError & { retryAfterSeconds?: number; reason?: string };
+      const chatError = caught as LivqenoChatError & { retryAfterSeconds?: number; reason?: string };
       if (chatError?.code === 'SLOW_MODE') {
         const wait = (chatError.retryAfterSeconds ?? 5) * 1_000;
         setNow(Date.now());
@@ -158,19 +158,19 @@ export function MessageComposer({
 
   return (
     <form
-      className={cx('swalvo-chat', 'swalvo-composer', className)}
+      className={cx('livqeno-chat', 'livqeno-composer', className)}
       onSubmit={onSubmit}
       data-disabled={disabled || undefined}
     >
       {suggestions.length > 0 && (
-        <ul className="swalvo-composer__mentions" role="listbox" aria-label="Mention someone">
+        <ul className="livqeno-composer__mentions" role="listbox" aria-label="Mention someone">
           {suggestions.map((candidate) => (
             <li key={candidate.id}>
               <button
                 type="button"
                 role="option"
                 aria-selected="false"
-                className="swalvo-composer__mention"
+                className="livqeno-composer__mention"
                 onClick={() => pick(candidate)}
               >
                 @{candidate.name}
@@ -180,26 +180,26 @@ export function MessageComposer({
         </ul>
       )}
       {file && (
-        <div className="swalvo-composer__attachment">
+        <div className="livqeno-composer__attachment">
           <span>{file.name}</span>
-          <button type="button" className="swalvo-button" data-variant="ghost" onClick={() => setFile(null)}>
+          <button type="button" className="livqeno-button" data-variant="ghost" onClick={() => setFile(null)}>
             Remove
           </button>
         </div>
       )}
-      <div className="swalvo-composer__row">
+      <div className="livqeno-composer__row">
         {allowAttachments && (
           <>
             <input
               ref={fileInputRef}
               type="file"
-              className="swalvo-composer__file"
+              className="livqeno-composer__file"
               hidden
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             />
             <button
               type="button"
-              className="swalvo-button"
+              className="livqeno-button"
               data-variant="ghost"
               aria-label="Attach a file"
               disabled={disabled}
@@ -210,7 +210,7 @@ export function MessageComposer({
           </>
         )}
         <textarea
-          className="swalvo-composer__input"
+          className="livqeno-composer__input"
           value={text}
           rows={1}
           placeholder={status ?? placeholder}
@@ -220,12 +220,12 @@ export function MessageComposer({
           onKeyDown={onKeyDown}
           onBlur={() => typing.stop()}
         />
-        <button type="submit" className="swalvo-button" data-variant="primary" disabled={disabled || busy}>
+        <button type="submit" className="livqeno-button" data-variant="primary" disabled={disabled || busy}>
           {secondsLeft > 0 ? `${secondsLeft}s` : 'Send'}
         </button>
       </div>
       {(status || error) && (
-        <p className="swalvo-composer__status" role="status">
+        <p className="livqeno-composer__status" role="status">
           {status ?? error}
         </p>
       )}
@@ -233,7 +233,7 @@ export function MessageComposer({
   );
 }
 
-function describe(error: SwalvoChatError & { reason?: string }): string {
+function describe(error: LivqenoChatError & { reason?: string }): string {
   switch (error?.code) {
     case 'MUTED':
       return 'You are muted in this conversation.';

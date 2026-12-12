@@ -29,7 +29,7 @@ export function registerRtcRoomsCommand(rtc: Command): void {
           return;
         }
         if (rows.length === 0) {
-          printEmpty('No rooms in this project yet.', 'Create one with: swalvo rooms create <name>');
+          printEmpty('No rooms in this project yet.', 'Create one with: livqeno rooms create <name>');
           return;
         }
 
@@ -74,7 +74,7 @@ export function registerRtcRoomsCommand(rtc: Command): void {
           process.stdout.write('\n');
           printEmpty(
             'Live state is unavailable; the RTC server could not be reached.',
-            'The room may still be running. Check: swalvo rtc servers list',
+            'The room may still be running. Check: livqeno rtc servers list',
           );
           return;
         }

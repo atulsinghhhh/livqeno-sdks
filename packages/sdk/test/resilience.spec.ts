@@ -3,11 +3,11 @@
  * rejoin, live permissions and server mutes
  * (docs/architecture/phase1-contracts.md §1, §2.6).
  *
- * Driven through a real `Room` over a real `SwalvoAdapter`, with only the
+ * Driven through a real `Room` over a real `LivqenoAdapter`, with only the
  * socket and the PeerConnection faked, so each test asserts what an
  * application actually observes.
  */
-import { SwalvoAdapter } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from '../src/internal/sfu/livqeno-adapter';
 import { Room } from '../src/room';
 import { createLogger } from '../src/logger';
 import type { RTCError } from '../src/errors';
@@ -53,7 +53,7 @@ const TOKEN = token();
 const rooms: Room[] = [];
 
 interface Harness {
-  adapter: SwalvoAdapter;
+  adapter: LivqenoAdapter;
   room: Room;
   socket: FakeWebSocket;
   events: {
@@ -68,7 +68,7 @@ interface Harness {
 async function join(
   options: { refreshToken?: () => Promise<string>; autoReconnect?: boolean; resumeToken?: string } = {},
 ): Promise<Harness> {
-  const adapter = new SwalvoAdapter(createLogger('silent'), options.autoReconnect ?? true, {
+  const adapter = new LivqenoAdapter(createLogger('silent'), options.autoReconnect ?? true, {
     adaptiveStream: false,
     refreshToken: options.refreshToken,
   });
@@ -323,7 +323,7 @@ describe('phase 1 resilience', () => {
     });
 
     it('does not offer a resume token on a first join', async () => {
-      const adapter = new SwalvoAdapter(createLogger('silent'), true);
+      const adapter = new LivqenoAdapter(createLogger('silent'), true);
       const connecting = adapter.connect(ENDPOINT, TOKEN, []);
       await flush();
       const socket = FakeWebSocket.latest;
@@ -424,7 +424,7 @@ describe('phase 1 resilience', () => {
     });
 
     it('does not keep reconnecting after a first join is rejected', async () => {
-      const adapter = new SwalvoAdapter(createLogger('silent'), true);
+      const adapter = new LivqenoAdapter(createLogger('silent'), true);
       const connecting = adapter.connect(ENDPOINT, TOKEN, []);
       await flush();
       const socket = FakeWebSocket.latest;
@@ -494,6 +494,87 @@ describe('phase 1 resilience', () => {
       expect(FakeRTCPeerConnection.latest).toBe(pc);
       expect(trackEvents).toEqual([]);
       expect(events.errors).toEqual([]);
+    });
+  });
+
+  describe('ICE stall recovery', () => {
+    const candidateFrame = (n: number): Record<string, unknown> => ({
+      type: 'ice.candidate',
+      candidate: `candidate:${n} 1 udp 2113937151 10.0.0.${n} 5000${n} typ host`,
+      sdpMid: '0',
+      sdpMLineIndex: 0,
+    });
+
+    it('keeps candidates that arrive before the SFU offer and applies them after it', async () => {
+      const { socket } = await join();
+      socket.receive(candidateFrame(1));
+      socket.receive(candidateFrame(2));
+      await flush();
+      // The connection exists only once the offer does; a late-created one
+      // must still receive what was held.
+      socket.receive({ type: 'sdp.offer', sdp: 'v=0 fake-server-offer' });
+      await flush();
+
+      const pc = FakeRTCPeerConnection.latest;
+      expect(pc.appliedCandidates.map((c) => c.candidate)).toEqual([
+        expect.stringContaining('10.0.0.1'),
+        expect.stringContaining('10.0.0.2'),
+      ]);
+    });
+
+    it('applies a candidate straight away once a remote description exists', async () => {
+      const { socket } = await join();
+      const pc = await bringUpMedia(socket);
+      socket.receive(candidateFrame(3));
+      await flush();
+      expect(pc.appliedCandidates).toHaveLength(1);
+    });
+
+    it('restarts ICE once when the connection stalls short of connected', async () => {
+      const { socket } = await join();
+      socket.receive({ type: 'sdp.offer', sdp: 'v=0 fake-server-offer' });
+      await flush();
+      const pc = FakeRTCPeerConnection.latest;
+      const createOffer = jest.spyOn(pc, 'createOffer');
+      jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+      try {
+        pc.setConnectionState('connecting');
+
+        await jest.advanceTimersByTimeAsync(11_999);
+        expect(createOffer).not.toHaveBeenCalled();
+        await jest.advanceTimersByTimeAsync(1);
+        expect(createOffer).toHaveBeenCalledWith({ iceRestart: true });
+
+        // One-shot: once the restart round is answered, another stall on
+        // the same connection does not restart again.
+        socket.receive({ type: 'sdp.answer', sdp: 'v=0 fake-server-answer' });
+        await jest.advanceTimersByTimeAsync(0);
+        expect(pc.signalingState).toBe('stable');
+        createOffer.mockClear();
+        pc.setConnectionState('disconnected');
+        await jest.advanceTimersByTimeAsync(30_000);
+        expect(createOffer).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('does not restart a connection that reaches connected in time', async () => {
+      const { socket } = await join();
+      socket.receive({ type: 'sdp.offer', sdp: 'v=0 fake-server-offer' });
+      await flush();
+      const pc = FakeRTCPeerConnection.latest;
+      const createOffer = jest.spyOn(pc, 'createOffer');
+      jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+      try {
+        pc.setConnectionState('connecting');
+        await jest.advanceTimersByTimeAsync(5_000);
+        pc.setConnectionState('connected');
+        await jest.advanceTimersByTimeAsync(60_000);
+        expect(createOffer).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 

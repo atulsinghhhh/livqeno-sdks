@@ -158,7 +158,7 @@ export class MessagesApi {
 
   /**
    * Edits a message. What comes back carries `edited: true` and an
-   * `editedAt`. Swalvo never quietly rewrites history (spec §24).
+   * `editedAt`. Livqeno never quietly rewrites history (spec §24).
    */
   async update(
     messageId: string,

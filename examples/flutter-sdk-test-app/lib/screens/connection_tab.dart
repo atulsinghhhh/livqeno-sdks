@@ -7,7 +7,7 @@ import '../services/diagnostic_log.dart';
 /// Covers test scenarios 1-4 from the spec: SDK/backend initialization
 /// with valid and invalid configuration, surfaced through the dev-helper
 /// backend's own health check (the Flutter SDKs themselves have no
-/// separate "initialize" step beyond constructing `Swalvo`/`SwalvoChat`,
+/// separate "initialize" step beyond constructing `Livqeno`/`LivqenoChat`,
 /// which happens per-room in the RTC/Chat/Live tabs).
 class ConnectionTab extends StatefulWidget {
   const ConnectionTab({super.key, required this.config, required this.backendClient, required this.diagnostics});
@@ -65,8 +65,8 @@ class _ConnectionTabState extends State<ConnectionTab> {
           if (_checking) const LinearProgressIndicator(key: Key('connectionChecking')),
           if (_health != null) ...[
             const Text('Backend reachable: yes', style: TextStyle(color: Colors.greenAccent)),
-            Text('Swalvo API key configured: ${_health!.configured}'),
-            Text('Swalvo base URL: ${_health!.baseUrl ?? '(default)'}'),
+            Text('Livqeno API key configured: ${_health!.configured}'),
+            Text('Livqeno base URL: ${_health!.baseUrl ?? '(default)'}'),
           ],
           if (_error != null)
             Text(

@@ -6,21 +6,21 @@ import 'screens/dashboard_screen.dart';
 import 'services/backend_client.dart';
 import 'services/diagnostic_log.dart';
 
-void main() => runApp(const SwalvoSdkTestApp());
+void main() => runApp(const LivqenoSdkTestApp());
 
-class SwalvoSdkTestApp extends StatelessWidget {
-  const SwalvoSdkTestApp({super.key});
+class LivqenoSdkTestApp extends StatelessWidget {
+  const LivqenoSdkTestApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Swalvo SDK Test App',
+        title: 'Livqeno SDK Test App',
         theme: ThemeData.dark(useMaterial3: true),
         home: const RootScreen(),
       );
 }
 
 /// Switches between the Config screen and the test dashboard based on
-/// whether the dev-helper backend has confirmed it holds a working Swalvo
+/// whether the dev-helper backend has confirmed it holds a working Livqeno
 /// API key. [AppConfig] and [DiagnosticLog] are owned here and live for
 /// the app's whole run — see their class docs for why neither persists.
 class RootScreen extends StatefulWidget {

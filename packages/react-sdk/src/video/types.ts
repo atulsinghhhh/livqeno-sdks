@@ -1,4 +1,4 @@
-import type { Participant, Track, TrackKind } from '@swalvo/rtc';
+import type { Participant, Track, TrackKind } from '@livqeno/rtc';
 
 /** A track source the video UI kit renders. `'unknown'` tracks are skipped. */
 export type TrackSource = Exclude<TrackKind, 'unknown'>;

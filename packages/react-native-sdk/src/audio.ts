@@ -1,8 +1,8 @@
-import { RTCError } from '@swalvo/rtc';
+import { RTCError } from '@livqeno/rtc';
 import { createDefaultAudioAdapter, type NativeAudioAdapter } from './internal/native-audio';
 
 /** Where call audio is playing. */
-export type SwalvoAudioOutput = 'speaker' | 'earpiece' | 'headset' | 'bluetooth';
+export type LivqenoAudioOutput = 'speaker' | 'earpiece' | 'headset' | 'bluetooth';
 
 /**
  * Call audio routing. A mobile-only concern with no web equivalent.
@@ -13,14 +13,14 @@ export type SwalvoAudioOutput = 'speaker' | 'earpiece' | 'headset' | 'bluetooth'
  * user has AirPods in is worse. The OS also reroutes underneath you when a
  * headset gets plugged in, a call comes through, or Bluetooth connects.
  *
- * `Swalvo` starts and stops the audio session around a room for you, so the
+ * `Livqeno` starts and stops the audio session around a room for you, so the
  * default behaviour is right without any of this being called. This module
  * is for when the app wants to override it, a speakerphone button being
  * the obvious case.
  *
  * # What's actually behind this
  *
- * Swalvo doesn't bundle an audio-session implementation any more. The
+ * Livqeno doesn't bundle an audio-session implementation any more. The
  * default adapter goes through `react-native-incall-manager`, an optional
  * peer dependency, and `setAdapter()` swaps it out. Two methods,
  * `getOutputs()` and `showRoutePicker()`, have no upstream implementation
@@ -97,7 +97,7 @@ export const audio = {
    * quietly doing nothing. Use `setSpeakerphone()` there, or
    * `showRoutePicker()` with an adapter that implements it.
    */
-  async setOutput(output: SwalvoAudioOutput): Promise<void> {
+  async setOutput(output: LivqenoAudioOutput): Promise<void> {
     const resolved = requireAdapter();
 
     if (resolved.selectOutput) {
@@ -132,7 +132,7 @@ export const audio = {
    * default one can't. Handing back a guessed list would fill a picker with
    * outputs that do nothing when selected.
    */
-  async getOutputs(): Promise<SwalvoAudioOutput[]> {
+  async getOutputs(): Promise<LivqenoAudioOutput[]> {
     const resolved = requireAdapter();
     if (!resolved.availableOutputs) {
       throw new RTCError(
@@ -164,7 +164,7 @@ export const audio = {
   },
 
   /**
-   * @internal Called by `Swalvo` when a room is joined. Exposed for apps
+   * @internal Called by `Livqeno` when a room is joined. Exposed for apps
    * that manage the session themselves, say one already holding an audio
    * session for its own playback.
    *

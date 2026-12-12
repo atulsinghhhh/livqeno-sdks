@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.swalvo.swalvo_sdk_test_app"
+    namespace = "com.livqeno.livqeno_sdk_test_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,10 +16,10 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.swalvo.swalvo_sdk_test_app"
+        applicationId = "com.livqeno.livqeno_sdk_test_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        // swalvo_rtc depends on flutter_webrtc's native WebRTC build, which
+        // livqeno_rtc depends on flutter_webrtc's native WebRTC build, which
         // doesn't build below API 23 (docs/sdk/flutter.md).
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion

@@ -3,7 +3,7 @@
  * SVC, and the E2EE gate and wiring (docs/architecture/phase5-contracts.md
  * §2, §3). The crypto itself is covered by e2ee-crypto.spec.ts.
  */
-import { SwalvoAdapter, type AdapterOptions } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter, type AdapterOptions } from '../src/internal/sfu/livqeno-adapter';
 import { createLogger } from '../src/logger';
 import { validateConfig } from '../src/config';
 import { RTCError } from '../src/errors';
@@ -31,14 +31,14 @@ function token(extra: Record<string, unknown> = {}): string {
   });
 }
 
-const adapters: SwalvoAdapter[] = [];
+const adapters: LivqenoAdapter[] = [];
 
 async function connect(
   options: Partial<AdapterOptions> = {},
   joined: Record<string, unknown> = {},
   tokenClaims: Record<string, unknown> = {},
-): Promise<{ adapter: SwalvoAdapter; socket: FakeWebSocket }> {
-  const adapter = new SwalvoAdapter(createLogger('silent'), true, { adaptiveStream: true, ...options });
+): Promise<{ adapter: LivqenoAdapter; socket: FakeWebSocket }> {
+  const adapter = new LivqenoAdapter(createLogger('silent'), true, { adaptiveStream: true, ...options });
   const connecting = adapter.connect(ENDPOINT, token(tokenClaims), []);
   await flush();
   const socket = FakeWebSocket.latest;
@@ -174,6 +174,30 @@ describe('videoCodec and SVC (§2.2)', () => {
     await adapter.enableCamera(true);
     await flush();
     expect(FakeRTCPeerConnection.latest.transceiverInits[0].sendEncodings).toHaveLength(3);
+  });
+});
+
+describe('publish permission gate', () => {
+  const subscribeOnly = { perms: { join: true, subscribe: true, publish: false } };
+
+  it('refuses to publish with a subscribe-only token, saying how to fix it, before capturing', async () => {
+    const { adapter, socket } = await connect({}, {}, subscribeOnly);
+    const sentBefore = socket.sent.length;
+    for (const publish of [() => adapter.enableCamera(true), () => adapter.enableMicrophone(true)]) {
+      await expect(publish()).rejects.toMatchObject({
+        code: 'PERMISSION_DENIED',
+        message: expect.stringContaining('publish: true'),
+      });
+    }
+    expect(FakeRTCPeerConnection.latest.addedTracks).toHaveLength(0);
+    expect(FakeRTCPeerConnection.latest.transceiverInits).toHaveLength(0);
+    // Nothing was offered, so the API never gets the chance to close the connection.
+    expect(socket.sent).toHaveLength(sentBefore);
+  });
+
+  it('still lets a publish-enabled token publish', async () => {
+    const { adapter } = await connect();
+    await expect(adapter.enableMicrophone(true)).resolves.toBeDefined();
   });
 });
 

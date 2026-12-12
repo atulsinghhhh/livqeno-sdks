@@ -10,14 +10,14 @@ import { withErrorHandling } from '../lib/run.js';
 export function registerDevCommand(program: Command): void {
   program
     .command('dev')
-    .description('Check that this directory is ready for Swalvo development')
+    .description('Check that this directory is ready for Livqeno development')
     .option('--json', 'output as JSON')
     .action(
       withErrorHandling(async (opts: { json?: boolean }) => {
         const projectConfig = await readProjectConfig();
         if (!projectConfig) {
-          throw new CliError('usage', 'This directory is not linked to a Swalvo project.', {
-            suggestion: 'Run `swalvo init`',
+          throw new CliError('usage', 'This directory is not linked to a Livqeno project.', {
+            suggestion: 'Run `livqeno init`',
           });
         }
 
@@ -44,13 +44,13 @@ export function registerDevCommand(program: Command): void {
           return;
         }
 
-        printField('Swalvo project', project.name);
+        printField('Livqeno project', project.name);
         printField('Project ID', project.id);
         process.stdout.write('\n');
         process.stdout.write(`API:\n${checkLine(apiConnected, 'Connected', 'Could not reach the Control API')}\n\n`);
         process.stdout.write(`RTC:\n${checkLine(rtcAvailable, 'Available', 'SFU is unreachable')}\n\n`);
         process.stdout.write(
-          `SDK:\n${checkLine(sdkInstalled, '@swalvo/rtc installed', '@swalvo/rtc is not installed; run `swalvo sdk install`')}\n\n`,
+          `SDK:\n${checkLine(sdkInstalled, '@livqeno/rtc installed', '@livqeno/rtc is not installed; run `livqeno sdk install`')}\n\n`,
         );
         printField('Environment', 'development');
 

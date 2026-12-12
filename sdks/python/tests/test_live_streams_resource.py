@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from swalvo._types import (
+from livqeno._types import (
     AddHostParams,
     CreateIngressParams,
     CreateLiveStreamParams,
@@ -10,7 +10,7 @@ from swalvo._types import (
     UpdateLiveStreamParams,
     UpdateRestreamParams,
 )
-from swalvo.resources.live_streams import (
+from livqeno.resources.live_streams import (
     AsyncLiveStreamIngressResource,
     AsyncLiveStreamRestreamsResource,
     AsyncLiveStreamsResource,
@@ -355,7 +355,7 @@ async def test_async_sub_resource_surfaces_match_sync() -> None:
 def test_v2_viewer_token_playback_and_stage_routes() -> None:
     from unittest.mock import MagicMock
 
-    from swalvo.resources.live_streams import LiveStreamsResource
+    from livqeno.resources.live_streams import LiveStreamsResource
 
     http = MagicMock()
     http.request.return_value = {}

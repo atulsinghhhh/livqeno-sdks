@@ -5,7 +5,7 @@ name: Release Flutter SDK
 #
 # 1. Automatic, on push to main: if a package's pubspec.yaml `version` no
 #    longer matches what's live on pub.dev, that package publishes. The
-#    human gate is the version bump itself — bumping swalvo_rtc's version
+#    human gate is the version bump itself — bumping livqeno_rtc's version
 #    and merging it to main IS the release approval, same philosophy as
 #    the npm changesets flow in release.yml ("a deliberate human step",
 #    not a push that publishes by itself). A push that doesn't change any
@@ -16,20 +16,20 @@ name: Release Flutter SDK
 #    version changed — useful for the very first release of a package, or
 #    a deliberate republish attempt.
 #
-# Order is enforced either way: swalvo_live depends on swalvo_rtc and
-# swalvo_chat as hosted version constraints (see
-# sdks/flutter/swalvo_live/pubspec.yaml), so its job waits for theirs
+# Order is enforced either way: livqeno_live depends on livqeno_rtc and
+# livqeno_chat as hosted version constraints (see
+# sdks/flutter/livqeno_live/pubspec.yaml), so its job waits for theirs
 # (`needs:`), regardless of trigger.
 #
 # Uses pub.dev's GitHub Actions OIDC automated publishing — no token
 # stored in this repo. One-time setup per package, once it exists on
 # pub.dev: pub.dev -> package -> Admin -> Automated publishing ->
-# GitHub Actions, repository `atulsinghhhh/swalvo-sdks`, workflow filename
+# GitHub Actions, repository `atulsinghhhh/livqeno-sdks`, workflow filename
 # `flutter-publish-package.yml` (the reusable workflow that actually runs
 # `flutter pub publish`, not this file).
 # https://dart.dev/tools/pub/automated-publishing
 #
-# The swalvo_* names are new on pub.dev (the packages were published as
+# The livqeno_* names are new on pub.dev (the packages were published as
 # raven_* before the rename), so the first release of each must be a
 # manual `flutter pub publish` by an uploader — automated publishing can
 # only be enabled once the package exists.
@@ -46,9 +46,9 @@ on:
         required: true
         type: choice
         options:
-          - swalvo_rtc
-          - swalvo_chat
-          - swalvo_live
+          - livqeno_rtc
+          - livqeno_chat
+          - livqeno_live
       confirm:
         description: "Type PUBLISH to confirm uploading to pub.dev"
         required: true
@@ -79,16 +79,16 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
-      rtc: ${{ steps.diff.outputs.swalvo_rtc }}
-      chat: ${{ steps.diff.outputs.swalvo_chat }}
-      live: ${{ steps.diff.outputs.swalvo_live }}
+      rtc: ${{ steps.diff.outputs.livqeno_rtc }}
+      chat: ${{ steps.diff.outputs.livqeno_chat }}
+      live: ${{ steps.diff.outputs.livqeno_live }}
     steps:
       - uses: actions/checkout@v7
       - name: Compare local versions against pub.dev
         id: diff
         run: |
           set -euo pipefail
-          for pkg in swalvo_rtc swalvo_chat swalvo_live; do
+          for pkg in livqeno_rtc livqeno_chat livqeno_live; do
             local_version=$(grep '^version:' "sdks/flutter/$pkg/pubspec.yaml" | head -1 | awk '{print $2}')
             published_version=$(curl -fsS "https://pub.dev/api/packages/$pkg" 2>/dev/null | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).latest.version" 2>/dev/null || echo "")
             echo "$pkg: local=$local_version published=${published_version:-<not published>}"
@@ -100,7 +100,7 @@ jobs:
           done
 
   publish-rtc:
-    name: swalvo_rtc
+    name: livqeno_rtc
     needs: detect
     # always(): detect's own `if: github.event_name == 'push'` skips it
     # outright on a workflow_dispatch run, and a job depending on a
@@ -110,39 +110,39 @@ jobs:
       always() &&
       (
         (github.event_name == 'push' && needs.detect.outputs.rtc == 'true') ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'swalvo_rtc' && github.event.inputs.confirm == 'PUBLISH')
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'livqeno_rtc' && github.event.inputs.confirm == 'PUBLISH')
       )
     uses: ./.github/workflows/flutter-publish-package.yml
     with:
-      package: swalvo_rtc
+      package: livqeno_rtc
 
   publish-chat:
-    name: swalvo_chat
+    name: livqeno_chat
     needs: detect
     # Same always() as publish-rtc — see its comment.
     if: |
       always() &&
       (
         (github.event_name == 'push' && needs.detect.outputs.chat == 'true') ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'swalvo_chat' && github.event.inputs.confirm == 'PUBLISH')
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'livqeno_chat' && github.event.inputs.confirm == 'PUBLISH')
       )
     uses: ./.github/workflows/flutter-publish-package.yml
     with:
-      package: swalvo_chat
+      package: livqeno_chat
 
   publish-live:
-    name: swalvo_live
+    name: livqeno_live
     needs: [detect, publish-rtc, publish-chat]
     # always() so this still runs when publish-rtc/publish-chat were
     # skipped (their own package didn't change) rather than counted as
-    # failed — only an actual failure in either should block swalvo_live.
+    # failed — only an actual failure in either should block livqeno_live.
     if: |
       always() &&
       needs.publish-rtc.result != 'failure' && needs.publish-chat.result != 'failure' &&
       (
         (github.event_name == 'push' && needs.detect.outputs.live == 'true') ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'swalvo_live' && github.event.inputs.confirm == 'PUBLISH')
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'livqeno_live' && github.event.inputs.confirm == 'PUBLISH')
       )
     uses: ./.github/workflows/flutter-publish-package.yml
     with:
-      package: swalvo_live
+      package: livqeno_live

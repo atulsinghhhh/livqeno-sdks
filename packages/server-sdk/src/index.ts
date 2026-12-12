@@ -1,11 +1,11 @@
-export { Swalvo } from './client';
-export type { SwalvoClientOptions } from './http-client';
+export { Livqeno } from './client';
+export type { LivqenoClientOptions } from './http-client';
 
-export { SwalvoError, isSwalvoError } from './errors';
-export type { SwalvoErrorOptions } from './errors';
+export { LivqenoError, isLivqenoError } from './errors';
+export type { LivqenoErrorOptions } from './errors';
 export {
   verifyWebhook,
-  SWALVO_SIGNATURE_HEADER,
+  LIVQENO_SIGNATURE_HEADER,
   LEGACY_WEBHOOK_SIGNATURE_HEADER,
   WEBHOOK_SIGNATURE_HEADERS,
   WEBHOOK_SIGNATURE_HEADER,
@@ -13,7 +13,7 @@ export {
 } from './webhooks';
 export type { VerifyWebhookOptions, WebhookEvent, WebhookHeaders } from './webhooks';
 
-// Deprecated Raven* aliases (renamed to Swalvo*); same values, so existing code keeps compiling.
+// Deprecated Raven* aliases (renamed to Livqeno*); same values, so existing code keeps compiling.
 export { Raven } from './client';
 export type { RavenClientOptions } from './http-client';
 export { RavenError, isRavenError } from './errors';
@@ -95,3 +95,5 @@ export type {
   UpdateParticipantPermissionsParams,
   UpdateRestreamParams,
 } from './types';
+
+export * from './swalvo-aliases';

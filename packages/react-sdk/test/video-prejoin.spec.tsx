@@ -1,4 +1,4 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resetFakeRtc, runConnectionTest } from './helpers/fake-rtc-client';
@@ -62,7 +62,7 @@ describe('<PreJoin>', () => {
   it('previews the camera, meters the mic, and lists devices', async () => {
     const { getUserMedia } = installPreview();
     const { container } = render(<PreJoin onSubmit={jest.fn()} />);
-    await waitFor(() => expect(container.querySelector('video.swalvo-prejoin__video')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('video.livqeno-prejoin__video')).not.toBeNull());
     expect(getUserMedia).toHaveBeenCalledWith({ video: true });
     expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
     expect(screen.getByRole('meter', { name: 'Microphone level' })).toHaveAttribute('aria-valuenow', '0');

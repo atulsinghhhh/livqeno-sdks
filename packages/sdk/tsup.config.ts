@@ -55,7 +55,7 @@ export default defineConfig({
   minify: false,
   metafile: true,
   esbuildPlugins: [inlineWorker],
-  // Also ship the worker as a file (`@swalvo/rtc/e2ee-worker`) for apps
+  // Also ship the worker as a file (`@livqeno/rtc/e2ee-worker`) for apps
   // whose CSP forbids `blob:` workers.
   async onSuccess() {
     const out = resolve('dist/e2ee-worker.js');

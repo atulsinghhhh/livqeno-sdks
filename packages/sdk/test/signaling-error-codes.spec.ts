@@ -1,4 +1,4 @@
-import { SwalvoAdapter } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from '../src/internal/sfu/livqeno-adapter';
 import { createLogger } from '../src/logger';
 import { FATAL_ERROR_CODES } from '../src/internal/signaling/protocol';
 import type { SignalingErrorCode } from '../src/internal/signaling/protocol';
@@ -36,7 +36,7 @@ const TOKEN = fakeToken({
  * is the whole contract these codes exist to provide.
  */
 async function errorFromFrame(code: string, message = 'server said no'): Promise<{ code: string }> {
-  const adapter = new SwalvoAdapter(createLogger('silent'), false);
+  const adapter = new LivqenoAdapter(createLogger('silent'), false);
   const connecting = adapter.connect(ENDPOINT, TOKEN);
 
   await flush();
@@ -74,10 +74,10 @@ describe('signaling error codes reach the developer as typed errors', () => {
   it('preserves the server message for USAGE_LIMIT_EXCEEDED', async () => {
     const error = await errorFromFrame(
       'USAGE_LIMIT_EXCEEDED',
-      'This account has used all of its included Swalvo minutes',
+      'This account has used all of its included Livqeno minutes',
     );
 
-    expect((error as unknown as Error).message).toContain('included Swalvo minutes');
+    expect((error as unknown as Error).message).toContain('included Livqeno minutes');
   });
 
   it('maps TOKEN_REVOKED to its own code, distinct from TOKEN_EXPIRED', async () => {

@@ -1,4 +1,4 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { lastClient, resetFakeRtc } from './helpers/fake-rtc-client';
@@ -113,7 +113,7 @@ describe('<GridLayout>', () => {
   it('paginates beyond maxTilesPerPage and pauses off-page videos at the SFU', async () => {
     const remotes = peers(20);
     const { container } = await renderInRoom(<GridLayout maxTilesPerPage={9} />, videoRoom(remotes));
-    const tiles = () => container.querySelectorAll('.swalvo-participant-tile');
+    const tiles = () => container.querySelectorAll('.livqeno-participant-tile');
 
     // 21 tiles (you + 20) over pages of 9.
     expect(tiles()).toHaveLength(9);
@@ -131,10 +131,10 @@ describe('<GridLayout>', () => {
     expect(remotes[8].tracks[0].setVisible).toHaveBeenLastCalledWith(true);
 
     // PageDown / PageUp work from inside the grid.
-    fireEvent.keyDown(container.querySelector('.swalvo-grid-layout')!, { key: 'PageDown' });
+    fireEvent.keyDown(container.querySelector('.livqeno-grid-layout')!, { key: 'PageDown' });
     expect(screen.getByText('Page 3 of 3')).toBeInTheDocument();
     expect(tiles()).toHaveLength(3);
-    fireEvent.keyDown(container.querySelector('.swalvo-grid-layout')!, { key: 'PageUp' });
+    fireEvent.keyDown(container.querySelector('.livqeno-grid-layout')!, { key: 'PageUp' });
     expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
   });
 
@@ -148,9 +148,9 @@ describe('<GridLayout>', () => {
 
   it('has no pagination when everyone fits', async () => {
     const { container } = await renderInRoom(<GridLayout maxTilesPerPage={9} />, videoRoom(peers(3)));
-    expect(container.querySelectorAll('.swalvo-participant-tile')).toHaveLength(4);
+    expect(container.querySelectorAll('.livqeno-participant-tile')).toHaveLength(4);
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(container.querySelector('.swalvo-grid-layout')).toHaveStyle('--swalvo-grid-columns: 2');
+    expect(container.querySelector('.livqeno-grid-layout')).toHaveStyle('--livqeno-grid-columns: 2');
   });
 });
 
@@ -160,12 +160,12 @@ describe('<VideoConference>', () => {
   it('renders a grid, the control bar and an audio element per remote mic', async () => {
     const alice = new FakePeer('alice').withTracks('camera', 'microphone');
     const { container } = await renderInRoom(<VideoConference />, videoRoom([alice]));
-    const root = container.querySelector('.swalvo-video-conference')!;
+    const root = container.querySelector('.livqeno-video-conference')!;
     expect(root).toHaveAttribute('data-layout', 'grid');
     expect(screen.getByRole('toolbar', { name: 'Call controls' })).toBeInTheDocument();
-    expect(container.querySelectorAll('.swalvo-room-audio audio')).toHaveLength(1);
+    expect(container.querySelectorAll('.livqeno-room-audio audio')).toHaveLength(1);
     // Tiles render no audio of their own.
-    expect(container.querySelectorAll('.swalvo-participant-tile audio')).toHaveLength(0);
+    expect(container.querySelectorAll('.livqeno-participant-tile audio')).toHaveLength(0);
   });
 
   it('focuses a remote screen share, and a pinned tile', async () => {
@@ -173,7 +173,7 @@ describe('<VideoConference>', () => {
     const bob = new FakePeer('bob').withTracks('camera');
     const room = videoRoom([alice, bob]);
     const { container } = await renderInRoom(<VideoConference />, room);
-    const root = container.querySelector('.swalvo-video-conference')!;
+    const root = container.querySelector('.livqeno-video-conference')!;
 
     const share = new FakeTrack('screenShare');
     act(() => {
@@ -181,14 +181,14 @@ describe('<VideoConference>', () => {
       room.emit('trackSubscribed', share, bob);
     });
     expect(root).toHaveAttribute('data-layout', 'focus');
-    const main = container.querySelector('.swalvo-focus-layout__main')!;
+    const main = container.querySelector('.livqeno-focus-layout__main')!;
     expect(within(main as HTMLElement).getByRole('group', { name: 'bob, screen share' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Other participants' })).toBeInTheDocument();
 
     // Pinning alice beats the screen share.
     act(() => screen.getByRole('button', { name: 'Pin alice' }).click());
     expect(
-      within(container.querySelector('.swalvo-focus-layout__main') as HTMLElement).getByRole('group', {
+      within(container.querySelector('.livqeno-focus-layout__main') as HTMLElement).getByRole('group', {
         name: 'alice',
       }),
     ).toBeInTheDocument();

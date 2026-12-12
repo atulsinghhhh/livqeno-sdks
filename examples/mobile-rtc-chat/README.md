@@ -15,8 +15,8 @@ cd examples/mobile-rtc-chat
 npm install
 cd ios && pod install && cd ..     # iOS only
 
-# Terminal 1 — backend that holds SWALVO_API_KEY and mints both tokens
-SWALVO_API_KEY=rvk_xxx.yyy SWALVO_API_URL=https://api.livqeno.com npm run server
+# Terminal 1 — backend that holds LIVQENO_API_KEY and mints both tokens
+LIVQENO_API_KEY=rvk_xxx.yyy LIVQENO_API_URL=https://api.livqeno.com npm run server
 
 # Terminal 2
 npm run ios      # or: npm run android
@@ -25,7 +25,7 @@ npm run ios      # or: npm run android
 **On a real device, `localhost` means the phone.** Point `BACKEND_URL` in
 `src/App.tsx` at your machine's LAN IP so the device can reach this
 example's backend; the backend itself talks to Livqeno Cloud over the
-internet (`SWALVO_API_URL=https://api.livqeno.com`), so there is no
+internet (`LIVQENO_API_URL=https://api.livqeno.com`), so there is no
 LAN-reachability requirement on that hop.
 
 ## What it demonstrates

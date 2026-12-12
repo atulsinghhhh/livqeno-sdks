@@ -1,13 +1,13 @@
 """Minimal FastAPI backend for the Live Streaming demo.
 
 Calls the Live Streams REST API directly with `httpx` rather than through
-`swalvo` — Live Streaming has no Python SDK wrapper yet (explicitly out
+`livqeno` — Live Streaming has no Python SDK wrapper yet (explicitly out
 of scope for this phase; see docs/live-streaming/overview.md#known-
 limitations). This is the same "call the REST endpoint directly" pattern
 `examples/media-demo/server.py` already uses for the one conversation
 operation the Node/Python SDKs don't wrap either.
 
-SWALVO_API_KEY never leaves this process. The browser only ever receives
+LIVQENO_API_KEY never leaves this process. The browser only ever receives
 the RTC + chat credentials a host/viewer endpoint mints — never the key
 itself.
 """
@@ -23,23 +23,23 @@ from fastapi.responses import JSONResponse
 from fastapi.requests import Request
 from pydantic import BaseModel
 
-SWALVO_API_URL = os.environ.get("SWALVO_API_URL", "http://localhost:4100")
-SWALVO_API_KEY = os.environ["SWALVO_API_KEY"]
+LIVQENO_API_URL = os.environ.get("LIVQENO_API_URL", "http://localhost:4100")
+LIVQENO_API_KEY = os.environ["LIVQENO_API_KEY"]
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 client = httpx.Client(
-    base_url=SWALVO_API_URL,
-    headers={"Authorization": f"Bearer {SWALVO_API_KEY}"},
+    base_url=LIVQENO_API_URL,
+    headers={"Authorization": f"Bearer {LIVQENO_API_KEY}"},
     timeout=10.0,
 )
 
 
 @app.exception_handler(httpx.HTTPStatusError)
-async def swalvo_error_handler(_request: Request, error: httpx.HTTPStatusError) -> JSONResponse:
+async def livqeno_error_handler(_request: Request, error: httpx.HTTPStatusError) -> JSONResponse:
     body = error.response.json() if error.response.content else {}
-    print(f"Swalvo request failed [{error.response.status_code}] {body.get('code')}: {body.get('message')}")
+    print(f"Livqeno request failed [{error.response.status_code}] {body.get('code')}: {body.get('message')}")
     return JSONResponse(status_code=error.response.status_code, content=body)
 
 

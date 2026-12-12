@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes } from 'react';
-import type { AgentState, Participant, Room, TranscriptionSegment } from '@swalvo/rtc';
+import type { AgentState, Participant, Room, TranscriptionSegment } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { useAgentState, useOptionalRoom, useTranscription } from '../hooks';
 import { CaptionsIcon } from './icons';
@@ -45,8 +45,8 @@ export interface CaptionsProps extends HTMLAttributes<HTMLDivElement> {
  * Captions come from a transcription started server-side
  * (`POST /v1/rooms/:roomId/transcription`) and from AI agents' speech.
  *
- * Classes: `swalvo-captions`, `swalvo-captions__line` (`data-interim` or
- * `data-final`), `swalvo-captions__speaker`, `swalvo-captions__text`.
+ * Classes: `livqeno-captions`, `livqeno-captions__line` (`data-interim` or
+ * `data-final`), `livqeno-captions__speaker`, `livqeno-captions__text`.
  */
 export function Captions({
   participant,
@@ -98,27 +98,27 @@ export function Captions({
       aria-relevant="additions text"
       aria-label="Captions"
       {...rest}
-      className={cx('swalvo-captions', className)}
+      className={cx('livqeno-captions', className)}
       data-empty={lines.length === 0 || undefined}
     >
       {lines.map(({ segment, remaining }) => (
         <p
           key={`${segment.final ? 'f' : 'i'}:${finalKey(segment)}`}
-          className="swalvo-captions__line"
+          className="livqeno-captions__line"
           data-final={segment.final || undefined}
           data-interim={!segment.final || undefined}
           data-participant={segment.participantId}
           aria-hidden={segment.final ? undefined : true}
           style={
             remaining !== undefined
-              ? ({ '--swalvo-caption-remaining': `${Math.max(0, remaining)}ms` } as CSSProperties)
+              ? ({ '--livqeno-caption-remaining': `${Math.max(0, remaining)}ms` } as CSSProperties)
               : undefined
           }
         >
           {showSpeaker && (
-            <span className="swalvo-captions__speaker">{speakerName(room, segment.participantId)}: </span>
+            <span className="livqeno-captions__speaker">{speakerName(room, segment.participantId)}: </span>
           )}
-          <span className="swalvo-captions__text">{segment.text}</span>
+          <span className="livqeno-captions__text">{segment.text}</span>
         </p>
       ))}
     </div>
@@ -148,14 +148,14 @@ export function CaptionsToggle({
     <button
       type="button"
       {...rest}
-      className={cx('swalvo-button', 'swalvo-captions-toggle', className)}
+      className={cx('livqeno-button', 'livqeno-captions-toggle', className)}
       data-enabled={enabled || undefined}
       aria-pressed={enabled}
       aria-label={showLabel ? undefined : 'Captions'}
       onClick={() => onEnabledChange(!enabled)}
     >
       <CaptionsIcon />
-      {showLabel && <span className="swalvo-button__label">{children ?? 'Captions'}</span>}
+      {showLabel && <span className="livqeno-button__label">{children ?? 'Captions'}</span>}
     </button>
   );
 }
@@ -186,8 +186,8 @@ export interface AgentVisualizerProps extends HTMLAttributes<HTMLDivElement> {
  * `speaking`, `ended`) and level bars driven by the agent's audio while it
  * speaks. Announces state changes politely to screen readers.
  *
- * Classes: `swalvo-agent-visualizer`, `__ring`, `__bars`, `__bar`, `__label`.
- * The bar height is `--swalvo-agent-level` (0..1) on each bar.
+ * Classes: `livqeno-agent-visualizer`, `__ring`, `__bars`, `__bar`, `__label`.
+ * The bar height is `--livqeno-agent-level` (0..1) on each bar.
  */
 export function AgentVisualizer({
   participant,
@@ -213,27 +213,27 @@ export function AgentVisualizer({
       role="status"
       aria-live="polite"
       {...rest}
-      className={cx('swalvo-agent-visualizer', className)}
+      className={cx('livqeno-agent-visualizer', className)}
       data-state={state ?? 'connecting'}
       data-participant={participant?.identity}
     >
-      <div className="swalvo-agent-visualizer__ring" aria-hidden="true">
-        <div className="swalvo-agent-visualizer__bars">
+      <div className="livqeno-agent-visualizer__ring" aria-hidden="true">
+        <div className="livqeno-agent-visualizer__bars">
           {weights.map((weight, i) => (
             <span
               key={i}
-              className="swalvo-agent-visualizer__bar"
-              style={{ '--swalvo-agent-level': String(Math.min(1, shown * weight)) } as CSSProperties}
+              className="livqeno-agent-visualizer__bar"
+              style={{ '--livqeno-agent-level': String(Math.min(1, shown * weight)) } as CSSProperties}
             />
           ))}
         </div>
       </div>
       {showLabel ? (
-        <span className="swalvo-agent-visualizer__label">
-          <span className="swalvo-agent-visualizer__name">{name}</span> · {label}
+        <span className="livqeno-agent-visualizer__label">
+          <span className="livqeno-agent-visualizer__name">{name}</span> · {label}
         </span>
       ) : (
-        <span className="swalvo-visually-hidden">{`${name}: ${label}`}</span>
+        <span className="livqeno-visually-hidden">{`${name}: ${label}`}</span>
       )}
     </div>
   );

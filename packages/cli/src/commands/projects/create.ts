@@ -6,7 +6,7 @@ import { withErrorHandling } from '../../lib/run.js';
 export function registerProjectsCreateCommand(projects: Command): void {
   projects
     .command('create <name>')
-    .description('Create a new Swalvo project')
+    .description('Create a new Livqeno project')
     .option('--json', 'output as JSON')
     .action(
       withErrorHandling(async (name: string, opts: { json?: boolean }) => {

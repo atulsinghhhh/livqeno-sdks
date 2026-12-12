@@ -36,12 +36,12 @@ const FLEET = {
   capacity: 300,
 };
 
-describe('swalvo rtc (integration)', () => {
+describe('livqeno rtc (integration)', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-rtc-'));
-    process.env.SWALVO_CONFIG_DIR = dir;
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-rtc-'));
+    process.env.LIVQENO_CONFIG_DIR = dir;
     await writeCliConfig({ apiUrl: 'http://api.test', currentProject: 'proj-1' });
     await writeCredentials({
       token: 'jwt-token',
@@ -52,7 +52,7 @@ describe('swalvo rtc (integration)', () => {
   });
 
   afterEach(async () => {
-    delete process.env.SWALVO_CONFIG_DIR;
+    delete process.env.LIVQENO_CONFIG_DIR;
     await rm(dir, { recursive: true, force: true });
     jest.restoreAllMocks();
   });

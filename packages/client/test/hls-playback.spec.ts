@@ -2,14 +2,18 @@ import { HlsPlayback } from '../src/live/hls-playback';
 
 function fakeVideo(nativeHls: boolean) {
   const listeners: Record<string, () => void> = {};
+  const extra: Record<string, Array<() => void>> = {};
   return {
     src: '',
     canPlayType: (t: string) => (nativeHls && t === 'application/vnd.apple.mpegurl' ? 'maybe' : ''),
     play: jest.fn().mockResolvedValue(undefined),
-    addEventListener: (e: string, h: () => void) => (listeners[e] = h),
+    addEventListener: (e: string, h: () => void) => {
+      listeners[e] = h;
+      (extra[e] ??= []).push(h);
+    },
     removeAttribute: jest.fn(),
     load: jest.fn(),
-    fire: (e: string) => listeners[e]?.(),
+    fire: (e: string) => (extra[e] ?? []).forEach((h) => h()),
   };
 }
 
@@ -141,5 +145,138 @@ describe('HlsPlayback', () => {
       throw new Error('Cannot find module');
     });
     await expect(p.attach(fakeVideo(false) as never)).rejects.toThrow(/npm install hls\.js/);
+  });
+
+  describe('retry budget and end detection', () => {
+    const URL = 'https://cdn/x/master.m3u8';
+
+    it('backs off between attempts instead of polling every 2 s', async () => {
+      const { mod, instances } = fakeHlsModule();
+      const p = new HlsPlayback(URL, async () => mod as never);
+      await p.attach(fakeVideo(false) as never);
+      const hls = instances[0];
+      const fail = () => hls.handlers.hlsError('hlsError', { fatal: true, type: 'networkError' });
+
+      fail();
+      jest.advanceTimersByTime(1999);
+      expect(hls.loadSource).toHaveBeenCalledTimes(1);
+      jest.advanceTimersByTime(1); // 2000 ms: first retry
+      expect(hls.loadSource).toHaveBeenCalledTimes(2);
+
+      fail();
+      jest.advanceTimersByTime(2999); // 2000 * 1.5 = 3000 ms for the second
+      expect(hls.loadSource).toHaveBeenCalledTimes(2);
+      jest.advanceTimersByTime(1);
+      expect(hls.loadSource).toHaveBeenCalledTimes(3);
+    });
+
+    it('gives up as unavailable after a stream that played keeps failing, and stops polling', async () => {
+      const { mod, instances } = fakeHlsModule();
+      const p = new HlsPlayback(URL, async () => mod as never);
+      const ended = jest.fn();
+      p.onEnded = ended;
+      const video = fakeVideo(false);
+      await p.attach(video as never);
+      const hls = instances[0];
+      video.fire('playing'); // it did play
+
+      for (let i = 0; i < 10; i++) {
+        hls.handlers.hlsError('hlsError', { fatal: true, type: 'networkError' });
+        jest.advanceTimersByTime(20_000);
+      }
+      expect(ended).not.toHaveBeenCalled(); // the 10th retry has just run
+      hls.handlers.hlsError('hlsError', { fatal: true, type: 'networkError' });
+      expect(ended).toHaveBeenCalledWith('unavailable');
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(hls.destroy).toHaveBeenCalled();
+
+      const loads = hls.loadSource.mock.calls.length;
+      jest.advanceTimersByTime(10 * 60_000);
+      expect(hls.loadSource.mock.calls.length).toBe(loads); // no more polling
+    });
+
+    it('progress resets the budget: only an unbroken run of failures gives up', async () => {
+      const { mod, instances } = fakeHlsModule();
+      const p = new HlsPlayback(URL, async () => mod as never);
+      const ended = jest.fn();
+      p.onEnded = ended;
+      const video = fakeVideo(false);
+      await p.attach(video as never);
+      const hls = instances[0];
+      video.fire('playing');
+      for (let round = 0; round < 5; round++) {
+        for (let i = 0; i < 6; i++) {
+          hls.handlers.hlsError('hlsError', { fatal: true, type: 'networkError' });
+          jest.advanceTimersByTime(20_000);
+        }
+        video.fire('playing'); // recovered
+      }
+      expect(ended).not.toHaveBeenCalled();
+    });
+
+    it('waits much longer while the stream has never played (it may still be starting)', async () => {
+      const { mod, instances } = fakeHlsModule();
+      const p = new HlsPlayback(URL, async () => mod as never);
+      const ended = jest.fn();
+      p.onEnded = ended;
+      await p.attach(fakeVideo(false) as never);
+      const hls = instances[0];
+
+      for (let t = 0; t < 4 * 60_000; t += 15_000) {
+        hls.handlers.hlsError('hlsError', { fatal: true, type: 'networkError' });
+        jest.advanceTimersByTime(15_000);
+      }
+      expect(ended).not.toHaveBeenCalled(); // 4 minutes in, still within the 5 minute budget
+      jest.advanceTimersByTime(90_000);
+      hls.handlers.hlsError('hlsError', { fatal: true, type: 'networkError' });
+      expect(ended).toHaveBeenCalledWith('unavailable');
+    });
+
+    it("reports 'ended' when playback reaches the end of the playlist, once", async () => {
+      const { mod } = fakeHlsModule();
+      const p = new HlsPlayback(URL, async () => mod as never);
+      const ended = jest.fn();
+      p.onEnded = ended;
+      const video = fakeVideo(false);
+      await p.attach(video as never);
+
+      video.fire('ended');
+      video.fire('ended');
+
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(ended).toHaveBeenCalledWith('ended');
+    });
+
+    it('native playback: backs off, and gives up after a played stream keeps erroring', async () => {
+      const video = fakeVideo(true);
+      const p = new HlsPlayback(URL, jest.fn());
+      const ended = jest.fn();
+      p.onEnded = ended;
+      await p.attach(video as never);
+      video.fire('playing');
+      for (let i = 0; i < 10; i++) {
+        video.fire('error');
+        jest.advanceTimersByTime(20_000);
+      }
+      video.fire('error');
+      expect(ended).toHaveBeenCalledWith('unavailable');
+    });
+
+    it('never reports after detach, and a fresh attach starts a fresh budget', async () => {
+      const { mod, instances } = fakeHlsModule();
+      const p = new HlsPlayback(URL, async () => mod as never);
+      const ended = jest.fn();
+      p.onEnded = ended;
+      const video = fakeVideo(false);
+      await p.attach(video as never);
+      p.detach();
+      video.fire('ended');
+      expect(ended).not.toHaveBeenCalled();
+
+      await p.attach(video as never);
+      video.fire('ended');
+      expect(ended).toHaveBeenCalledWith('ended');
+      expect(instances.length).toBe(2);
+    });
   });
 });

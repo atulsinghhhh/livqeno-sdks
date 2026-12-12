@@ -4,14 +4,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from swalvo._types import (
+from livqeno._types import (
     ConversationMember,
     CreateChatTokenParams,
     CreateConversationParams,
     ListChatMessagesParams,
     SendChatMessageParams,
 )
-from swalvo.resources.chat import AsyncChatResource, ChatResource
+from livqeno.resources.chat import AsyncChatResource, ChatResource
 
 
 def _fake_http(return_value=None):

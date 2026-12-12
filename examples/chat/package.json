@@ -1,9 +1,9 @@
 {
-  "name": "swalvo-example-chat",
+  "name": "livqeno-example-chat",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Swalvo Chat example — real messages, real presence, real WebSocket. No mock data anywhere.",
+  "description": "Livqeno Chat example — real messages, real presence, real WebSocket. No mock data anywhere.",
   "scripts": {
     "server": "node server.mjs",
     "dev": "vite",
@@ -11,9 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@swalvo/chat": "^0.1.0",
-    "@swalvo/react": "^0.1.1",
-    "@swalvo/server": "^0.1.0",
+    "@livqeno/chat": "^0.1.0",
+    "@livqeno/react": "^0.1.1",
+    "@livqeno/server": "^0.1.0",
     "express": "^4.19.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

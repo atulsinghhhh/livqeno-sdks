@@ -1,4 +1,4 @@
-export interface SwalvoErrorOptions {
+export interface LivqenoErrorOptions {
   code?: string;
   statusCode?: number;
   requestId?: string;
@@ -15,15 +15,15 @@ export interface SwalvoErrorOptions {
  * ends up in here. And never a server stack trace, a database error, or
  * TURN/RTC credentials (Phase 10 spec §10).
  */
-export class SwalvoError extends Error {
+export class LivqenoError extends Error {
   readonly code: string;
   readonly statusCode?: number;
   readonly requestId?: string;
   readonly details?: unknown;
 
-  constructor(message: string, options: SwalvoErrorOptions = {}) {
+  constructor(message: string, options: LivqenoErrorOptions = {}) {
     super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
-    this.name = 'SwalvoError';
+    this.name = 'LivqenoError';
     this.code = options.code ?? 'RAVEN_UNKNOWN_ERROR';
     this.statusCode = options.statusCode;
     this.requestId = options.requestId;
@@ -31,15 +31,15 @@ export class SwalvoError extends Error {
   }
 }
 
-export function isSwalvoError(value: unknown): value is SwalvoError {
-  return value instanceof SwalvoError;
+export function isLivqenoError(value: unknown): value is LivqenoError {
+  return value instanceof LivqenoError;
 }
 
-/** @deprecated Renamed to {@link SwalvoError}. Same class, so `instanceof` keeps working. */
-export const RavenError = SwalvoError;
-/** @deprecated Renamed to {@link SwalvoError}. */
-export type RavenError = SwalvoError;
-/** @deprecated Renamed to {@link SwalvoErrorOptions}. */
-export type RavenErrorOptions = SwalvoErrorOptions;
-/** @deprecated Renamed to {@link isSwalvoError}. */
-export const isRavenError = isSwalvoError;
+/** @deprecated Renamed to {@link LivqenoError}. Same class, so `instanceof` keeps working. */
+export const RavenError = LivqenoError;
+/** @deprecated Renamed to {@link LivqenoError}. */
+export type RavenError = LivqenoError;
+/** @deprecated Renamed to {@link LivqenoErrorOptions}. */
+export type RavenErrorOptions = LivqenoErrorOptions;
+/** @deprecated Renamed to {@link isLivqenoError}. */
+export const isRavenError = isLivqenoError;

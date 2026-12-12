@@ -1,11 +1,11 @@
-// Chat-only entry point (`@swalvo/react/chat`).
+// Chat-only entry point (`@livqeno/react/chat`).
 //
-// `src/chat/*` depends on `react` and `@swalvo/chat` and nothing else. No
+// `src/chat/*` depends on `react` and `@livqeno/chat` and nothing else. No
 // coupling to RTC or live.
 //
 // This file exists so anyone who only wants Chat, a text-channel feature
-// with no video or voice say, never needs `@swalvo/rtc`
-// or `@swalvo/live` to be resolvable. That's what
+// with no video or voice say, never needs `@livqeno/rtc`
+// or `@livqeno/live` to be resolvable. That's what
 // `package.json`'s `peerDependenciesMeta` already promises, and the single
 // `index.ts` barrel breaks it: it re-exports from all three integrations
 // unconditionally, so a bundler demands every peer be installed just to
@@ -13,8 +13,8 @@
 //
 // If that ever changes, keep this file's re-exports in sync with index.ts's
 // Chat section.
-export { SwalvoChat } from './chat/swalvo-chat';
-export type { SwalvoChatProps } from './chat/swalvo-chat';
+export { LivqenoChat } from './chat/livqeno-chat';
+export type { LivqenoChatProps } from './chat/livqeno-chat';
 
 export {
   useChat,
@@ -35,7 +35,7 @@ export type {
   UseTypingResult,
 } from './chat/chat-hooks';
 
-export type { SwalvoChatSnapshot } from './chat/chat-store';
+export type { LivqenoChatSnapshot } from './chat/chat-store';
 
 // Phase 3: inbox, per-room conversations, moderation, and the headless UI kit.
 export { useConversation, useInbox, useModeration, usePresenceCount, useUnreadCount } from './chat/conversation-hooks';
@@ -78,8 +78,14 @@ export type {
   OutboxEntry,
   OutboxStatus,
   OutboxStorage,
-} from '@swalvo/chat';
-export { isSwalvoChatError, SwalvoChatError } from '@swalvo/chat';
+} from '@livqeno/chat';
+export { isLivqenoChatError, LivqenoChatError } from '@livqeno/chat';
 
-// Deprecated Raven* aliases (renamed to Swalvo*).
+// Deprecated Raven* aliases (renamed to Livqeno*).
 export * from './chat/legacy-aliases';
+
+// Deprecated Swalvo* names for the chat entry; the same values as their Livqeno* replacements.
+export { isLivqenoChatError as isSwalvoChatError, LivqenoChatError as SwalvoChatError } from '@livqeno/chat';
+export { LivqenoChat as SwalvoChat } from './chat/livqeno-chat';
+export type { LivqenoChatProps as SwalvoChatProps } from './chat/livqeno-chat';
+export type { LivqenoChatSnapshot as SwalvoChatSnapshot } from './chat/chat-store';

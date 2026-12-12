@@ -2,18 +2,18 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { clearCredentials, readCredentials, writeCredentials } from '../../src/lib/auth-store.js';
-import { credentialsFilePath, swalvoHomeDir } from '../../src/lib/paths.js';
+import { credentialsFilePath, livqenoHomeDir } from '../../src/lib/paths.js';
 
 describe('auth-store', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-auth-'));
-    process.env.SWALVO_CONFIG_DIR = dir;
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-auth-'));
+    process.env.LIVQENO_CONFIG_DIR = dir;
   });
 
   afterEach(async () => {
-    delete process.env.SWALVO_CONFIG_DIR;
+    delete process.env.LIVQENO_CONFIG_DIR;
     await rm(dir, { recursive: true, force: true });
   });
 
@@ -39,9 +39,9 @@ describe('auth-store', () => {
     expect(info.mode & 0o777).toBe(0o600);
   });
 
-  it('creates ~/.swalvo with owner-only directory permissions (chmod 700)', async () => {
+  it('creates ~/.livqeno with owner-only directory permissions (chmod 700)', async () => {
     await writeCredentials({ token: 't', email: 'e@x.com', apiUrl: 'http://x', createdAt: '2026-01-01T00:00:00.000Z' });
-    const info = await stat(swalvoHomeDir());
+    const info = await stat(livqenoHomeDir());
     expect(info.mode & 0o777).toBe(0o700);
   });
 

@@ -1,6 +1,6 @@
 import { ChatClient, type RecoverySummary } from '../src/client';
 import { validateConfig } from '../src/config';
-import { toSwalvoChatError } from '../src/errors';
+import { toLivqenoChatError } from '../src/errors';
 import { EventSequencer, type ChatEventPage, type ChatEventRecord } from '../src/internal/event-sequencer';
 import { compareSeq, parseSeq } from '../src/internal/seq';
 import { createLogger } from '../src/logger';
@@ -203,7 +203,7 @@ describe('EventSequencer, catch-up', () => {
   it('falls back to re-reading history when the log has expired', async () => {
     const { sequencer, failures, expired } = makeSequencer();
     sequencer.baseline(ROOM, '1');
-    failures.push(toSwalvoChatError('EVENTS_EXPIRED', 'gone'));
+    failures.push(toLivqenoChatError('EVENTS_EXPIRED', 'gone'));
     const result = await sequencer.catchUp(ROOM);
     expect(result.expired).toBe(true);
     expect(expired).toEqual([ROOM]);

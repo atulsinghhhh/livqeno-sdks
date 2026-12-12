@@ -1,7 +1,7 @@
 # Livqeno Flutter SDK test app
 
-An integration-test dashboard for the real `swalvo_rtc`, `swalvo_chat`, and
-`swalvo_live` Flutter SDKs against a real Livqeno backend. This is a test
+An integration-test dashboard for the real `livqeno_rtc`, `livqeno_chat`, and
+`livqeno_live` Flutter SDKs against a real Livqeno backend. This is a test
 harness, not a demo — every button exercises an actual SDK call, and
 anything the SDKs don't implement is labeled as a gap instead of faked.
 
@@ -14,7 +14,7 @@ proving the SDKs work, not for showing them off.
 **This app never ships a Livqeno API key.** A key embedded in a distributed
 app binary is extractable — decompile the APK/IPA and it's right there.
 Production apps must mint tokens from their own backend using the secure
-token-grant flow (`@swalvo/server`/`swalvo` Python, same pattern as this
+token-grant flow (`@livqeno/server`/`livqeno` Python, same pattern as this
 example's `server.mjs`), never carry a privileged key on the device.
 
 The Config screen *does* have an API key field, because this is a
@@ -32,7 +32,7 @@ developer tool and typing a key in is convenient. What actually happens:
    disk.
 
 If you'd rather not type a key into a mobile UI even under those
-conditions, set `SWALVO_API_KEY` (and `SWALVO_API_URL`) as environment
+conditions, set `LIVQENO_API_KEY` (and `LIVQENO_API_URL`) as environment
 variables before starting `server.mjs` instead — the Config screen's
 "Livqeno API key configured" status will already read `true` and you can
 skip that field entirely.
@@ -40,7 +40,7 @@ skip that field entirely.
 ## Running it
 
 There is no hosted Livqeno Cloud for this repo — `api.livqeno.com` appears in
-`@swalvo/server`'s own docs purely as illustrative text ("or your
+`@livqeno/server`'s own docs purely as illustrative text ("or your
 self-hosted deployment's URL"). What you actually have is `apps/api`
 (NestJS), which you run yourself; its SDK default for local development is
 `http://localhost:4100` (`apps/api`'s `API_PORT`). You need that running
@@ -55,14 +55,14 @@ cd examples/flutter-sdk-test-app
 # Terminal 1 — the dev-helper backend
 npm install
 node server.mjs
-# Optionally skip the in-app key entry (point SWALVO_API_URL at your own
+# Optionally skip the in-app key entry (point LIVQENO_API_URL at your own
 # running apps/api — http://localhost:4100 for local dev, omit it entirely
 # to use that same default):
-#   SWALVO_API_KEY=rvk_xxx.yyy node server.mjs
+#   LIVQENO_API_KEY=rvk_xxx.yyy node server.mjs
 
 # Terminal 2
 flutter pub get
-flutter run --dart-define=SWALVO_BACKEND_URL=http://<your-lan-ip>:8792
+flutter run --dart-define=LIVQENO_BACKEND_URL=http://<your-lan-ip>:8792
 ```
 
 On the Config screen, leave "Livqeno API base URL" as
@@ -71,11 +71,11 @@ different port, a deployed environment, etc.) — never a `livqeno.com`
 domain, which isn't a real, reachable host for this project.
 
 **On a physical device, `localhost` means the device.** Use your machine's
-LAN IP for `SWALVO_BACKEND_URL`, and make sure the RTC `endpoint` your
+LAN IP for `LIVQENO_BACKEND_URL`, and make sure the RTC `endpoint` your
 backend returns is reachable from the device too.
 
 Open the app, fill in the Config screen (backend URL, and either paste
-your API key or rely on the `SWALVO_API_KEY` env var), tap **Save &
+your API key or rely on the `LIVQENO_API_KEY` env var), tap **Save &
 Connect**, then use the drawer to move between Connection / RTC / Chat /
 Live Streaming / Diagnostics / Checklist.
 
@@ -87,7 +87,7 @@ they have no camera.
 
 ### Until the SDKs are published to pub.dev
 
-As of this writing `swalvo_rtc`/`swalvo_chat`/`swalvo_live` aren't yet
+As of this writing `livqeno_rtc`/`livqeno_chat`/`livqeno_live` aren't yet
 published, so `flutter pub get` won't resolve the hosted versions in
 `pubspec.yaml` (this is a repo-wide, pre-existing condition — the same is
 true of `examples/flutter-rtc-chat`). For local development against this
@@ -96,12 +96,12 @@ this file:
 
 ```yaml
 dependency_overrides:
-  swalvo_rtc:
-    path: ../../sdks/flutter/swalvo_rtc
-  swalvo_chat:
-    path: ../../sdks/flutter/swalvo_chat
-  swalvo_live:
-    path: ../../sdks/flutter/swalvo_live
+  livqeno_rtc:
+    path: ../../sdks/flutter/livqeno_rtc
+  livqeno_chat:
+    path: ../../sdks/flutter/livqeno_chat
+  livqeno_live:
+    path: ../../sdks/flutter/livqeno_live
 ```
 
 (Same shape as `flutter_check/live_host`'s `dependency_overrides`.) Once
@@ -148,14 +148,14 @@ See `MANUAL_TESTING.md` for how to run each one on physical devices, and
 
 - **No native RTMP/WHIP publish from Flutter.** "Hosting" a live stream
   means joining its RTC room like a normal call. Ingest/restream live in
-  `swalvo_live`'s server-side/CLI surface, not here.
+  `livqeno_live`'s server-side/CLI surface, not here.
 - **No raw WebRTC `getStats()` counters** (bitrate, packet loss, jitter).
   The RTC tab shows `connectionQuality` and `mediaState` — the real
-  signals `swalvo_rtc` provides — and says so explicitly rather than
+  signals `livqeno_rtc` provides — and says so explicitly rather than
   fabricating a stats panel.
 - **No SDK-level viewer count.** The Live tab's "Refresh status" button
   calls the dev-helper backend's `GET /api/live/:id/status`, which wraps
-  `@swalvo/server`'s `liveStreams.get()`, because `swalvo_live` itself
+  `@livqeno/server`'s `liveStreams.get()`, because `livqeno_live` itself
   doesn't expose one.
 
 ## Commands

@@ -15,7 +15,7 @@ import {
   createScreenShareTrack,
   type CustomTrackOptions,
 } from './internal/media/capture';
-import { SwalvoAdapter, type AdapterOptions } from './internal/sfu/swalvo-adapter';
+import { LivqenoAdapter, type AdapterOptions } from './internal/sfu/livqeno-adapter';
 import type { DeviceInfo, DeviceKind, SFUAdapter } from './internal/sfu/types';
 import { createTelemetryClient } from './internal/telemetry/telemetry-client';
 import { Room, type ConnectionDiagnostics } from './room';
@@ -29,7 +29,7 @@ import { SDK_VERSION } from './version';
 type AdapterFactory = (logger: Logger, autoReconnect: boolean, options?: AdapterOptions) => SFUAdapter;
 
 const defaultAdapterFactory: AdapterFactory = (logger, autoReconnect, options) =>
-  new SwalvoAdapter(logger, autoReconnect, options);
+  new LivqenoAdapter(logger, autoReconnect, options);
 
 /**
  * The SDK's entry point. Holds your RTC token and endpoint and gets you
@@ -86,6 +86,7 @@ export class RTCClient {
       e2ee: this.config.e2ee,
       refreshToken: this.config.refreshToken,
       autoSubscribe: this.config.autoSubscribe,
+      connectionId: telemetry.connectionId,
     });
     const room = new Room(adapter, target, this.logger, telemetry);
 
@@ -138,7 +139,7 @@ export class RTCClient {
    * await room.publish(client.createCustomTrack(canvasTrack, { source: 'camera' }));
    * ```
    *
-   * Swalvo never captured this track, so stopping the underlying source is
+   * Livqeno never captured this track, so stopping the underlying source is
    * yours to do; `room.unpublish(track)` stops the track itself, as it
    * does for every other kind.
    */

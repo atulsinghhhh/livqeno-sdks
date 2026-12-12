@@ -1,4 +1,4 @@
-import type { DeviceKind } from '@swalvo/rtc';
+import type { DeviceKind } from '@livqeno/rtc';
 
 /**
  * Two tiny per-room stores the video UI kit shares between components that

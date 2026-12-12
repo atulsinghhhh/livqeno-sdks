@@ -1,28 +1,28 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { FakeParticipant, FakeRoom, lastClient, resetFakeRtc } from './helpers/fake-rtc-client';
-import { SwalvoStore } from '../src/store';
-import type { Room, RTCClient } from '@swalvo/rtc';
+import { LivqenoStore } from '../src/store';
+import type { Room, RTCClient } from '@livqeno/rtc';
 
-describe('SwalvoStore', () => {
+describe('LivqenoStore', () => {
   beforeEach(() => {
     resetFakeRtc();
   });
 
   it('starts at connectionState "idle" before init()/join()', () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     expect(store.getSnapshot().connectionState).toBe('idle');
   });
 
   it('init() creates a client and makes it available on the snapshot', () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
 
     expect(store.getSnapshot().client).toBeDefined();
   });
 
   it('join() resolves to "connected" state and populates room/localParticipant', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     const room = new FakeRoom('room-1');
     lastClient().pendingJoin.resolve(room);
@@ -36,7 +36,7 @@ describe('SwalvoStore', () => {
   });
 
   it('join() sets connectionState "failed" and records the error when the client rejects', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     lastClient().pendingJoin.reject(new Error('boom'));
 
@@ -46,7 +46,7 @@ describe('SwalvoStore', () => {
   });
 
   it('notifies subscribers on every state change', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     const room = new FakeRoom('room-1');
     lastClient().pendingJoin.resolve(room);
@@ -59,7 +59,7 @@ describe('SwalvoStore', () => {
   });
 
   it('a new snapshot object is produced on every patch (referential inequality for useSyncExternalStore)', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     const before = store.getSnapshot();
     const room = new FakeRoom('room-1');
@@ -71,7 +71,7 @@ describe('SwalvoStore', () => {
   });
 
   it('reflects a remote participant joining, with a fresh remoteParticipants array reference each time', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     const room = new FakeRoom('room-1');
     lastClient().pendingJoin.resolve(room);
@@ -88,7 +88,7 @@ describe('SwalvoStore', () => {
   });
 
   it('increments reconnectCount on "reconnecting", never resets it back down on its own', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     const room = new FakeRoom('room-1');
     lastClient().pendingJoin.resolve(room);
@@ -101,7 +101,7 @@ describe('SwalvoStore', () => {
   });
 
   it('leave() detaches room listeners so a later emit no longer changes the snapshot', async () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
     const room = new FakeRoom('room-1');
     lastClient().pendingJoin.resolve(room);
@@ -116,7 +116,7 @@ describe('SwalvoStore', () => {
   });
 
   it('dispose() detaches listeners and calls leave() on the client, without throwing if never joined', () => {
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
 
     expect(() => store.dispose()).not.toThrow();
@@ -130,7 +130,7 @@ describe('SwalvoStore', () => {
     // the join that resolved *after* dispose() got wired into this store's
     // event machinery anyway: 11 listeners nothing would ever remove, and a
     // real room left joined forever with no caller left to leave it.
-    const store = new SwalvoStore();
+    const store = new LivqenoStore();
     store.init({ token: 't', endpoint: 'wss://rtc.example.com' });
 
     const joinPromise = store.join('room-1'); // leaves client.join() pending
@@ -147,7 +147,7 @@ describe('SwalvoStore', () => {
 
   describe('attachExisting()', () => {
     it('wires an already-joined room without calling client.join()', () => {
-      const store = new SwalvoStore();
+      const store = new LivqenoStore();
       const room = new FakeRoom('room-1');
 
       store.attachExisting(room as unknown as Room);
@@ -158,7 +158,7 @@ describe('SwalvoStore', () => {
     });
 
     it('reacts to events on the adopted room, same as a room from join()', () => {
-      const store = new SwalvoStore();
+      const store = new LivqenoStore();
       const room = new FakeRoom('room-1');
       store.attachExisting(room as unknown as Room);
 
@@ -170,7 +170,7 @@ describe('SwalvoStore', () => {
     });
 
     it('records the given client on the snapshot when provided', () => {
-      const store = new SwalvoStore();
+      const store = new LivqenoStore();
       const room = new FakeRoom('room-1');
       const client = { leave: jest.fn() };
 
@@ -182,7 +182,7 @@ describe('SwalvoStore', () => {
 
   describe('detachExisting()', () => {
     it('unsubscribes from room events without calling client.leave()', () => {
-      const store = new SwalvoStore();
+      const store = new LivqenoStore();
       const room = new FakeRoom('room-1');
       const client = { leave: jest.fn() };
       store.attachExisting(room as unknown as Room, client as unknown as RTCClient);

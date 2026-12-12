@@ -22,7 +22,7 @@ export function registerRoomsListCommand(rooms: Command): void {
         }
 
         if (list.length === 0) {
-          printEmpty('No rooms yet.', 'Run `swalvo rooms create <name>` to create one.');
+          printEmpty('No rooms yet.', 'Run `livqeno rooms create <name>` to create one.');
           return;
         }
 

@@ -1,4 +1,4 @@
-import { SwalvoHttpClient, type SwalvoClientOptions } from './http-client';
+import { LivqenoHttpClient, type LivqenoClientOptions } from './http-client';
 import { AgentsResource, TranscriptionsResource } from './resources/ai';
 import { ChatResource } from './resources/chat';
 import { ConnectionsResource } from './resources/connections';
@@ -11,21 +11,21 @@ import { RoomsResource } from './resources/rooms';
 import { TokensResource } from './resources/tokens';
 
 /**
- * Swalvo's server SDK. For your backend only; never a browser bundle.
+ * Livqeno's server SDK. For your backend only; never a browser bundle.
  *
  * Authenticates with a permanent project API key. Never expose that key,
  * or an instance of this class, to a browser (Phase 10 spec §2).
  *
  * ```ts
- * import { Swalvo } from '@swalvo/server';
- * const swalvo = new Swalvo({
- *   apiKey: process.env.SWALVO_API_KEY!,
- *   baseUrl: process.env.SWALVO_API_URL!, // https://api.livqeno.com
+ * import { Livqeno } from '@livqeno/server';
+ * const livqeno = new Livqeno({
+ *   apiKey: process.env.LIVQENO_API_KEY!,
+ *   baseUrl: process.env.LIVQENO_API_URL!, // https://api.livqeno.com
  * });
- * const token = await swalvo.tokens.create({ room: roomId, identity: 'user-42' });
+ * const token = await livqeno.tokens.create({ room: roomId, identity: 'user-42' });
  * ```
  */
-export class Swalvo {
+export class Livqeno {
   readonly projects: ProjectsResource;
   readonly tokens: TokensResource;
   readonly rooms: RoomsResource;
@@ -33,15 +33,15 @@ export class Swalvo {
   readonly errors: ErrorsResource;
   readonly metrics: MetricsResource;
   readonly diagnostics: DiagnosticsResource;
-  /** Swalvo Chat (Phase 12): mint browser tokens, manage conversations, post server-side messages. */
+  /** Livqeno Chat (Phase 12): mint browser tokens, manage conversations, post server-side messages. */
   readonly chat: ChatResource;
-  /** Swalvo Live Streaming (Phase 14): create streams, register hosts, mint viewer credentials. */
+  /** Livqeno Live Streaming (Phase 14): create streams, register hosts, mint viewer credentials. */
   readonly liveStreams: LiveStreamsResource;
   /**
    * `liveStreams` under the shorter name, so the three product surfaces read
-   * alike: `swalvo.chat`, `swalvo.live`, `swalvo.rooms`.
+   * alike: `livqeno.chat`, `livqeno.live`, `livqeno.rooms`.
    *
-   * The same object, not a wrapper — `swalvo.live === swalvo.liveStreams`, so
+   * The same object, not a wrapper — `livqeno.live === livqeno.liveStreams`, so
    * there is no second implementation to keep in step and no behaviour that
    * differs between the two spellings. `liveStreams` is the original public
    * name and keeps working; nothing is deprecated.
@@ -52,8 +52,8 @@ export class Swalvo {
   /** AI voice agents in a room (phase6-contracts.md §3.2). */
   readonly agents: AgentsResource;
 
-  constructor(options: SwalvoClientOptions) {
-    const http = new SwalvoHttpClient(options);
+  constructor(options: LivqenoClientOptions) {
+    const http = new LivqenoHttpClient(options);
     this.projects = new ProjectsResource(http);
     this.tokens = new TokensResource(http);
     this.rooms = new RoomsResource(http);
@@ -69,7 +69,7 @@ export class Swalvo {
   }
 }
 
-/** @deprecated Renamed to {@link Swalvo}. Same class: `new Raven(...)` still works. */
-export const Raven = Swalvo;
-/** @deprecated Renamed to {@link Swalvo}. */
-export type Raven = Swalvo;
+/** @deprecated Renamed to {@link Livqeno}. Same class: `new Raven(...)` still works. */
+export const Raven = Livqeno;
+/** @deprecated Renamed to {@link Livqeno}. */
+export type Raven = Livqeno;

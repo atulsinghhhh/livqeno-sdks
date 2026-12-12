@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
-import type { Room } from '@swalvo/rtc';
+import type { Room } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { useOptionalRoom } from '../hooks';
 import { RoomAudioRenderer, StartAudio } from './audio';
@@ -59,8 +59,8 @@ export interface VideoConferenceProps extends Omit<HTMLAttributes<HTMLDivElement
  * unlock button, reconnection toasts, and an optional chat panel.
  *
  * ```tsx
- * import '@swalvo/react/video/styles.css';
- * <SwalvoRoom {...grant} room={roomName}><VideoConference onLeave={() => router.back()} /></SwalvoRoom>
+ * import '@livqeno/react/video/styles.css';
+ * <LivqenoRoom {...grant} room={roomName}><VideoConference onLeave={() => router.back()} /></LivqenoRoom>
  * ```
  *
  * Every piece is exported on its own for a custom arrangement.
@@ -119,13 +119,13 @@ function VideoConferenceInner({
   return (
     <div
       {...rest}
-      className={cx('swalvo-video', 'swalvo-video-conference', className)}
+      className={cx('livqeno-video', 'livqeno-video-conference', className)}
       data-theme={theme}
       data-layout={focus ? 'focus' : 'grid'}
       data-chat-open={chatOpen || undefined}
     >
-      <div className="swalvo-video-conference__body">
-        <section className="swalvo-video-conference__stage" aria-label="Participants">
+      <div className="livqeno-video-conference__body">
+        <section className="livqeno-video-conference__stage" aria-label="Participants">
           {focus ? (
             <FocusLayout trackRef={focus} others={others} renderTile={renderTile} tileProps={tileProps} room={room} />
           ) : (
@@ -137,7 +137,7 @@ function VideoConferenceInner({
               room={room}
             />
           )}
-          <div className="swalvo-video-conference__overlays">
+          <div className="livqeno-video-conference__overlays">
             <ConnectionStateToast />
             <StartAudio room={room} />
           </div>
@@ -145,13 +145,13 @@ function VideoConferenceInner({
             <Captions
               {...captionsProps}
               room={room}
-              className={cx('swalvo-video-conference__captions', captionsProps.className)}
+              className={cx('livqeno-video-conference__captions', captionsProps.className)}
             />
           )}
           {children}
         </section>
         {chat && (
-          <aside className="swalvo-video-conference__chat" aria-label="Chat" hidden={!chatOpen}>
+          <aside className="livqeno-video-conference__chat" aria-label="Chat" hidden={!chatOpen}>
             {chat}
           </aside>
         )}

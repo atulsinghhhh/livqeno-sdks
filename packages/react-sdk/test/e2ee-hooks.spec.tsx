@@ -1,8 +1,8 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, render, screen } from '@testing-library/react';
 import { FakeRoom, lastClient, resetFakeRtc } from './helpers/fake-rtc-client';
-import { SwalvoRoom } from '../src/swalvo-room';
+import { LivqenoRoom } from '../src/livqeno-room';
 import { useE2EEState } from '../src/hooks';
 
 describe('useE2EEState', () => {
@@ -16,14 +16,14 @@ describe('useE2EEState', () => {
     }
     const room = new FakeRoom('room-1');
     render(
-      <SwalvoRoom
+      <LivqenoRoom
         token="t"
         endpoint="wss://rtc.example.com"
         room="room-1"
         e2ee={{ keyProvider: { sharedKey: true, ratchetWindow: 8 } }}
       >
         <Probe />
-      </SwalvoRoom>,
+      </LivqenoRoom>,
     );
     await act(async () => {
       lastClient().pendingJoin.resolve(room);

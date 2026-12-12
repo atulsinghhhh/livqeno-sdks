@@ -2,8 +2,8 @@
 
 A real two-browser demo of Livqeno Live Streaming — one host tab publishing
 camera/microphone, one viewer tab receiving real media, plus live chat and
-reactions — built entirely on `@swalvo/live`'s `LiveStream` API
-(`swalvo.live.join()` / `LiveStream.join()`). `app.js` never touches
+reactions — built entirely on `@livqeno/live`'s `LiveStream` API
+(`livqeno.live.join()` / `LiveStream.join()`). `app.js` never touches
 SDP or `RTCPeerConnection` directly.
 
 This is deliberately not a polished product UI — see
@@ -13,22 +13,22 @@ This is deliberately not a polished product UI — see
 
 **1. Get a real API key.** Sign up for a Livqeno Cloud project at the
 [dashboard](https://app.livqeno.com) and create an API key from the
-project's API Keys tab (or `swalvo keys create`).
+project's API Keys tab (or `livqeno keys create`).
 
-**2. Get the three SDK bundles this demo vendors.** `@swalvo/rtc`,
-`@swalvo/chat`, and `@swalvo/live` are all published to npm, so
+**2. Get the three SDK bundles this demo vendors.** `@livqeno/rtc`,
+`@livqeno/chat`, and `@livqeno/live` are all published to npm, so
 install them and copy their bundles in (no bundler, no CDN — same
 convention as `examples/media-demo` and `examples/video-call`):
 
 ```bash
 cd examples/live-streaming-demo
-npm install @swalvo/rtc @swalvo/chat @swalvo/live
-cp node_modules/@swalvo/rtc/dist/index.js{,.map} .
-mv index.js swalvo-rtc.js; mv index.js.map swalvo-rtc.js.map
-cp node_modules/@swalvo/chat/dist/index.js{,.map} .
-mv index.js swalvo-chat.js; mv index.js.map swalvo-chat.js.map
-cp node_modules/@swalvo/live/dist/index.js{,.map} .
-mv index.js swalvo-client.js; mv index.js.map swalvo-client.js.map
+npm install @livqeno/rtc @livqeno/chat @livqeno/live
+cp node_modules/@livqeno/rtc/dist/index.js{,.map} .
+mv index.js livqeno-rtc.js; mv index.js.map livqeno-rtc.js.map
+cp node_modules/@livqeno/chat/dist/index.js{,.map} .
+mv index.js livqeno-chat.js; mv index.js.map livqeno-chat.js.map
+cp node_modules/@livqeno/live/dist/index.js{,.map} .
+mv index.js livqeno-client.js; mv index.js.map livqeno-client.js.map
 ```
 
 **3. Start the backend** (mints tokens with a real API key — never sent to the browser):
@@ -36,7 +36,7 @@ mv index.js swalvo-client.js; mv index.js.map swalvo-client.js.map
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-SWALVO_API_KEY=rvk_xxxx.yyyy SWALVO_API_URL=https://api.livqeno.com uvicorn server:app --port 8790
+LIVQENO_API_KEY=rvk_xxxx.yyyy LIVQENO_API_URL=https://api.livqeno.com uvicorn server:app --port 8790
 ```
 
 **4. Serve the page**: `python3 -m http.server 8891`
@@ -55,12 +55,12 @@ the host's video should appear within a couple of seconds.
 
 - A host publishing real camera/microphone through `LiveStream.join()` →
   `stream.room.enableCamera()`/`enableMicrophone()` — ordinary
-  `@swalvo/rtc` `Room` methods, not anything live-streaming-specific.
+  `@livqeno/rtc` `Room` methods, not anything live-streaming-specific.
 - A viewer receiving that media over a real SFU connection, with
   publish permission denied server-side (the viewer's RTC token is
   always subscribe-only, regardless of anything the browser sends).
 - Chat both ways over the stream's auto-attached conversation, using
-  `@swalvo/chat` exactly as documented elsewhere — no second chat
+  `@livqeno/chat` exactly as documented elsewhere — no second chat
   implementation.
 - Reactions landing on the stream's `chatRootMessageId`, aggregated on
   the existing `Reaction` model.

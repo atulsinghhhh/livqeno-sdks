@@ -9,7 +9,7 @@ export function registerProjectsUseCommand(projects: Command): void {
   projects
     .command('use <project>')
     .description(
-      'Set the current project for subsequent commands (global fallback; see `swalvo init` for a per-directory link)',
+      'Set the current project for subsequent commands (global fallback; see `livqeno init` for a per-directory link)',
     )
     .action(
       withErrorHandling(async (projectRef: string) => {

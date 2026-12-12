@@ -1,7 +1,7 @@
-// Swalvo media demo: built entirely on @swalvo/rtc's public API. No SDP, no
+// Livqeno media demo: built entirely on @livqeno/rtc's public API. No SDP, no
 // ICE candidates, and no RTCPeerConnection appear anywhere in this file. Run `server.py` alongside this
 // page: see the README.
-import { createRTCClient, isRTCError } from '@swalvo/rtc';
+import { createRTCClient, isRTCError } from '@livqeno/rtc';
 
 const TOKEN_ENDPOINT = 'http://localhost:8788/api/rtc/token';
 const DIAGNOSTICS_ENDPOINT = 'http://localhost:8788/api/diagnostics';
@@ -129,7 +129,7 @@ async function pollStats() {
 }
 
 // --- Project diagnostics. GET /api/diagnostics, a pass-through of the
-// Python SDK's swalvo.diagnostics.get() (swalvo/resources/diagnostics.py).
+// Python SDK's livqeno.diagnostics.get() (livqeno/resources/diagnostics.py).
 // Independent of whether this page is connected to anything: it reports
 // the project's infrastructure health, not this browser tab's state.
 

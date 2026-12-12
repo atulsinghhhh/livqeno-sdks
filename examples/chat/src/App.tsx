@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
-  SwalvoChat,
+  LivqenoChat,
   useChatConnectionState,
   useChatError,
   useMessages,
@@ -9,17 +9,17 @@ import {
   useReadReceipts,
   useTyping,
   type ChatMessage,
-} from '@swalvo/react';
-import { useChatClient } from '@swalvo/react';
+} from '@livqeno/react';
+import { useChatClient } from '@livqeno/react';
 import './index.css';
 
 /**
- * A real Swalvo Chat client. Every message on screen came from Postgres
+ * A real Livqeno Chat client. Every message on screen came from Postgres
  * via the WebSocket: there is no mock array anywhere in this file
  * (Phase 12 spec §44).
  *
  * Note what isn't here: no `new WebSocket(...)`, no reconnect logic, no
- * ping/pong, no message ordering. That's all inside @swalvo/chat.
+ * ping/pong, no message ordering. That's all inside @livqeno/chat.
  */
 interface Session {
   token: string;
@@ -37,7 +37,7 @@ export function App() {
   }
 
   return (
-    <SwalvoChat
+    <LivqenoChat
       token={session.token}
       apiUrl={session.apiUrl}
       chatUrl={session.chatUrl}
@@ -50,14 +50,14 @@ export function App() {
         const refreshed = await mintToken(session.userId);
         return refreshed.token;
       }}
-      fallback={<main className="centered">Connecting to Swalvo Chat…</main>}
+      fallback={<main className="centered">Connecting to Livqeno Chat…</main>}
       onError={(error) => {
         // eslint-disable-next-line no-console
-        console.error(`[swalvo-chat] ${error.code}: ${error.message}`);
+        console.error(`[livqeno-chat] ${error.code}: ${error.message}`);
       }}
     >
       <ChatScreen session={session} onSignOut={() => setSession(null)} />
-    </SwalvoChat>
+    </LivqenoChat>
   );
 }
 
@@ -96,7 +96,7 @@ function SignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
   return (
     <main className="centered">
       <form className="card" onSubmit={handleSubmit}>
-        <h1>Swalvo Chat</h1>
+        <h1>Livqeno Chat</h1>
         <p className="muted">
           Pick a name and open this page in a second tab as someone else to see two clients talk to each other.
         </p>
@@ -129,7 +129,7 @@ function ChatScreen({ session, onSignOut }: { session: Session; onSignOut: () =>
     setDraft('');
     setReplyTo(null);
     stop();
-    // sendMessage resolves once Swalvo has durably stored the message.
+    // sendMessage resolves once Livqeno has durably stored the message.
     // The message itself arrives through the normal event stream, so the
     // sender renders exactly what everyone else does.
     await send(text, { replyTo: replyTo?.id });

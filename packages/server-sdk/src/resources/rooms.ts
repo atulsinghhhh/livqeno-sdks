@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type {
   LiveParticipantPermissions,
   LiveParticipantInfo,
@@ -21,7 +21,7 @@ const encode = encodeURIComponent;
 export class RoomsResource {
   readonly participants: RoomParticipantsResource;
 
-  constructor(private readonly http: SwalvoHttpClient) {
+  constructor(private readonly http: LivqenoHttpClient) {
     this.participants = new RoomParticipantsResource(http);
   }
 
@@ -41,7 +41,7 @@ export class RoomsResource {
    * winner's room back instead.
    *
    * `e2ee: true` makes the room end-to-end encrypted: media is encrypted
-   * in the client SDKs with keys Swalvo never sees, RTC tokens for the
+   * in the client SDKs with keys Livqeno never sees, RTC tokens for the
    * room carry `e2ee: true`, and server-side processing that needs
    * plaintext (HLS/recording/restream egress, ingress) is refused with
    * `E2EE_NOT_SUPPORTED`. Fixed for the room's life; with `getOrCreate`, a
@@ -160,7 +160,7 @@ export class RoomsResource {
  * number.
  */
 export class RoomParticipantsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   async list(roomId: string): Promise<LiveParticipantInfo[] | null> {
     return this.http.request<LiveParticipantInfo[] | null>(`/v1/rooms/${roomId}/participants`);

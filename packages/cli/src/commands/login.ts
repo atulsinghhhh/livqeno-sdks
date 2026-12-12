@@ -6,7 +6,7 @@ import { startBrowserLoginServer } from '../lib/browser-login-server.js';
 import { TOKEN_ENV_VAR, writeCredentials } from '../lib/auth-store.js';
 import { readCliConfig } from '../lib/cli-config.js';
 import { decodeSessionToken } from '../lib/decode-token.js';
-import { SwalvoApiClient } from '../lib/api-client.js';
+import { LivqenoApiClient } from '../lib/api-client.js';
 import { printSuccess, printInfo } from '../lib/output.js';
 import { withErrorHandling } from '../lib/run.js';
 import { CliError } from '../lib/errors.js';
@@ -14,7 +14,7 @@ import { CliError } from '../lib/errors.js';
 export function registerLoginCommand(program: Command): void {
   program
     .command('login')
-    .description('Authenticate with Swalvo')
+    .description('Authenticate with Livqeno')
     .option('--no-open', 'print the login URL instead of opening a browser automatically')
     .option('--token <jwt>', 'authenticate with an existing session token instead of a browser (CI, containers, SSH)')
     .action(
@@ -46,18 +46,18 @@ async function loginWithToken(token: string, apiUrl: string): Promise<void> {
   const trimmed = token.trim();
   if (!trimmed) {
     throw new CliError('usage', '--token was empty.', {
-      suggestion: 'Pass the session token itself, e.g. `swalvo login --token "$SWALVO_TOKEN"`',
+      suggestion: 'Pass the session token itself, e.g. `livqeno login --token "$LIVQENO_TOKEN"`',
     });
   }
 
-  const client = new SwalvoApiClient(apiUrl, trimmed);
+  const client = new LivqenoApiClient(apiUrl, trimmed);
   try {
     await client.listProjects();
   } catch (error) {
     if (error instanceof CliError && error.kind === 'auth') {
       throw new CliError('auth', `${apiUrl} rejected that token.`, {
         suggestion:
-          'Tokens expire; mint a fresh one from the dashboard, or run `swalvo login` on a machine with a browser',
+          'Tokens expire; mint a fresh one from the dashboard, or run `livqeno login` on a machine with a browser',
         cause: error,
       });
     }
@@ -89,7 +89,7 @@ async function loginWithBrowser(apiUrl: string, shouldOpen: boolean): Promise<vo
   printSuccess(`Waiting for browser authentication…`);
   process.stdout.write(
     `\nIf your browser doesn't open automatically, visit:\n${chalk.cyan(loginUrl.toString())}\n\n` +
-      `No browser here? Use ${chalk.cyan('swalvo login --token <jwt>')} or set ${chalk.cyan(TOKEN_ENV_VAR)}.\n\n`,
+      `No browser here? Use ${chalk.cyan('livqeno login --token <jwt>')} or set ${chalk.cyan(TOKEN_ENV_VAR)}.\n\n`,
   );
 
   if (shouldOpen) {
@@ -118,7 +118,7 @@ async function loginWithBrowser(apiUrl: string, shouldOpen: boolean): Promise<vo
 /**
  * Dashboard origin, derived from the Control API URL. In local dev that's
  * API on :4100, dashboard on :3001. A hosted `api.<domain>` maps to
- * `app.<domain>`. Anything else, set SWALVO_DASHBOARD_URL explicitly.
+ * `app.<domain>`. Anything else, set LIVQENO_DASHBOARD_URL explicitly.
  */
 export function dashboardUrlFor(apiUrl: string): string {
   const override = readEnv('dashboardUrl');

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { SwalvoStoreContext } from '../src/context';
-import { LocalParticipantView, ParticipantView, SwalvoAudio, SwalvoVideo } from '../src/components';
-import type { SwalvoSnapshot } from '../src/store';
+import { LivqenoStoreContext } from '../src/context';
+import { LocalParticipantView, ParticipantView, LivqenoAudio, LivqenoVideo } from '../src/components';
+import type { LivqenoSnapshot } from '../src/store';
 
 function fakeTrack(kind: string) {
   return {
@@ -17,15 +17,15 @@ function fakeParticipant(identity: string, tracks: ReturnType<typeof fakeTrack>[
 }
 
 /** Minimal store double. Just enough for useLocalParticipant()'s useSyncExternalStore call. */
-function fakeStore(snapshot: Partial<SwalvoSnapshot>) {
-  const full: SwalvoSnapshot = { connectionState: 'connected', remoteParticipants: [], reconnectCount: 0, ...snapshot };
+function fakeStore(snapshot: Partial<LivqenoSnapshot>) {
+  const full: LivqenoSnapshot = { connectionState: 'connected', remoteParticipants: [], reconnectCount: 0, ...snapshot };
   return { subscribe: () => () => {}, getSnapshot: () => full };
 }
 
-describe('SwalvoVideo', () => {
+describe('LivqenoVideo', () => {
   it('attaches the given track to its video element, and detaches on unmount', () => {
     const track = fakeTrack('camera');
-    const { unmount } = render(<SwalvoVideo track={track as never} data-testid="video" />);
+    const { unmount } = render(<LivqenoVideo track={track as never} data-testid="video" />);
 
     expect(track.attach).toHaveBeenCalledTimes(1);
 
@@ -34,15 +34,15 @@ describe('SwalvoVideo', () => {
   });
 
   it('renders a bare <video> element with no track, without attaching anything', () => {
-    render(<SwalvoVideo data-testid="video" />);
+    render(<LivqenoVideo data-testid="video" />);
     expect(screen.getByTestId('video').tagName).toBe('VIDEO');
   });
 });
 
-describe('SwalvoAudio', () => {
+describe('LivqenoAudio', () => {
   it('attaches the given track to its audio element', () => {
     const track = fakeTrack('microphone');
-    render(<SwalvoAudio track={track as never} data-testid="audio" />);
+    render(<LivqenoAudio track={track as never} data-testid="audio" />);
 
     expect(track.attach).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('audio').tagName).toBe('AUDIO');
@@ -84,9 +84,9 @@ describe('LocalParticipantView', () => {
   it('renders nothing before a local participant exists', () => {
     const store = fakeStore({ localParticipant: undefined });
     const { container } = render(
-      <SwalvoStoreContext.Provider value={store as never}>
+      <LivqenoStoreContext.Provider value={store as never}>
         <LocalParticipantView />
-      </SwalvoStoreContext.Provider>,
+      </LivqenoStoreContext.Provider>,
     );
 
     expect(container.firstChild).toBeNull();
@@ -97,9 +97,9 @@ describe('LocalParticipantView', () => {
     const store = fakeStore({ localParticipant: local as never });
 
     render(
-      <SwalvoStoreContext.Provider value={store as never}>
+      <LivqenoStoreContext.Provider value={store as never}>
         <LocalParticipantView />
-      </SwalvoStoreContext.Provider>,
+      </LivqenoStoreContext.Provider>,
     );
 
     expect(screen.getByText('local-user')).toBeTruthy();

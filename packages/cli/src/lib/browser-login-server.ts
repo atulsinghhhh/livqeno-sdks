@@ -42,7 +42,7 @@ export function startBrowserLoginServer(): {
       server?.close();
       rejectResult(
         new CliError('auth', 'Timed out waiting for browser login.', {
-          suggestion: 'Run `swalvo login` again',
+          suggestion: 'Run `livqeno login` again',
         }),
       );
     }, LOGIN_TIMEOUT_MS);

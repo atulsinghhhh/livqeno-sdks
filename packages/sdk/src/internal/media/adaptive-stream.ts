@@ -15,7 +15,7 @@ export type VideoLayer = 'low' | 'medium' | 'high' | 'auto';
  * Below this many CSS pixels wide, a tile is served by `low`.
  *
  * Identical to the Flutter SDK's `adaptiveLowThreshold`
- * (`sdks/flutter/swalvo_rtc/lib/src/internal/adaptive_layer.dart`). Two SDKs
+ * (`sdks/flutter/livqeno_rtc/lib/src/internal/adaptive_layer.dart`). Two SDKs
  * against the same SFU disagreeing about what "small" means would show up
  * as the same call looking different on a phone and a laptop, for a reason
  * no user could discover.

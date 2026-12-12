@@ -1,7 +1,7 @@
 """Minimal FastAPI backend for the media demo — mints RTC tokens and
-surfaces real project diagnostics, both through `swalvo`.
+surfaces real project diagnostics, both through `livqeno`.
 
-SWALVO_API_KEY never leaves this process. Never send it to the browser.
+LIVQENO_API_KEY never leaves this process. Never send it to the browser.
 
 This is what replaced the old workflow of curling the Control API by
 hand and pasting the JSON response into the page: the browser now asks
@@ -18,11 +18,11 @@ from fastapi.responses import JSONResponse
 from fastapi.requests import Request
 from pydantic import BaseModel
 
-from swalvo import CreateTokenParams, Swalvo, SwalvoError, TokenPermissions
+from livqeno import CreateTokenParams, Livqeno, LivqenoError, TokenPermissions
 
-swalvo = Swalvo(
-    api_key=os.environ["SWALVO_API_KEY"],
-    base_url=os.environ.get("SWALVO_API_URL", "http://localhost:4100"),
+livqeno = Livqeno(
+    api_key=os.environ["LIVQENO_API_KEY"],
+    base_url=os.environ.get("LIVQENO_API_URL", "http://localhost:4100"),
 )
 
 app = FastAPI()
@@ -40,9 +40,9 @@ class TokenRequest(BaseModel):
     identity: str
 
 
-@app.exception_handler(SwalvoError)
-async def swalvo_error_handler(_request: Request, error: SwalvoError) -> JSONResponse:
-    print(f"Swalvo request failed [{error.code}] (request {error.request_id or 'n/a'})")
+@app.exception_handler(LivqenoError)
+async def livqeno_error_handler(_request: Request, error: LivqenoError) -> JSONResponse:
+    print(f"Livqeno request failed [{error.code}] (request {error.request_id or 'n/a'})")
     return JSONResponse(status_code=error.status_code or 502, content={"error": error.message, "code": error.code})
 
 
@@ -54,15 +54,15 @@ def _room_id_for(name: str) -> str:
     whether the room already existed.
     """
     try:
-        room = swalvo.rooms.create(name)
-    except SwalvoError as error:
+        room = livqeno.rooms.create(name)
+    except LivqenoError as error:
         if error.status_code != 409:  # not "a room with this name already exists"
             raise
-        room = next((r for r in swalvo.rooms.list() if r.get("name") == name), None)
+        room = next((r for r in livqeno.rooms.list() if r.get("name") == name), None)
         if room is None:
             # The 409 named a real conflict, but it's gone by the time we
             # looked — surface that plainly rather than a confusing None.
-            raise SwalvoError(f'Room "{name}" reported as existing but could not be found', code="RAVEN_NOT_FOUND")
+            raise LivqenoError(f'Room "{name}" reported as existing but could not be found', code="RAVEN_NOT_FOUND")
     return room["id"]
 
 
@@ -74,9 +74,9 @@ async def create_token(request: TokenRequest) -> dict:
     # `identity` should come from your own authenticated session in a real
     # app, never trusted verbatim from the request body — see
     # docs/security/server-sdk.md#authorization-model. Kept simple here to
-    # focus the example on the Swalvo SDK calls themselves.
+    # focus the example on the Livqeno SDK calls themselves.
     room_id = _room_id_for(request.room)
-    token = swalvo.tokens.create(
+    token = livqeno.tokens.create(
         CreateTokenParams(
             room=room_id,
             identity=request.identity,
@@ -90,10 +90,10 @@ async def create_token(request: TokenRequest) -> dict:
 @app.get("/api/diagnostics")
 async def get_diagnostics() -> dict:
     """Real signaling/SFU/TURN health and this project's active-connection
-    count — `swalvo.diagnostics.get()` from ``swalvo/resources/diagnostics.py``,
+    count — `livqeno.diagnostics.get()` from ``livqeno/resources/diagnostics.py``,
     passed straight through. This is what the page's "Project diagnostics"
     panel polls. It is server-measured rather than guessed at from inside
     the browser, which is the only place the state of signaling, the SFU
     fleet, and TURN can actually be observed together.
     """
-    return swalvo.diagnostics.get()
+    return livqeno.diagnostics.get()

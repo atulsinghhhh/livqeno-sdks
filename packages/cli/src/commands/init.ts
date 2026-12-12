@@ -12,7 +12,7 @@ import type { Project } from '../lib/types.js';
 export function registerInitCommand(program: Command): void {
   program
     .command('init')
-    .description('Link this directory to a Swalvo project')
+    .description('Link this directory to a Livqeno project')
     .option('-p, --project <project>', 'project ID (skips the interactive picker)')
     .action(
       withErrorHandling(async (opts: { project?: string }) => {
@@ -24,11 +24,11 @@ export function registerInitCommand(program: Command): void {
         } else {
           const projects = await client.listProjects();
           if (projects.length === 0) {
-            throw new CliError('usage', 'You have no Swalvo projects yet.', {
-              suggestion: 'Run `swalvo projects create <name>` first',
+            throw new CliError('usage', 'You have no Livqeno projects yet.', {
+              suggestion: 'Run `livqeno projects create <name>` first',
             });
           }
-          project = await selectFromList('Select Swalvo project:', projects, (p) => p.name);
+          project = await selectFromList('Select Livqeno project:', projects, (p) => p.name);
         }
 
         const path = await writeProjectConfig({ project: project.id });
@@ -37,8 +37,8 @@ export function registerInitCommand(program: Command): void {
 
         const manager = await detectPackageManager();
         process.stdout.write(
-          `\n${chalk.bold('Next: install the SDK')}\n  ${chalk.cyan(installCommand(manager, '@swalvo/rtc'))}\n` +
-            `  ${chalk.dim('(or run `swalvo sdk install`)')}\n`,
+          `\n${chalk.bold('Next: install the SDK')}\n  ${chalk.cyan(installCommand(manager, '@livqeno/rtc'))}\n` +
+            `  ${chalk.dim('(or run `livqeno sdk install`)')}\n`,
         );
       }),
     );

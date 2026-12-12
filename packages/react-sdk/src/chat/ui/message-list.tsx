@@ -110,14 +110,14 @@ export function MessageList({
   return (
     <div
       ref={scrollRef}
-      className={cx('swalvo-chat', 'swalvo-message-list', className)}
+      className={cx('livqeno-chat', 'livqeno-message-list', className)}
       onScroll={onScroll}
       role="log"
       aria-live="polite"
       data-loading={conversation.loading || undefined}
     >
       {(hiddenLocally || conversation.hasMore) && (
-        <button type="button" className="swalvo-button swalvo-message-list__older" onClick={revealOlder}>
+        <button type="button" className="livqeno-button livqeno-message-list__older" onClick={revealOlder}>
           {conversation.loading ? 'Loading…' : 'Load older messages'}
         </button>
       )}
@@ -131,7 +131,7 @@ export function MessageList({
           cancel: () => void conversation.cancel(message.clientMessageId ?? message.id),
         };
         return (
-          <div key={key} className="swalvo-message-list__row">
+          <div key={key} className="livqeno-message-list__row">
             {renderMessage ? (
               renderMessage(message, state)
             ) : (
@@ -163,47 +163,47 @@ function DefaultMessage({
   const status = message.localStatus ?? 'sent';
   return (
     <article
-      className={cx('swalvo-message', className)}
+      className={cx('livqeno-message', className)}
       data-own={state.own || undefined}
       data-status={status}
       data-deleted={message.deleted || undefined}
       data-pinned={message.pinned || undefined}
     >
-      <header className="swalvo-message__meta">
-        <span className="swalvo-message__sender">{message.senderId}</span>
-        <time className="swalvo-message__time" dateTime={message.createdAt}>
+      <header className="livqeno-message__meta">
+        <span className="livqeno-message__sender">{message.senderId}</span>
+        <time className="livqeno-message__time" dateTime={message.createdAt}>
           {formatTime(message.createdAt)}
         </time>
-        {message.edited && !message.deleted && <span className="swalvo-message__edited">edited</span>}
+        {message.edited && !message.deleted && <span className="livqeno-message__edited">edited</span>}
       </header>
 
-      <div className="swalvo-message__body">
-        {message.deleted ? <em className="swalvo-message__deleted">Message deleted</em> : message.text}
+      <div className="livqeno-message__body">
+        {message.deleted ? <em className="livqeno-message__deleted">Message deleted</em> : message.text}
       </div>
 
       {message.attachment && !message.deleted && (
-        <div className="swalvo-message__attachment">{message.attachment.filename}</div>
+        <div className="livqeno-message__attachment">{message.attachment.filename}</div>
       )}
 
       {message.linkPreview && !message.deleted && (
-        <a className="swalvo-link-preview" href={message.linkPreview.url} target="_blank" rel="noopener noreferrer">
+        <a className="livqeno-link-preview" href={message.linkPreview.url} target="_blank" rel="noopener noreferrer">
           {message.linkPreview.imageUrl && (
-            <img className="swalvo-link-preview__image" src={message.linkPreview.imageUrl} alt="" loading="lazy" />
+            <img className="livqeno-link-preview__image" src={message.linkPreview.imageUrl} alt="" loading="lazy" />
           )}
-          <span className="swalvo-link-preview__site">
+          <span className="livqeno-link-preview__site">
             {message.linkPreview.siteName ?? hostOf(message.linkPreview.url)}
           </span>
-          {message.linkPreview.title && <span className="swalvo-link-preview__title">{message.linkPreview.title}</span>}
+          {message.linkPreview.title && <span className="livqeno-link-preview__title">{message.linkPreview.title}</span>}
           {message.linkPreview.description && (
-            <span className="swalvo-link-preview__description">{message.linkPreview.description}</span>
+            <span className="livqeno-link-preview__description">{message.linkPreview.description}</span>
           )}
         </a>
       )}
 
       {message.reactions.length > 0 && (
-        <ul className="swalvo-message__reactions" role="list">
+        <ul className="livqeno-message__reactions" role="list">
           {message.reactions.map((reaction) => (
-            <li key={reaction.emoji} className="swalvo-reaction">
+            <li key={reaction.emoji} className="livqeno-reaction">
               {reaction.emoji} {reaction.count}
             </li>
           ))}
@@ -211,27 +211,27 @@ function DefaultMessage({
       )}
 
       {(message.replyCount ?? 0) > 0 && (
-        <button type="button" className="swalvo-message__replies" onClick={() => onOpenThread?.(message.id)}>
+        <button type="button" className="livqeno-message__replies" onClick={() => onOpenThread?.(message.id)}>
           {message.replyCount === 1 ? '1 reply' : `${message.replyCount} replies`}
         </button>
       )}
 
       {message.localStatus && (
-        <footer className="swalvo-message__status" role="status">
+        <footer className="livqeno-message__status" role="status">
           {message.localStatus === 'failed' ? (
             <>
-              <span className="swalvo-message__error">{message.localError?.message ?? 'Not sent'}</span>
-              <button type="button" className="swalvo-button" onClick={state.retry}>
+              <span className="livqeno-message__error">{message.localError?.message ?? 'Not sent'}</span>
+              <button type="button" className="livqeno-button" onClick={state.retry}>
                 Retry
               </button>
-              <button type="button" className="swalvo-button" data-variant="ghost" onClick={state.cancel}>
+              <button type="button" className="livqeno-button" data-variant="ghost" onClick={state.cancel}>
                 Delete
               </button>
             </>
           ) : message.localStatus === 'pending' ? (
             <>
               <span>Waiting for connection…</span>
-              <button type="button" className="swalvo-button" data-variant="ghost" onClick={state.cancel}>
+              <button type="button" className="livqeno-button" data-variant="ghost" onClick={state.cancel}>
                 Cancel
               </button>
             </>

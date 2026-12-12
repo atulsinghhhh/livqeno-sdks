@@ -1,4 +1,4 @@
-/** Message kinds Swalvo understands today. New ones widen this; they don't break it. */
+/** Message kinds Livqeno understands today. New ones widen this; they don't break it. */
 export type ChatMessageType = 'text' | 'system' | 'event' | 'attachment';
 
 export interface ChatAttachment {
@@ -39,7 +39,7 @@ export interface ChatReaction {
  * a room.
  */
 export interface ChatMessage {
-  /** Swalvo's canonical `msg_...` id. */
+  /** Livqeno's canonical `msg_...` id. */
   id: string;
   /**
    * Opaque resume point. Pass it as `after` to `messages.list()` to fetch
@@ -137,7 +137,7 @@ export interface MessageDeletedEvent {
 }
 
 /**
- * Connection states, using `@swalvo/rtc`'s vocabulary so anyone on both
+ * Connection states, using `@livqeno/rtc`'s vocabulary so anyone on both
  * doesn't have to learn two.
  *
  * `failed` is terminal: either reconnect attempts ran out, or the failure

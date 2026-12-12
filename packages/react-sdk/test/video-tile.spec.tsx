@@ -1,4 +1,4 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, render, screen } from '@testing-library/react';
 import { resetFakeRtc } from './helpers/fake-rtc-client';
@@ -32,7 +32,7 @@ describe('<ParticipantTile>', () => {
       room,
     );
 
-    const [aliceTile, bobTile] = Array.from(container.querySelectorAll('.swalvo-participant-tile'));
+    const [aliceTile, bobTile] = Array.from(container.querySelectorAll('.livqeno-participant-tile'));
     expect(aliceTile.querySelector('video')).not.toBeNull();
     expect(alice.tracks[0].attach).toHaveBeenCalled();
     expect(screen.getByText('Alice Doe')).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe('<ParticipantTile>', () => {
     expect(bobTile.querySelector('video')).toBeNull();
     expect(bobTile).toHaveAttribute('data-video-muted', 'true');
     expect(bobTile).toHaveAttribute('data-audio-muted', 'true');
-    expect(bobTile.querySelector('.swalvo-avatar')?.textContent).toBe('B');
+    expect(bobTile.querySelector('.livqeno-avatar')?.textContent).toBe('B');
     expect(screen.getAllByRole('img', { name: 'Microphone off' })).toHaveLength(1);
   });
 
@@ -50,7 +50,7 @@ describe('<ParticipantTile>', () => {
     const alice = new FakePeer('alice').withTracks('camera', 'microphone');
     const room = videoRoom([alice]);
     const { container } = await renderInRoom(<ParticipantTile trackRef={cameraRef(alice)} />, room);
-    const tile = container.querySelector('.swalvo-participant-tile')!;
+    const tile = container.querySelector('.livqeno-participant-tile')!;
 
     act(() => {
       alice.tracks[0].isMuted = true;
@@ -71,7 +71,7 @@ describe('<ParticipantTile>', () => {
   it('shows a speaking ring and connection-quality bars', async () => {
     const alice = new FakePeer('alice').withTracks('camera');
     const { container } = await renderInRoom(<ParticipantTile trackRef={cameraRef(alice)} />, videoRoom([alice]));
-    const tile = container.querySelector('.swalvo-participant-tile')!;
+    const tile = container.querySelector('.livqeno-participant-tile')!;
     expect(tile).not.toHaveAttribute('data-speaking');
 
     act(() => alice.speak(true));
@@ -94,7 +94,7 @@ describe('<ParticipantTile>', () => {
       room.emit('trackSubscriptionStateChanged', alice.tracks[0], alice);
     });
     expect(screen.getByRole('status')).toHaveTextContent('Video paused to save bandwidth');
-    expect(container.querySelector('.swalvo-participant-tile')).toHaveAttribute(
+    expect(container.querySelector('.livqeno-participant-tile')).toHaveAttribute(
       'data-subscription',
       'paused_bandwidth',
     );
@@ -149,7 +149,7 @@ describe('<ConnectionQualityIndicator>', () => {
   it('renders three bars, all inactive while unknown, and can hide itself', () => {
     const peer = new FakePeer('p');
     const { container, rerender } = render(<ConnectionQualityIndicator participant={peer as never} />);
-    expect(container.querySelectorAll('.swalvo-connection-quality__bar')).toHaveLength(3);
+    expect(container.querySelectorAll('.livqeno-connection-quality__bar')).toHaveLength(3);
     expect(container.querySelectorAll('[data-active]')).toHaveLength(0);
     rerender(<ConnectionQualityIndicator participant={peer as never} hideWhenUnknown />);
     expect(container.firstChild).toBeNull();

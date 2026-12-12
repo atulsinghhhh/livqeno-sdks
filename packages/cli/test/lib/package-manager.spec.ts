@@ -7,7 +7,7 @@ describe('detectPackageManager', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-pm-'));
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-pm-'));
   });
 
   afterEach(async () => {
@@ -53,9 +53,9 @@ describe('detectPackageManager', () => {
 
 describe('installCommand', () => {
   it('produces the correct install invocation per package manager', () => {
-    expect(installCommand('pnpm', '@swalvo/rtc')).toBe('pnpm add @swalvo/rtc');
-    expect(installCommand('yarn', '@swalvo/rtc')).toBe('yarn add @swalvo/rtc');
-    expect(installCommand('bun', '@swalvo/rtc')).toBe('bun add @swalvo/rtc');
-    expect(installCommand('npm', '@swalvo/rtc')).toBe('npm install @swalvo/rtc');
+    expect(installCommand('pnpm', '@livqeno/rtc')).toBe('pnpm add @livqeno/rtc');
+    expect(installCommand('yarn', '@livqeno/rtc')).toBe('yarn add @livqeno/rtc');
+    expect(installCommand('bun', '@livqeno/rtc')).toBe('bun add @livqeno/rtc');
+    expect(installCommand('npm', '@livqeno/rtc')).toBe('npm install @livqeno/rtc');
   });
 });

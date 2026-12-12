@@ -1,8 +1,8 @@
 {
-  "name": "swalvo-sdks",
+  "name": "livqeno-sdks",
   "version": "0.0.0",
   "private": true,
-  "description": "Swalvo public SDKs: npm (@swalvo/*), Python, Flutter, Go, Java, iOS and Android clients for the Swalvo managed real-time platform.",
+  "description": "Livqeno public SDKs: npm (@livqeno/*), Python, Flutter, Go, Java, iOS and Android clients for the Livqeno managed real-time platform.",
   "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": ">=20"

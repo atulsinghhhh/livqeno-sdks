@@ -1,5 +1,13 @@
 # @swalvo/react-native
 
+## 0.1.1
+
+### Minor Changes
+
+- `joinLiveStream` / `SwalvoLiveStream` now accept `videoCodec`, `adaptiveStream`, `autoSubscribe`, `audioRed` and `telemetry` and pass them to the RTC client.
+- `SwalvoLiveStream.client` exposes the underlying RTC client (for `createCustomTrack()`); `undefined` for an HLS-only viewer. `Swalvo.rtcClient` is the matching getter.
+- `SwalvoLiveStream.switchCamera()` flips between the front and back camera.
+
 ## Unreleased
 
 ### Major Changes

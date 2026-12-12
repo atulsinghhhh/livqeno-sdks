@@ -12,9 +12,9 @@ an API key from the project's API Keys tab.
 ```bash
 cd examples/flutter-rtc-chat
 
-# Terminal 1 — backend that holds SWALVO_API_KEY and mints both tokens
+# Terminal 1 — backend that holds LIVQENO_API_KEY and mints both tokens
 npm install
-SWALVO_API_KEY=rvk_xxx.yyy SWALVO_API_URL=https://api.livqeno.com npm run server
+LIVQENO_API_KEY=rvk_xxx.yyy LIVQENO_API_URL=https://api.livqeno.com npm run server
 
 # Terminal 2
 flutter pub get
@@ -23,7 +23,7 @@ flutter run --dart-define=RAVEN_BACKEND_URL=http://<your-lan-ip>:8791
 
 `RAVEN_BACKEND_URL` above points the Flutter app at *this example's own*
 token-minting backend (on your LAN), not at Livqeno Cloud directly — the
-backend is the only thing that talks to `SWALVO_API_URL`.
+backend is the only thing that talks to `LIVQENO_API_URL`.
 
 **On a real device, `localhost` means the phone.** Pass your machine's
 LAN IP via `--dart-define`, and make sure the returned `endpoint` is
@@ -41,7 +41,7 @@ cleanly.
 
 ## Worth noticing in the code
 
-`ListenableBuilder(listenable: room, …)` — `SwalvoRoom` is a
+`ListenableBuilder(listenable: room, …)` — `LivqenoRoom` is a
 `ChangeNotifier`, so the widget tree rebuilds from it directly. That's
 the idiomatic-Dart divergence from the TypeScript SDK: identical
 concepts, platform-appropriate subscription. Typed streams

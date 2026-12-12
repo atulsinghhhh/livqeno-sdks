@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from swalvo.resources.ai import AgentsResource, TranscriptionsResource
+from livqeno.resources.ai import AgentsResource, TranscriptionsResource
 
 
 def _fake_http(return_value=None):

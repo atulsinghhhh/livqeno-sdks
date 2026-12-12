@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CaptionStore } from '@swalvo/rtc';
+import { CaptionStore } from '@livqeno/rtc';
 import type {
   AgentState,
   CaptionSnapshot,
@@ -13,18 +13,18 @@ import type {
   Room,
   RTCError,
   TrackSubscriptionState,
-} from '@swalvo/rtc';
-import type { Swalvo } from './swalvo';
-import type { SwalvoLiveStream } from './live-stream';
+} from '@livqeno/rtc';
+import type { Livqeno } from './livqeno';
+import type { LivqenoLiveStream } from './live-stream';
 
 /**
  * Hooks for React Native.
  *
- * These mirror `@swalvo/react`'s hooks in name and in meaning, so the
+ * These mirror `@livqeno/react`'s hooks in name and in meaning, so the
  * same component code reads the same on both platforms. They are *not*
- * re-exported from that package. `@swalvo/react` is built around a
- * `<SwalvoRoom>` provider that owns the client and joins on mount, which
- * suits the web's one-page-one-call model. On mobile the `Swalvo` instance
+ * re-exported from that package. `@livqeno/react` is built around a
+ * `<LivqenoRoom>` provider that owns the client and joins on mount, which
+ * suits the web's one-page-one-call model. On mobile the `Livqeno` instance
  * usually outlives any single screen, held by a navigator or a store, so
  * these take the instance directly instead of fishing it out of context.
  *
@@ -49,7 +49,7 @@ export function useConnectionState(room: Room | undefined): ConnectionState {
 
     const onChange = (next: ConnectionState) => setState(next);
     room.on('connectionStateChanged', onChange);
-    // Block body, not a concise arrow. @swalvo/rtc's `off()` is chainable
+    // Block body, not a concise arrow. @livqeno/rtc's `off()` is chainable
     // and returns the room, which React would take for a cleanup function.
     return () => {
       room.off('connectionStateChanged', onChange);
@@ -116,7 +116,7 @@ export interface MediaToggle {
   enable(): Promise<void>;
   disable(): Promise<void>;
   toggle(): Promise<void>;
-  /** The last failure, most usefully a `SwalvoPermissionError`. */
+  /** The last failure, most usefully a `LivqenoPermissionError`. */
   error?: RTCError;
 }
 
@@ -205,7 +205,7 @@ function useMediaToggle(room: Room | undefined, kind: 'camera' | 'microphone'): 
 }
 
 /** The most recent error the room emitted, for a banner or a toast. */
-export function useSwalvoError(room: Room | undefined): RTCError | undefined {
+export function useLivqenoError(room: Room | undefined): RTCError | undefined {
   const [error, setError] = useState<RTCError>();
 
   useEffect(() => {
@@ -224,7 +224,7 @@ export function useSwalvoError(room: Room | undefined): RTCError | undefined {
 
 // ---------------------------------------------------------------------------
 // Phase 2 media signals (docs/architecture/phase2-media-contracts.md §2–§4).
-// Same names and meanings as `@swalvo/react`; the room is passed in, as
+// Same names and meanings as `@livqeno/react`; the room is passed in, as
 // with every hook here. Each subscribes to the one event that can change its
 // answer, so a long participant list does not re-render on every update.
 // ---------------------------------------------------------------------------
@@ -340,7 +340,7 @@ const NO_CAPTIONS: CaptionSnapshot = { segments: [], interim: {}, active: false 
  * Live captions for `room` (phase 6, docs: /ai/transcription): the final
  * `segments` (oldest first, bounded by `maxSegments`, default 100), each
  * speaker's open `interim` segment by identity, and whether a
- * transcription is `active`. Same rules as `@swalvo/react`'s hook, from
+ * transcription is `active`. Same rules as `@livqeno/react`'s hook, from
  * the same `CaptionStore`: an interim is replaced by the next with its
  * `segmentId`, closed by the final, and cleared by an empty final.
  * Pass `participant` for one speaker only.
@@ -421,7 +421,7 @@ export function useTrackSubscriptionState(
  * screen is both a bug and a battery drain (spec §19).
  */
 export function useRoom(
-  swalvo: Swalvo | undefined,
+  livqeno: Livqeno | undefined,
   roomId: string | undefined,
   options: { autoJoin?: boolean } = {},
 ): { room?: Room; joining: boolean; error?: RTCError } {
@@ -430,7 +430,7 @@ export function useRoom(
   const [error, setError] = useState<RTCError>();
 
   useEffect(() => {
-    if (!swalvo || !roomId || options.autoJoin === false) {
+    if (!livqeno || !roomId || options.autoJoin === false) {
       return undefined;
     }
 
@@ -438,13 +438,13 @@ export function useRoom(
     setJoining(true);
     setError(undefined);
 
-    swalvo
+    livqeno
       .join(roomId)
       .then((joined) => {
         // Screen went away while we were still connecting. Leave straight
         // away; anything else and the call outlives its own UI.
         if (cancelled) {
-          void swalvo.leave();
+          void livqeno.leave();
           return;
         }
         setRoom(joined);
@@ -459,9 +459,9 @@ export function useRoom(
     return () => {
       cancelled = true;
       setRoom(undefined);
-      void swalvo.leave();
+      void livqeno.leave();
     };
-  }, [swalvo, roomId, options.autoJoin]);
+  }, [livqeno, roomId, options.autoJoin]);
 
   return { room, joining, error };
 }
@@ -471,11 +471,11 @@ export function useRoom(
  * counterpart to `useRoom()`.
  *
  * Returns the same `Room` that `useParticipants()`, `useCamera()`,
- * `useMicrophone()` and `useSwalvoError()` already take, so there's nothing
+ * `useMicrophone()` and `useLivqenoError()` already take, so there's nothing
  * new to learn to use them against a stream.
  */
 export function useLiveStream(
-  stream: SwalvoLiveStream | undefined,
+  stream: LivqenoLiveStream | undefined,
   options: { autoJoin?: boolean } = {},
 ): { room?: Room; joining: boolean; error?: RTCError } {
   const [room, setRoom] = useState<Room>();

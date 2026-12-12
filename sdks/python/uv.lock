@@ -515,7 +515,7 @@ wheels = [
 ]
 
 [[package]]
-name = "swalvo"
+name = "livqeno"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [

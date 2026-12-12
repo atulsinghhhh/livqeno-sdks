@@ -28,7 +28,7 @@ function checkIndex(keyIndex: number): number {
 
 /**
  * Holds the keys for end-to-end encryption. Keys never leave the device:
- * Swalvo's servers only ever see ciphertext (docs: /rtc/e2ee).
+ * Livqeno's servers only ever see ciphertext (docs: /rtc/e2ee).
  *
  * Make one with `createSharedKeyProvider(passphrase)` (everyone in the room
  * shares a passphrase) or `createKeyProvider()` (you distribute a key per

@@ -1,5 +1,5 @@
 {
-  "name": "swalvo-example-react-video-call",
+  "name": "livqeno-example-react-video-call",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@swalvo/react": "^0.2.0",
-    "@swalvo/rtc": "^0.4.0",
+    "@livqeno/react": "^0.2.0",
+    "@livqeno/rtc": "^0.4.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

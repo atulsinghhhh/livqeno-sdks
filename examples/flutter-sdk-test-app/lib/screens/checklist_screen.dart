@@ -17,7 +17,7 @@ class Scenario {
 const scenarios = <Scenario>[
   Scenario(title: '1. SDK initialization succeeds with valid configuration', howToRun: 'Connection tab, with a real API key configured.'),
   Scenario(title: '2. Invalid configuration produces a clear error', howToRun: 'Config screen, with a backend URL that is unreachable.'),
-  Scenario(title: '3. API authentication succeeds with a valid credential', howToRun: 'Config screen, with a real, authorized Swalvo API key.'),
+  Scenario(title: '3. API authentication succeeds with a valid credential', howToRun: 'Config screen, with a real, authorized Livqeno API key.'),
   Scenario(title: '4. Invalid or unauthorized credentials fail safely', howToRun: 'Config screen, with a revoked or malformed API key.'),
   Scenario(title: '5. RTC room join and leave work', howToRun: 'RTC tab: Join, then Leave.'),
   Scenario(title: '6. Local media publishing works on supported devices', howToRun: 'RTC tab on a physical device: confirm the local preview renders.'),

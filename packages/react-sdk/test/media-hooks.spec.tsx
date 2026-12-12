@@ -1,8 +1,8 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, render, screen } from '@testing-library/react';
 import { FakeEmitter, FakeRoom, lastClient, resetFakeRtc } from './helpers/fake-rtc-client';
-import { SwalvoRoom } from '../src/swalvo-room';
+import { LivqenoRoom } from '../src/livqeno-room';
 import { ParticipantView } from '../src/components';
 import { useActiveSpeakers, useConnectionQuality, useIsSpeaking, useTrackSubscriptionState } from '../src/hooks';
 
@@ -33,9 +33,9 @@ class SpeakingParticipant extends FakeEmitter {
 async function renderJoined(children: React.ReactNode) {
   const room = new FakeRoom('room-1');
   render(
-    <SwalvoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
+    <LivqenoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
       {children}
-    </SwalvoRoom>,
+    </LivqenoRoom>,
   );
   await act(async () => {
     lastClient().pendingJoin.resolve(room);
@@ -69,7 +69,7 @@ describe('useActiveSpeakers', () => {
     expect(screen.getByTestId('speakers').textContent).toBe('none');
   });
 
-  it('is empty, not an error, outside <SwalvoRoom>', () => {
+  it('is empty, not an error, outside <LivqenoRoom>', () => {
     function Probe() {
       return <div data-testid="speakers">{useActiveSpeakers().length}</div>;
     }
@@ -143,17 +143,17 @@ describe('ParticipantView speaking and quality', () => {
         showConnectionQuality
       />,
     );
-    const tile = container.querySelector('[data-swalvo-participant="bob"]')!;
-    expect(tile.getAttribute('data-swalvo-speaking')).toBe('false');
+    const tile = container.querySelector('[data-livqeno-participant="bob"]')!;
+    expect(tile.getAttribute('data-livqeno-speaking')).toBe('false');
     expect(tile.className).toBe('tile');
 
     act(() => {
       bob.speak(true);
       bob.score('good');
     });
-    expect(tile.getAttribute('data-swalvo-speaking')).toBe('true');
+    expect(tile.getAttribute('data-livqeno-speaking')).toBe('true');
     expect(tile.className).toBe('tile speaking');
-    expect(tile.getAttribute('data-swalvo-connection-quality')).toBe('good');
+    expect(tile.getAttribute('data-livqeno-connection-quality')).toBe('good');
     expect(screen.getByRole('img', { name: 'Good connection' })).toBeTruthy();
   });
 });

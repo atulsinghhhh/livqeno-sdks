@@ -1,6 +1,6 @@
 {
-    "name": "swalvo_sdk_test_app",
-    "short_name": "swalvo_sdk_test_app",
+    "name": "livqeno_sdk_test_app",
+    "short_name": "livqeno_sdk_test_app",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

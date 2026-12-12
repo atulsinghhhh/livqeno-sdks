@@ -1,10 +1,10 @@
 import { LiveStreamsResource } from '../../src/resources/live-streams';
-import type { SwalvoHttpClient } from '../../src/http-client';
+import type { LivqenoHttpClient } from '../../src/http-client';
 
 describe('LiveStreamsResource', () => {
   it('create() POSTs the stream params', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'stream_1' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.create({ title: 'Q&A', hostIdentity: 'user-1' });
 
@@ -16,7 +16,7 @@ describe('LiveStreamsResource', () => {
 
   it('list() calls GET /v1/live-streams with no query by default', async () => {
     const http = { request: jest.fn().mockResolvedValue([]) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.list();
 
@@ -25,7 +25,7 @@ describe('LiveStreamsResource', () => {
 
   it('list() filters by status', async () => {
     const http = { request: jest.fn().mockResolvedValue([]) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.list({ status: 'LIVE' });
 
@@ -34,7 +34,7 @@ describe('LiveStreamsResource', () => {
 
   it('get() calls GET /v1/live-streams/:id', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'stream_1' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.get('stream_1');
 
@@ -43,7 +43,7 @@ describe('LiveStreamsResource', () => {
 
   it('update() PATCHes the given fields', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'stream_1' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.update('stream_1', { title: 'New title' });
 
@@ -55,7 +55,7 @@ describe('LiveStreamsResource', () => {
 
   it('start() POSTs to the start endpoint', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'stream_1', status: 'LIVE' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.start('stream_1');
 
@@ -64,7 +64,7 @@ describe('LiveStreamsResource', () => {
 
   it('end() POSTs to the end endpoint', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'stream_1', status: 'ENDED' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.end('stream_1');
 
@@ -73,7 +73,7 @@ describe('LiveStreamsResource', () => {
 
   it('addHost() POSTs identity and role, minting host credentials', async () => {
     const http = { request: jest.fn().mockResolvedValue({ identity: 'user-2', role: 'CO_HOST', rtc: {}, chat: {} }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.addHost('stream_1', { identity: 'user-2' });
 
@@ -85,7 +85,7 @@ describe('LiveStreamsResource', () => {
 
   it('removeHost() DELETEs the host by identity', async () => {
     const http = { request: jest.fn().mockResolvedValue(undefined) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.removeHost('stream_1', 'user-2');
 
@@ -94,7 +94,7 @@ describe('LiveStreamsResource', () => {
 
   it('createViewerToken() POSTs the identity, never a role', async () => {
     const http = { request: jest.fn().mockResolvedValue({ identity: 'user-3', role: 'VIEWER', rtc: {} }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.createViewerToken('stream_1', 'user-3');
 
@@ -106,7 +106,7 @@ describe('LiveStreamsResource', () => {
 
   it('leave() POSTs the identity as a clean-leave signal', async () => {
     const http = { request: jest.fn().mockResolvedValue(undefined) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.leave('stream_1', 'user-3');
 
@@ -122,7 +122,7 @@ describe('LiveStreamsResource.restreams', () => {
 
   it('is reachable from the parent resource', () => {
     const http = { request: jest.fn() };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     expect(resource.restreams).toBeDefined();
     expect(resource.ingress).toBeDefined();
@@ -130,7 +130,7 @@ describe('LiveStreamsResource.restreams', () => {
 
   it('create() POSTs url, streamKey and label', async () => {
     const http = { request: jest.fn().mockResolvedValue(view) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.restreams.create('stream_1', {
       url: 'rtmps://a.rtmp.youtube.com/live2',
@@ -146,7 +146,7 @@ describe('LiveStreamsResource.restreams', () => {
 
   it('list() GETs the stream restreams', async () => {
     const http = { request: jest.fn().mockResolvedValue([view]) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await expect(resource.restreams.list('stream_1')).resolves.toEqual([view]);
     expect(http.request).toHaveBeenCalledWith('/v1/live-streams/stream_1/restreams');
@@ -154,7 +154,7 @@ describe('LiveStreamsResource.restreams', () => {
 
   it('update() PATCHes enabled/label on one restream', async () => {
     const http = { request: jest.fn().mockResolvedValue({ ...view, enabled: false }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.restreams.update('stream_1', 'rst_1', { enabled: false });
 
@@ -166,7 +166,7 @@ describe('LiveStreamsResource.restreams', () => {
 
   it('delete() DELETEs one restream', async () => {
     const http = { request: jest.fn().mockResolvedValue(undefined) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.restreams.delete('stream_1', 'rst_1');
 
@@ -175,7 +175,7 @@ describe('LiveStreamsResource.restreams', () => {
 
   it('url-encodes ids', async () => {
     const http = { request: jest.fn().mockResolvedValue(undefined) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.restreams.delete('stream/1', 'rst 1');
 
@@ -186,7 +186,7 @@ describe('LiveStreamsResource.restreams', () => {
 describe('LiveStreamsResource.ingress', () => {
   it('create() POSTs the params', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'ing_1', streamKey: 'sk_abc' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     const created = await resource.ingress.create('stream_1', { protocol: 'WHIP', reconnectWindowSec: 30 });
 
@@ -199,7 +199,7 @@ describe('LiveStreamsResource.ingress', () => {
 
   it('create() sends an empty body by default', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'ing_1', streamKey: 'sk_abc' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.ingress.create('stream_1');
 
@@ -208,7 +208,7 @@ describe('LiveStreamsResource.ingress', () => {
 
   it('get() GETs the ingress', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'ing_1' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.ingress.get('stream_1');
 
@@ -217,7 +217,7 @@ describe('LiveStreamsResource.ingress', () => {
 
   it('reset() POSTs to the reset endpoint', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'ing_1', streamKey: 'sk_new' }) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.ingress.reset('stream_1');
 
@@ -226,7 +226,7 @@ describe('LiveStreamsResource.ingress', () => {
 
   it('delete() DELETEs the ingress', async () => {
     const http = { request: jest.fn().mockResolvedValue(undefined) };
-    const resource = new LiveStreamsResource(http as unknown as SwalvoHttpClient);
+    const resource = new LiveStreamsResource(http as unknown as LivqenoHttpClient);
 
     await resource.ingress.delete('stream_1');
 
@@ -236,7 +236,7 @@ describe('LiveStreamsResource.ingress', () => {
 
 function fakeHttp() {
   const request = jest.fn().mockResolvedValue({});
-  return { http: { request } as unknown as SwalvoHttpClient, request };
+  return { http: { request } as unknown as LivqenoHttpClient, request };
 }
 
 describe('live streams — stage and playback (v2)', () => {

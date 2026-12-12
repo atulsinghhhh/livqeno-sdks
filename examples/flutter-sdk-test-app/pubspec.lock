@@ -136,7 +136,7 @@ packages:
   flutter_webrtc:
     dependency: "direct overridden"
     description:
-      path: "../../third_party/flutter_webrtc-1.6.2-hotfix.4-swalvo-patch"
+      path: "../../third_party/flutter_webrtc-1.6.2-hotfix.4-livqeno-patch"
       relative: true
     source: path
     version: "1.6.2+hotfix.4"
@@ -427,24 +427,24 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
-  swalvo_chat:
+  livqeno_chat:
     dependency: "direct main"
     description:
-      path: "../../sdks/flutter/swalvo_chat"
+      path: "../../sdks/flutter/livqeno_chat"
       relative: true
     source: path
     version: "0.2.0"
-  swalvo_live:
+  livqeno_live:
     dependency: "direct main"
     description:
-      path: "../../sdks/flutter/swalvo_live"
+      path: "../../sdks/flutter/livqeno_live"
       relative: true
     source: path
     version: "0.2.1"
-  swalvo_rtc:
+  livqeno_rtc:
     dependency: "direct main"
     description:
-      path: "../../sdks/flutter/swalvo_rtc"
+      path: "../../sdks/flutter/livqeno_rtc"
       relative: true
     source: path
     version: "0.3.0"

@@ -1,5 +1,5 @@
 /**
- * Swalvo's signaling wire protocol, as the client sees it.
+ * Livqeno's signaling wire protocol, as the client sees it.
  *
  * Mirrors `apps/api/src/modules/signaling/signaling.constants.ts` and
  * `interfaces/signaling-message.interface.ts`. Written out by hand rather
@@ -285,6 +285,12 @@ export type ClientMessage =
        * server default, true, which is also what an older server assumes.
        */
       autoSubscribe?: false;
+      /**
+       * The SDK's own connection id (`conn_…`, the one telemetry uses). Lets the
+       * server tie its logs for this call to the client's. Diagnostics only; an
+       * older server ignores it.
+       */
+      connectionId?: string;
     }
   | { type: typeof ClientMessageType.TOKEN_REFRESH; token: string }
   | { type: typeof ClientMessageType.ROOM_LEAVE }

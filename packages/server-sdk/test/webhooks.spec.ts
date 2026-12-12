@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { SwalvoError, verifyWebhook } from '../src';
+import { LivqenoError, verifyWebhook } from '../src';
 
 const SECRET = 'whsec_test';
 const NOW = 1_800_000_000;
@@ -14,7 +14,7 @@ function codeOf(fn: () => unknown): string | undefined {
   try {
     fn();
   } catch (error) {
-    return error instanceof SwalvoError ? error.code : 'not-a-swalvo-error';
+    return error instanceof LivqenoError ? error.code : 'not-a-livqeno-error';
   }
   return undefined;
 }
@@ -98,13 +98,13 @@ describe('verifyWebhook with a headers object', () => {
 });
 
 describe('deprecated Raven* aliases', () => {
-  it('are the same values as the Swalvo* names', async () => {
+  it('are the same values as the Livqeno* names', async () => {
     const sdk = await import('../src');
-    expect(sdk.Raven).toBe(sdk.Swalvo);
-    expect(sdk.RavenError).toBe(sdk.SwalvoError);
-    expect(sdk.isRavenError).toBe(sdk.isSwalvoError);
-    expect(new sdk.RavenError('x')).toBeInstanceOf(sdk.SwalvoError);
+    expect(sdk.Raven).toBe(sdk.Livqeno);
+    expect(sdk.RavenError).toBe(sdk.LivqenoError);
+    expect(sdk.isRavenError).toBe(sdk.isLivqenoError);
+    expect(new sdk.RavenError('x')).toBeInstanceOf(sdk.LivqenoError);
     expect(sdk.WEBHOOK_SIGNATURE_HEADER).toBe('raven-signature');
-    expect(sdk.SWALVO_SIGNATURE_HEADER).toBe('swalvo-signature');
+    expect(sdk.LIVQENO_SIGNATURE_HEADER).toBe('swalvo-signature');
   });
 });

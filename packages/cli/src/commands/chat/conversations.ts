@@ -25,7 +25,7 @@ export function registerChatConversationsCommand(chat: Command): void {
         if (conversations.length === 0) {
           printEmpty(
             'No conversations yet.',
-            'Conversations are created from your backend; a browser chat token cannot create them. Use swalvo.chat.createConversation() from @swalvo/server or swalvo-sdk.',
+            'Conversations are created from your backend; a browser chat token cannot create them. Use livqeno.chat.createConversation() from @livqeno/server or livqeno-sdk.',
           );
           return;
         }

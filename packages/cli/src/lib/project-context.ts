@@ -4,8 +4,8 @@ import { readProjectConfig } from './project-config.js';
 
 /**
  * Resolution order: explicit --project flag wins, then this dir's
- * swalvo.json (from `swalvo init`), then the global default from
- * `swalvo projects use`.
+ * livqeno.json (from `livqeno init`), then the global default from
+ * `livqeno projects use`.
  */
 export async function resolveProjectId(explicitProjectId?: string): Promise<string> {
   if (explicitProjectId) return explicitProjectId;

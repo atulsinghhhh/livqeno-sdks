@@ -42,7 +42,7 @@ export interface LiveStreamCredentials {
   rtcRoom?: string;
   /**
    * The `rtc` field from the mint response. Forward it untouched, like any
-   * other `@swalvo/rtc` token. Absent on a BROADCAST viewer's playback
+   * other `@livqeno/rtc` token. Absent on a BROADCAST viewer's playback
    * credential, which carries `playback` instead.
    */
   rtc?: {
@@ -72,7 +72,7 @@ export interface LiveStreamJoinOptions {
   /**
    * Called to get a fresh RTC token before the current one expires, so a
    * long session (a webinar, a lecture) isn't cut off at the token's TTL.
-   * Your backend mints it; passed straight to `@swalvo/rtc`.
+   * Your backend mints it; passed straight to `@livqeno/rtc`.
    */
   refreshToken?: () => Promise<string>;
 }

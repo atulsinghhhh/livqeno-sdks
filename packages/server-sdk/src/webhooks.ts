@@ -1,19 +1,19 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { SwalvoError } from './errors';
+import { LivqenoError } from './errors';
 
-/** The header Swalvo signs every webhook delivery with. */
-export const SWALVO_SIGNATURE_HEADER = 'swalvo-signature';
+/** The header Livqeno signs every webhook delivery with. */
+export const LIVQENO_SIGNATURE_HEADER = 'swalvo-signature';
 /**
  * The original name of the signature header. Deliveries keep carrying it
  * alongside `swalvo-signature` (same value). legacy: kept for wire compatibility.
  */
 export const LEGACY_WEBHOOK_SIGNATURE_HEADER = 'raven-signature';
 /** Signature headers in the order `verifyWebhook` looks for them when handed a headers object. */
-export const WEBHOOK_SIGNATURE_HEADERS = [SWALVO_SIGNATURE_HEADER, LEGACY_WEBHOOK_SIGNATURE_HEADER] as const;
+export const WEBHOOK_SIGNATURE_HEADERS = [LIVQENO_SIGNATURE_HEADER, LEGACY_WEBHOOK_SIGNATURE_HEADER] as const;
 /**
  * @deprecated Pass the whole headers object to `verifyWebhook` instead (it
  * reads `swalvo-signature`, then `raven-signature`), or use
- * {@link SWALVO_SIGNATURE_HEADER}. Still `'raven-signature'`, unchanged.
+ * {@link LIVQENO_SIGNATURE_HEADER}. Still `'raven-signature'`, unchanged.
  */
 export const WEBHOOK_SIGNATURE_HEADER = LEGACY_WEBHOOK_SIGNATURE_HEADER;
 /** Default replay window: a delivery signed more than this long ago (or ahead) is rejected. */
@@ -42,7 +42,7 @@ export interface WebhookEvent {
 
 /**
  * Verifies a webhook delivery and returns the parsed event, or throws a
- * `SwalvoError` (`RAVEN_WEBHOOK_INVALID_SIGNATURE`,
+ * `LivqenoError` (`RAVEN_WEBHOOK_INVALID_SIGNATURE`,
  * `RAVEN_WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` or `RAVEN_WEBHOOK_INVALID_PAYLOAD`).
  *
  * The signature header (`swalvo-signature`; deliveries also carry the
@@ -60,7 +60,7 @@ export interface WebhookEvent {
  * falling back to `raven-signature`) or the signature header's value.
  *
  * ```ts
- * const event = verifyWebhook(req.body, req.headers, process.env.SWALVO_WEBHOOK_SECRET!);
+ * const event = verifyWebhook(req.body, req.headers, process.env.LIVQENO_WEBHOOK_SECRET!);
  * ```
  */
 export function verifyWebhook<T extends WebhookEvent = WebhookEvent>(
@@ -72,7 +72,7 @@ export function verifyWebhook<T extends WebhookEvent = WebhookEvent>(
   const body = typeof rawBody === 'string' ? rawBody : Buffer.from(rawBody).toString('utf8');
   const secrets = (typeof secret === 'string' ? [secret] : [...secret]).filter((value) => value.length > 0);
   if (secrets.length === 0) {
-    throw new SwalvoError('verifyWebhook needs your webhook signing secret', { code: 'RAVEN_INVALID_CONFIG' });
+    throw new LivqenoError('verifyWebhook needs your webhook signing secret', { code: 'RAVEN_INVALID_CONFIG' });
   }
 
   const { timestamp, signatures } = parseSignatureHeader(resolveSignatureHeader(signatureHeader) ?? '');
@@ -85,7 +85,7 @@ export function verifyWebhook<T extends WebhookEvent = WebhookEvent>(
   const tolerance = options.toleranceSeconds ?? WEBHOOK_TOLERANCE_SECONDS;
   const now = options.now ?? Math.floor(Date.now() / 1000);
   if (Math.abs(now - timestamp) > tolerance) {
-    throw new SwalvoError(`The webhook timestamp is more than ${tolerance}s from now; possible replay`, {
+    throw new LivqenoError(`The webhook timestamp is more than ${tolerance}s from now; possible replay`, {
       code: 'RAVEN_WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE',
     });
   }
@@ -111,13 +111,13 @@ export function verifyWebhook<T extends WebhookEvent = WebhookEvent>(
   try {
     event = JSON.parse(body);
   } catch (error) {
-    throw new SwalvoError('The webhook body is not valid JSON', {
+    throw new LivqenoError('The webhook body is not valid JSON', {
       code: 'RAVEN_WEBHOOK_INVALID_PAYLOAD',
       cause: error,
     });
   }
   if (!event || typeof event !== 'object' || Array.isArray(event)) {
-    throw new SwalvoError('The webhook body is not a JSON object', { code: 'RAVEN_WEBHOOK_INVALID_PAYLOAD' });
+    throw new LivqenoError('The webhook body is not a JSON object', { code: 'RAVEN_WEBHOOK_INVALID_PAYLOAD' });
   }
   return event as T;
 }
@@ -169,6 +169,6 @@ function parseSignatureHeader(header: string): { timestamp?: number; signatures:
   return { timestamp, signatures };
 }
 
-function invalidSignature(message: string): SwalvoError {
-  return new SwalvoError(message, { code: 'RAVEN_WEBHOOK_INVALID_SIGNATURE' });
+function invalidSignature(message: string): LivqenoError {
+  return new LivqenoError(message, { code: 'RAVEN_WEBHOOK_INVALID_SIGNATURE' });
 }

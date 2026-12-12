@@ -20,7 +20,7 @@ function Svg({ children, ...props }: IconProps) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
-      className="swalvo-icon"
+      className="livqeno-icon"
       {...props}
     >
       {children}

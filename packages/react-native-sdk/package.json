@@ -1,16 +1,16 @@
 {
-  "name": "@swalvo/react-native",
-  "version": "0.1.0",
-  "description": "Official React Native SDK for the Swalvo hosted platform — real-time video, voice, and messaging on iOS and Android with the same API as Swalvo Web.",
+  "name": "@livqeno/react-native",
+  "version": "0.1.1",
+  "description": "Official React Native SDK for the Livqeno hosted platform — real-time video, voice, and messaging on iOS and Android with the same API as Livqeno Web.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atulsinghhhh/swalvo-sdks.git",
+    "url": "git+https://github.com/atulsinghhhh/livqeno-sdks.git",
     "directory": "packages/react-native-sdk"
   },
-  "homepage": "https://github.com/atulsinghhhh/swalvo-sdks/tree/main/packages/react-native-sdk#readme",
+  "homepage": "https://github.com/atulsinghhhh/livqeno-sdks/tree/main/packages/react-native-sdk#readme",
   "bugs": {
-    "url": "https://github.com/atulsinghhhh/swalvo-sdks/issues"
+    "url": "https://github.com/atulsinghhhh/livqeno-sdks/issues"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -30,7 +30,7 @@
   ],
   "sideEffects": false,
   "keywords": [
-    "swalvo",
+    "livqeno",
     "webrtc",
     "react-native",
     "video",
@@ -51,8 +51,8 @@
     "test:watch": "jest --watch"
   },
   "peerDependencies": {
-    "@swalvo/chat": "*",
-    "@swalvo/rtc": "*",
+    "@livqeno/chat": "*",
+    "@livqeno/rtc": "*",
     "react": ">=18.0.0",
     "react-native": ">=0.73.0",
     "react-native-incall-manager": ">=4.2.0",
@@ -60,7 +60,7 @@
     "react-native-video": ">=6.0.0"
   },
   "peerDependenciesMeta": {
-    "@swalvo/chat": {
+    "@livqeno/chat": {
       "optional": true
     },
     "react-native-incall-manager": {
@@ -71,18 +71,18 @@
     }
   },
   "devDependencies": {
-    "@swalvo/chat": "workspace:*",
-    "@swalvo/rtc": "workspace:*",
+    "@livqeno/chat": "workspace:*",
+    "@livqeno/rtc": "workspace:*",
     "@react-native-community/netinfo": "^11.4.1",
     "@types/jest": "^29.5.14",
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.0.2",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
     "jest": "^29.7.0",
-    "react": "^19.2.8",
-    "react-native": "^0.87.1",
-    "react-native-incall-manager": "^4.2.2",
+    "react": "^19.3.1",
+    "react-native": "^0.88.2",
+    "react-native-incall-manager": "^4.3.0",
     "react-native-webrtc": "^124.0.8",
-    "ts-jest": "^29.2.5",
+    "ts-jest": "^29.4.15",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2"
   },

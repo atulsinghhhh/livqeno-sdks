@@ -1,5 +1,5 @@
-name: swalvo_example_rtc_chat
-description: "Flutter: a Swalvo video call with a chat panel. Real RTC, real messaging, no mocks."
+name: livqeno_example_rtc_chat
+description: "Flutter: a Livqeno video call with a chat panel. Real RTC, real messaging, no mocks."
 publish_to: 'none'
 version: 0.1.0
 
@@ -10,8 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  swalvo_rtc: ^0.3.0
-  swalvo_chat: ^0.2.0
+  livqeno_rtc: ^0.3.0
+  livqeno_chat: ^0.2.0
   http: ^1.2.2
 
 dev_dependencies:

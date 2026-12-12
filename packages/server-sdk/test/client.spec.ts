@@ -1,51 +1,51 @@
-import { Swalvo } from '../src/client';
-import { SwalvoError } from '../src/errors';
+import { Livqeno } from '../src/client';
+import { LivqenoError } from '../src/errors';
 
-describe('Swalvo', () => {
+describe('Livqeno', () => {
   it('throws synchronously when constructed without an apiKey', () => {
     // @ts-expect-error leaving out the required field on purpose
-    expect(() => new Swalvo({})).toThrow(SwalvoError);
+    expect(() => new Livqeno({})).toThrow(LivqenoError);
   });
 
   it('exposes all documented resources', () => {
-    const swalvo = new Swalvo({ apiKey: 'k' });
+    const livqeno = new Livqeno({ apiKey: 'k' });
 
-    expect(swalvo.projects).toBeDefined();
-    expect(swalvo.tokens).toBeDefined();
-    expect(swalvo.rooms).toBeDefined();
-    expect(swalvo.rooms.participants).toBeDefined();
-    expect(swalvo.connections).toBeDefined();
-    expect(swalvo.errors).toBeDefined();
-    expect(swalvo.metrics).toBeDefined();
-    expect(swalvo.diagnostics).toBeDefined();
-    expect(swalvo.chat).toBeDefined();
-    expect(swalvo.liveStreams).toBeDefined();
-    expect(swalvo.live).toBeDefined();
+    expect(livqeno.projects).toBeDefined();
+    expect(livqeno.tokens).toBeDefined();
+    expect(livqeno.rooms).toBeDefined();
+    expect(livqeno.rooms.participants).toBeDefined();
+    expect(livqeno.connections).toBeDefined();
+    expect(livqeno.errors).toBeDefined();
+    expect(livqeno.metrics).toBeDefined();
+    expect(livqeno.diagnostics).toBeDefined();
+    expect(livqeno.chat).toBeDefined();
+    expect(livqeno.liveStreams).toBeDefined();
+    expect(livqeno.live).toBeDefined();
   });
 
-  it('exposes swalvo.live as the very same object as swalvo.liveStreams', () => {
+  it('exposes livqeno.live as the very same object as livqeno.liveStreams', () => {
     // An alias, not a second implementation: identity is the guarantee that
     // the two spellings can never drift apart.
-    const swalvo = new Swalvo({ apiKey: 'k' });
+    const livqeno = new Livqeno({ apiKey: 'k' });
 
-    expect(swalvo.live).toBe(swalvo.liveStreams);
+    expect(livqeno.live).toBe(livqeno.liveStreams);
   });
 
   it('never exposes the API key through JSON.stringify or String() on the client itself', () => {
-    const swalvo = new Swalvo({ apiKey: 'rvk_topsecret.value' });
+    const livqeno = new Livqeno({ apiKey: 'rvk_topsecret.value' });
 
-    expect(JSON.stringify(swalvo)).not.toContain('topsecret');
-    expect(String(swalvo)).not.toContain('topsecret');
+    expect(JSON.stringify(livqeno)).not.toContain('topsecret');
+    expect(String(livqeno)).not.toContain('topsecret');
   });
 
-  it('does not automatically read process.env.SWALVO_API_KEY; apiKey must be passed explicitly', () => {
-    const original = process.env.SWALVO_API_KEY;
-    process.env.SWALVO_API_KEY = 'should-never-be-read-implicitly';
+  it('does not automatically read process.env.LIVQENO_API_KEY; apiKey must be passed explicitly', () => {
+    const original = process.env.LIVQENO_API_KEY;
+    process.env.LIVQENO_API_KEY = 'should-never-be-read-implicitly';
     try {
       // @ts-expect-error omitting the required field on purpose, to prove there's no implicit fallback
-      expect(() => new Swalvo({})).toThrow(SwalvoError);
+      expect(() => new Livqeno({})).toThrow(LivqenoError);
     } finally {
-      process.env.SWALVO_API_KEY = original;
+      process.env.LIVQENO_API_KEY = original;
     }
   });
 });

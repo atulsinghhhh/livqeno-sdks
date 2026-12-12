@@ -1,11 +1,11 @@
 import { decodeChatToken, validateConfig, type ChatClientConfig, type ResolvedChatClientConfig } from './config';
 import {
-  SwalvoChatConnectionError,
-  SwalvoChatError,
-  SwalvoChatPermissionError,
-  SwalvoMessageError,
-  SwalvoRoomError,
-  toSwalvoChatError,
+  LivqenoChatConnectionError,
+  LivqenoChatError,
+  LivqenoChatPermissionError,
+  LivqenoMessageError,
+  LivqenoRoomError,
+  toLivqenoChatError,
 } from './errors';
 import { TypedEventEmitter, type Unsubscribe } from './events';
 import { createLogger, type Logger } from './logger';
@@ -110,7 +110,7 @@ export interface ChatEventMap {
    * catch-up did not complete and will be retried on the next reconnect.
    */
   recovered: (summary: RecoverySummary) => void;
-  error: (error: SwalvoChatError) => void;
+  error: (error: LivqenoChatError) => void;
 }
 
 export interface RecoverySummary {
@@ -145,7 +145,7 @@ interface PendingRequest {
 }
 
 /**
- * The Swalvo Chat client.
+ * The Livqeno Chat client.
  *
  * Nobody using this constructs a `WebSocket`, reconnects by hand, sees a
  * frame type, or ever finds out which gateway instance is holding their
@@ -393,7 +393,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
     // a promise that can never resolve now.
     for (const [, request] of this.pending) {
       clearTimeout(request.timer);
-      request.reject(new SwalvoChatConnectionError('Connection closed before the server replied', 'CONNECTION_CLOSED'));
+      request.reject(new LivqenoChatConnectionError('Connection closed before the server replied', 'CONNECTION_CLOSED'));
     }
     this.pending.clear();
 
@@ -404,7 +404,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
     // explicit disconnect. Without this, calling disconnect() while connect()
     // awaits the server hello hangs that connect() forever.
     this.connectPromise?.reject(
-      new SwalvoChatConnectionError('Connection closed before the server replied', 'CONNECTION_CLOSED'),
+      new LivqenoChatConnectionError('Connection closed before the server replied', 'CONNECTION_CLOSED'),
     );
     this.connectPromise = undefined;
 
@@ -476,7 +476,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
 
   /**
    * Sends a message and resolves with the stored one: canonical server id,
-   * canonical timestamp. It only resolves after Swalvo has durably stored
+   * canonical timestamp. It only resolves after Livqeno has durably stored
    * it, so a resolved promise really does mean saved (spec §15).
    *
    * If you don't supply a `clientMessageId` we attach one, and that's what
@@ -485,7 +485,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
   async sendMessage(options: SendMessageOptions): Promise<SendMessageResult> {
     const room = options.room ?? this.defaultRoom();
     if (options.mentions && options.mentions.length > MAX_MENTIONS) {
-      throw new SwalvoMessageError(`A message can mention at most ${MAX_MENTIONS} users`, 'INVALID_MESSAGE');
+      throw new LivqenoMessageError(`A message can mention at most ${MAX_MENTIONS} users`, 'INVALID_MESSAGE');
     }
 
     const entry = {
@@ -510,7 +510,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
     try {
       return await this.outbox.enqueueAndSend(entry);
     } catch (error) {
-      if (error instanceof SwalvoChatError) this.moderation.observeRefusal(this.resolveRoom(room), error.code);
+      if (error instanceof LivqenoChatError) this.moderation.observeRefusal(this.resolveRoom(room), error.code);
       throw error;
     }
   }
@@ -751,7 +751,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
   private defaultRoom(): string {
     const first = this.desiredRooms.values().next();
     if (first.done) {
-      throw new SwalvoRoomError(
+      throw new LivqenoRoomError(
         'No room selected; pass { room } to connect(), or a `room` option on this call',
         'NOT_IN_ROOM',
       );
@@ -777,7 +777,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
   /** Member-only features have nothing to talk to for an audience viewer (§6). Fail fast and say why. */
   private assertMember(feature: string): void {
     if (this.audienceRoom) {
-      throw new SwalvoChatPermissionError(
+      throw new LivqenoChatPermissionError(
         `${feature} are for conversation members; this is a live-stream audience token`,
         'NOT_A_MEMBER',
       );
@@ -820,14 +820,14 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
   /** Sends a frame and waits for its correlated ack, with a timeout. */
   private request<T = unknown>(type: string, payload: Record<string, unknown>): Promise<T> {
     if (!this.transport?.isOpen) {
-      return Promise.reject(new SwalvoChatConnectionError('Not connected; call connect() first', 'CONNECTION_CLOSED'));
+      return Promise.reject(new LivqenoChatConnectionError('Not connected; call connect() first', 'CONNECTION_CLOSED'));
     }
 
     const id = `r${++this.requestCounter}`;
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new SwalvoChatConnectionError('The server did not respond in time', 'TIMEOUT'));
+        reject(new LivqenoChatConnectionError('The server did not respond in time', 'TIMEOUT'));
       }, this.config.requestTimeoutMs);
 
       this.pending.set(id, { resolve: resolve as (data: unknown) => void, reject, timer });
@@ -856,7 +856,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
       }
 
       case 'error': {
-        const error = toSwalvoChatError(frame.code as string, String(frame.message ?? 'Chat request failed'), {
+        const error = toLivqenoChatError(frame.code as string, String(frame.message ?? 'Chat request failed'), {
           retryAfterSeconds: frame.retryAfterSeconds as number | undefined,
           reason: frame.reason as string | undefined,
           scope: frame.scope as string | undefined,
@@ -1106,7 +1106,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
 
     for (const [, request] of this.pending) {
       clearTimeout(request.timer);
-      request.reject(new SwalvoChatConnectionError('Connection closed before the server replied', 'CONNECTION_CLOSED'));
+      request.reject(new LivqenoChatConnectionError('Connection closed before the server replied', 'CONNECTION_CLOSED'));
     }
     this.pending.clear();
 
@@ -1123,12 +1123,12 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
     // A connect() still in flight mustn't hang forever on a socket that's
     // never coming up.
     this.connectPromise?.reject(
-      new SwalvoChatConnectionError(`Chat connection closed (${info.code})`, 'CONNECTION_CLOSED'),
+      new LivqenoChatConnectionError(`Chat connection closed (${info.code})`, 'CONNECTION_CLOSED'),
     );
     this.connectPromise = undefined;
   }
 
-  private fail(error: SwalvoChatError): void {
+  private fail(error: LivqenoChatError): void {
     this.setState('failed');
     this.connectPromise?.reject(error);
     this.connectPromise = undefined;
@@ -1146,7 +1146,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
    * **Ordering.** While a catch-up is replaying older messages, a live one
    * arriving would otherwise be delivered ahead of them, and a sender's
    * messages would reach the application out of order — which is the one
-   * ordering guarantee Swalvo actually makes. So live messages are held
+   * ordering guarantee Livqeno actually makes. So live messages are held
    * until the replay finishes, then flushed in arrival order.
    */
   private onLiveMessage(message: ChatMessage): void {
@@ -1274,7 +1274,7 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
         this.onJoined(room, await this.request('room.join', { room }));
       } catch (error) {
         // One unauthorized room mustn't stop the rest from joining.
-        this.emit('error', error instanceof SwalvoChatError ? error : toSwalvoChatError(undefined, String(error)));
+        this.emit('error', error instanceof LivqenoChatError ? error : toLivqenoChatError(undefined, String(error)));
       }
     }
   }
@@ -1306,9 +1306,9 @@ export class ChatClient extends TypedEventEmitter<ChatEventMap> {
         } catch (error) {
           this.emit(
             'error',
-            error instanceof SwalvoChatError
+            error instanceof LivqenoChatError
               ? error
-              : toSwalvoChatError('TOKEN_EXPIRED', 'Could not refresh the chat token'),
+              : toLivqenoChatError('TOKEN_EXPIRED', 'Could not refresh the chat token'),
           );
         }
       })();
@@ -1361,4 +1361,4 @@ function generateClientMessageId(): string {
   return `cm_${random}`;
 }
 
-export type { Unsubscribe, SwalvoMessageError };
+export type { Unsubscribe, LivqenoMessageError };

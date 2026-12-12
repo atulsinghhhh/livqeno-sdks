@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import type { ChatClient } from '@swalvo/chat';
-import { SwalvoChatStoreContext } from '../chat-context';
-import { SwalvoChatStore } from '../chat-store';
-import { SwalvoChat, type SwalvoChatProps } from '../swalvo-chat';
+import type { ChatClient } from '@livqeno/chat';
+import { LivqenoChatStoreContext } from '../chat-context';
+import { LivqenoChatStore } from '../chat-store';
+import { LivqenoChat, type LivqenoChatProps } from '../livqeno-chat';
 
 export interface ChatProviderClientProps {
   /**
@@ -16,7 +16,7 @@ export interface ChatProviderClientProps {
   children?: ReactNode;
 }
 
-export type ChatProviderProps = ChatProviderClientProps | SwalvoChatProps;
+export type ChatProviderProps = ChatProviderClientProps | LivqenoChatProps;
 
 /**
  * The provider the UI kit's components and every chat hook read from.
@@ -24,7 +24,7 @@ export type ChatProviderProps = ChatProviderClientProps | SwalvoChatProps;
  * Two ways in:
  *
  * ```tsx
- * // Let the provider own the connection (exactly <SwalvoChat>):
+ * // Let the provider own the connection (exactly <LivqenoChat>):
  * <ChatProvider token={grant.token} apiUrl={grant.apiUrl} room="conv_123">…</ChatProvider>
  *
  * // Or hand it a client you already connected:
@@ -37,13 +37,13 @@ export function ChatProvider(props: ChatProviderProps) {
   if ('client' in props && props.client) {
     return <ExistingClientProvider client={props.client}>{props.children}</ExistingClientProvider>;
   }
-  return <SwalvoChat {...(props as SwalvoChatProps)} />;
+  return <LivqenoChat {...(props as LivqenoChatProps)} />;
 }
 
 function ExistingClientProvider({ client, children }: ChatProviderClientProps) {
-  const storeRef = useRef<{ store: SwalvoChatStore; client: ChatClient } | null>(null);
+  const storeRef = useRef<{ store: LivqenoChatStore; client: ChatClient } | null>(null);
   if (!storeRef.current || storeRef.current.client !== client) {
-    const store = new SwalvoChatStore();
+    const store = new LivqenoChatStore();
     store.adopt(client);
     storeRef.current = { store, client };
   }
@@ -55,5 +55,5 @@ function ExistingClientProvider({ client, children }: ChatProviderClientProps) {
     return () => store.detachExisting();
   }, [store, client]);
 
-  return <SwalvoChatStoreContext.Provider value={store}>{children}</SwalvoChatStoreContext.Provider>;
+  return <LivqenoChatStoreContext.Provider value={store}>{children}</LivqenoChatStoreContext.Provider>;
 }
