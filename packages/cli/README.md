@@ -59,13 +59,19 @@ livqeno config list
 
 | Variable | Purpose |
 | --- | --- |
-| `SWALVO_TOKEN` | Session token for CI and machines without a browser (beats stored credentials) |
-| `SWALVO_API_URL` | Overrides the configured API URL for one process |
-| `SWALVO_DASHBOARD_URL` | Dashboard origin used by `livqeno login` |
-| `SWALVO_CONFIG_DIR` | Where the CLI keeps its files (default `~/.livqeno`) |
+| `LIVQENO_TOKEN` | Session token for CI and machines without a browser (beats stored credentials) |
+| `LIVQENO_API_URL` | Overrides the configured API URL for one process |
+| `LIVQENO_DASHBOARD_URL` | Dashboard origin used by `livqeno login` |
+| `LIVQENO_CONFIG_DIR` | Where the CLI keeps its files (default `~/.livqeno`) |
 
 `livqeno init` links a directory to a project through a `livqeno.json` file
 (safe to commit).
+
+The older names still work, so existing CI jobs and checked-out projects need no
+change: `SWALVO_*` and `RAVEN_*` environment variables (precedence `LIVQENO_*` >
+`SWALVO_*` > `RAVEN_*`; `RAVEN_*` prints a deprecation notice), `~/.swalvo` and
+`~/.raven` for stored files, `swalvo.json` and `raven.json` for the project link,
+and the `swalvo` command.
 
 ## Upgrading from the `raven` CLI
 
