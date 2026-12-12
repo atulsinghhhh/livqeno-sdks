@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type {
   AddHostParams,
   CreateIngressParams,
@@ -15,7 +15,7 @@ import type {
 } from '../types';
 
 /**
- * Swalvo Live Streaming, server-side (Phase 14).
+ * Livqeno Live Streaming, server-side (Phase 14).
  *
  * A stream composes an RTC room and a chat conversation. This resource only
  * owns lifecycle and role bookkeeping on top of those, following the same
@@ -34,7 +34,7 @@ export class LiveStreamsResource {
   /** The stream's ingest endpoint for OBS and other encoders, over WHIP or RTMP/RTMPS. */
   readonly ingress: LiveStreamIngressResource;
 
-  constructor(private readonly http: SwalvoHttpClient) {
+  constructor(private readonly http: LivqenoHttpClient) {
     this.restreams = new LiveStreamRestreamsResource(http);
     this.ingress = new LiveStreamIngressResource(http);
   }
@@ -99,7 +99,7 @@ export class LiveStreamsResource {
    * Always subscribe-only on RTC and MEMBER on chat. See the class doc.
    *
    * Pass `{ acceptPlayback: true }` when your client can play HLS
-   * (`@swalvo/live`, the React Native and Flutter SDKs all can): a
+   * (`@livqeno/live`, the React Native and Flutter SDKs all can): a
    * BROADCAST stream then returns a playback credential (chat +
    * `playback.url`) instead of a 409, so one call serves every delivery mode.
    */
@@ -144,7 +144,7 @@ export class LiveStreamsResource {
 
   /**
    * A clean-leave signal for `live_stream.viewer_left`. Not a disconnect
-   * detector: Swalvo has no way to spot an abrupt viewer disconnect in this
+   * detector: Livqeno has no way to spot an abrupt viewer disconnect in this
    * phase. Call it when your own app knows a viewer left.
    */
   leave(streamId: string, identity: string): Promise<void> {
@@ -169,7 +169,7 @@ export class LiveStreamsResource {
  * change a key, delete the destination and create it again.
  */
 export class LiveStreamRestreamsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   /** Adds a destination. If the stream is LIVE, pushing starts immediately. */
   create(streamId: string, params: CreateRestreamParams): Promise<RestreamView> {
@@ -202,7 +202,7 @@ export class LiveStreamRestreamsResource {
 
 /**
  * Ingest: broadcast into a stream from OBS, vMix, ffmpeg or a hardware
- * encoder instead of a Swalvo SDK. One ingest per stream.
+ * encoder instead of a Livqeno SDK. One ingest per stream.
  *
  * The encoder joins the stream's room as an ordinary host (by default the
  * stream's HOST identity, so it replaces a browser host on the same identity),
@@ -213,7 +213,7 @@ export class LiveStreamRestreamsResource {
  * It's stored only as a hash and returned only by `create()` and `reset()`.
  */
 export class LiveStreamIngressResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   /** Creates the stream's ingest and returns its URLs plus the stream key. The key is shown this once. */
   create(streamId: string, params: CreateIngressParams = {}): Promise<IngressWithKey> {

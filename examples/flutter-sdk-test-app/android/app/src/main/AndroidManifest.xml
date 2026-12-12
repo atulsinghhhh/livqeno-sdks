@@ -15,7 +15,7 @@
       instead of carrying this forward.
     -->
     <application
-        android:label="swalvo_sdk_test_app"
+        android:label="livqeno_sdk_test_app"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">

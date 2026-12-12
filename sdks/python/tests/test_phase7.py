@@ -9,10 +9,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from swalvo import SwalvoError, verify_webhook
-from swalvo._types import CreateTokenParams, TokenPermissions
-from swalvo.resources.rooms import AsyncRoomsResource, RoomsResource
-from swalvo.resources.tokens import TokensResource
+from livqeno import LivqenoError, verify_webhook
+from livqeno._types import CreateTokenParams, TokenPermissions
+from livqeno.resources.rooms import AsyncRoomsResource, RoomsResource
+from livqeno.resources.tokens import TokensResource
 
 SECRET = "whsec_test"
 NOW = 1_800_000_000
@@ -132,7 +132,7 @@ def test_verify_webhook_accepts_a_valid_signature() -> None:
     ],
 )
 def test_verify_webhook_rejections(body: str, header: str | None, secret: str, code: str) -> None:
-    with pytest.raises(SwalvoError) as info:
+    with pytest.raises(LivqenoError) as info:
         verify_webhook(body, header, secret, now=NOW)
     assert info.value.code == code
 

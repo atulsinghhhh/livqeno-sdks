@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
-import type { DisconnectReason } from '@swalvo/rtc';
+import type { DisconnectReason } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { useRoomConnectionState } from './video-hooks';
 
@@ -20,12 +20,12 @@ export function Toast({ kind = 'info', busy = false, className, children, ...res
       role={kind === 'error' ? 'alert' : 'status'}
       aria-live={kind === 'error' ? 'assertive' : 'polite'}
       {...rest}
-      className={cx('swalvo-toast', className)}
+      className={cx('livqeno-toast', className)}
       data-kind={kind}
       data-busy={busy || undefined}
     >
-      {busy && <span className="swalvo-spinner" aria-hidden="true" />}
-      <span className="swalvo-toast__message">{children}</span>
+      {busy && <span className="livqeno-spinner" aria-hidden="true" />}
+      <span className="livqeno-toast__message">{children}</span>
     </div>
   );
 }

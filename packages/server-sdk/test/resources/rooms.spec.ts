@@ -1,10 +1,10 @@
 import { RoomsResource } from '../../src/resources/rooms';
-import type { SwalvoHttpClient } from '../../src/http-client';
+import type { LivqenoHttpClient } from '../../src/http-client';
 
 describe('RoomsResource', () => {
   it('list() calls GET /v1/rooms', async () => {
     const http = { request: jest.fn().mockResolvedValue([]) };
-    const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+    const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
     await resource.list();
 
@@ -13,7 +13,7 @@ describe('RoomsResource', () => {
 
   it('get() calls GET /v1/rooms/:id', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'r1' }) };
-    const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+    const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
     await resource.get('r1');
 
@@ -22,7 +22,7 @@ describe('RoomsResource', () => {
 
   it('create() POSTs the room name', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'r1', name: 'lobby' }) };
-    const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+    const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
     await resource.create({ name: 'lobby' });
 
@@ -31,7 +31,7 @@ describe('RoomsResource', () => {
 
   it('create() passes e2ee through for an end-to-end encrypted room', async () => {
     const http = { request: jest.fn().mockResolvedValue({ id: 'r1', name: 'vault', e2ee: true }) };
-    const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+    const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
     const room = await resource.create({ name: 'vault', e2ee: true });
 
@@ -41,7 +41,7 @@ describe('RoomsResource', () => {
 
   it('delete() soft-closes via DELETE, never a hard destroy', async () => {
     const http = { request: jest.fn().mockResolvedValue(undefined) };
-    const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+    const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
     await resource.delete('r1');
 
@@ -53,7 +53,7 @@ describe('RoomsResource', () => {
       const http = {
         request: jest.fn().mockResolvedValue([{ identity: 'alice', joinedAt: '2026-01-01', tracks: [] }]),
       };
-      const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+      const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
       const participants = await resource.participants.list('r1');
 
@@ -63,7 +63,7 @@ describe('RoomsResource', () => {
 
     it('list() passes through null (SFU unreachable) rather than fabricating an empty array', async () => {
       const http = { request: jest.fn().mockResolvedValue(null) };
-      const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+      const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
       await expect(resource.participants.list('r1')).resolves.toBeNull();
     });
@@ -75,7 +75,7 @@ describe('RoomsResource', () => {
           { identity: 'bob', joinedAt: '2026-01-01', tracks: [] },
         ]),
       };
-      const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+      const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
       const bob = await resource.participants.get('r1', 'bob');
       expect(bob?.identity).toBe('bob');
@@ -86,7 +86,7 @@ describe('RoomsResource', () => {
 
     it('get() returns null (not throw) when the SFU is unreachable', async () => {
       const http = { request: jest.fn().mockResolvedValue(null) };
-      const resource = new RoomsResource(http as unknown as SwalvoHttpClient);
+      const resource = new RoomsResource(http as unknown as LivqenoHttpClient);
 
       await expect(resource.participants.get('r1', 'alice')).resolves.toBeNull();
     });
@@ -95,7 +95,7 @@ describe('RoomsResource', () => {
   describe('server moderation and metadata', () => {
     function build(result: unknown = undefined) {
       const http = { request: jest.fn().mockResolvedValue(result) };
-      return { http, resource: new RoomsResource(http as unknown as SwalvoHttpClient) };
+      return { http, resource: new RoomsResource(http as unknown as LivqenoHttpClient) };
     }
 
     it('removeParticipant() POSTs to the remove route, encoding path segments', async () => {

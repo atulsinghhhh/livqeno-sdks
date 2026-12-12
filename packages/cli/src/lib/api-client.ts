@@ -44,7 +44,7 @@ interface RequestOptions {
    * Only /health needs it. The Control API returns 503 for a *structured,
    * still-parseable* degraded report, meaning some dependency is down, not
    * a failed request. Treat that as an error and you throw away the exact
-   * information `swalvo status` exists to show.
+   * information `livqeno status` exists to show.
    */
   isSuccess?: (status: number) => boolean;
 }
@@ -57,7 +57,7 @@ interface RequestOptions {
  * Handles auth, versioned paths, error mapping, limited retries, and
  * per-request correlation IDs for --debug tracing.
  */
-export class SwalvoApiClient {
+export class LivqenoApiClient {
   constructor(
     private readonly apiUrl: string,
     private readonly token?: string,
@@ -297,8 +297,8 @@ export class SwalvoApiClient {
           attempt++;
           continue;
         }
-        throw new CliError('network', `Could not reach the Swalvo API at ${this.apiUrl}.`, {
-          suggestion: 'Check your network connection and `swalvo config get apiUrl`',
+        throw new CliError('network', `Could not reach the Livqeno API at ${this.apiUrl}.`, {
+          suggestion: 'Check your network connection and `livqeno config get apiUrl`',
           cause: error,
         });
       }
@@ -329,7 +329,7 @@ function mapErrorResponse(status: number, payload: unknown): CliError {
 
   if (status === 401) {
     return new CliError('auth', message, {
-      suggestion: 'Run `swalvo login`, or set SWALVO_TOKEN if there is no browser here',
+      suggestion: 'Run `livqeno login`, or set LIVQENO_TOKEN if there is no browser here',
     });
   }
   if (status === 403) {

@@ -1,16 +1,16 @@
 {
-  "name": "@swalvo/live",
+  "name": "@livqeno/live",
   "version": "0.1.5",
-  "description": "Official browser SDK for the Swalvo hosted platform — RTC and chat behind one object. A thin facade over @swalvo/rtc and @swalvo/chat.",
+  "description": "Official browser SDK for the Livqeno hosted platform — RTC and chat behind one object. A thin facade over @livqeno/rtc and @livqeno/chat.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atulsinghhhh/swalvo-sdks.git",
+    "url": "git+https://github.com/atulsinghhhh/livqeno-sdks.git",
     "directory": "packages/client"
   },
-  "homepage": "https://github.com/atulsinghhhh/swalvo-sdks/tree/main/packages/client#readme",
+  "homepage": "https://github.com/atulsinghhhh/livqeno-sdks/tree/main/packages/client#readme",
   "bugs": {
-    "url": "https://github.com/atulsinghhhh/swalvo-sdks/issues"
+    "url": "https://github.com/atulsinghhhh/livqeno-sdks/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -39,16 +39,16 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-    "@swalvo/chat": "workspace:*",
-    "@swalvo/rtc": "workspace:*"
+    "@livqeno/chat": "workspace:*",
+    "@livqeno/rtc": "workspace:*"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
-    "@types/node": "^22.10.2",
-    "hls.js": "^1.7.3",
+    "@types/node": "^22.20.7",
+    "hls.js": "^1.7.4",
     "jest": "^29.7.0",
-    "jest-environment-jsdom": "^30.5.1",
-    "ts-jest": "^29.2.5",
+    "jest-environment-jsdom": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2"
   },
@@ -62,7 +62,7 @@
     ]
   },
   "peerDependencies": {
-    "hls.js": "^1.7.3"
+    "hls.js": "^1.7.4"
   },
   "peerDependenciesMeta": {
     "hls.js": {
@@ -70,7 +70,7 @@
     }
   },
   "keywords": [
-    "swalvo",
+    "livqeno",
     "webrtc",
     "chat",
     "live-streaming",

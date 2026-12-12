@@ -32,7 +32,7 @@ export type TrackSubscriptionState = 'active' | 'paused_bandwidth' | 'paused_cli
 export type ForwardedLayer = 'low' | 'medium' | 'high' | 'off';
 
 /**
- * The wire-level media vocabulary: what `@swalvo/server`'s `LiveTrackInfo.kind`
+ * The wire-level media vocabulary: what `@livqeno/server`'s `LiveTrackInfo.kind`
  * uses, because that's all a `MediaStreamTrack` actually is once it's
  * published — the SFU has no notion of "camera" vs "screen share", only
  * `audio`/`video`. `TrackKind` is this SDK's richer, capture-source

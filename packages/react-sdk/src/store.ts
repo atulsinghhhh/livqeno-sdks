@@ -7,13 +7,13 @@ import {
   type RTCClient,
   type RTCClientConfig,
   type RTCError,
-} from '@swalvo/rtc';
+} from '@livqeno/rtc';
 
 /** `'idle'` means `join()` hasn't been called yet. Not the same as `'disconnected'`, which means a real connection ended. */
-export type SwalvoConnectionState = ConnectionState | 'idle';
+export type LivqenoConnectionState = ConnectionState | 'idle';
 
-export interface SwalvoSnapshot {
-  connectionState: SwalvoConnectionState;
+export interface LivqenoSnapshot {
+  connectionState: LivqenoConnectionState;
   client?: RTCClient;
   room?: Room;
   localParticipant?: LocalParticipant;
@@ -22,7 +22,7 @@ export interface SwalvoSnapshot {
   reconnectCount: number;
 }
 
-const INITIAL_SNAPSHOT: SwalvoSnapshot = {
+const INITIAL_SNAPSHOT: LivqenoSnapshot = {
   connectionState: 'idle',
   remoteParticipants: [],
   reconnectCount: 0,
@@ -38,19 +38,19 @@ const INITIAL_SNAPSHOT: SwalvoSnapshot = {
  * `remoteParticipants` never re-renders a component that only reads
  * `connectionState`.
  *
- * The actual RTC logic all still lives in `@swalvo/rtc`. This class only
+ * The actual RTC logic all still lives in `@livqeno/rtc`. This class only
  * translates its event stream into React-friendly, referentially stable
  * snapshots. It never touches a peer connection, a track, or the signaling
  * socket.
  */
-export class SwalvoStore {
-  private snapshot: SwalvoSnapshot = INITIAL_SNAPSHOT;
+export class LivqenoStore {
+  private snapshot: LivqenoSnapshot = INITIAL_SNAPSHOT;
   private readonly listeners = new Set<() => void>();
   private roomUnsubscribers: Array<() => void> = [];
   private client?: RTCClient;
   private disposed = false;
 
-  getSnapshot = (): SwalvoSnapshot => this.snapshot;
+  getSnapshot = (): LivqenoSnapshot => this.snapshot;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -59,7 +59,7 @@ export class SwalvoStore {
     };
   };
 
-  private patch(partial: Partial<SwalvoSnapshot>): void {
+  private patch(partial: Partial<LivqenoSnapshot>): void {
     this.snapshot = { ...this.snapshot, ...partial };
     for (const listener of this.listeners) listener();
   }
@@ -71,7 +71,7 @@ export class SwalvoStore {
 
   async join(roomId: string): Promise<void> {
     if (!this.client) {
-      throw new Error('SwalvoStore.init() must be called before join()');
+      throw new Error('LivqenoStore.init() must be called before join()');
     }
     this.patch({ connectionState: 'connecting', error: undefined });
     try {

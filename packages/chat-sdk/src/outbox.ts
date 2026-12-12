@@ -1,4 +1,4 @@
-import { SwalvoChatError, SwalvoMessageError, isConnectivityError, type ChatErrorCode } from './errors';
+import { LivqenoChatError, LivqenoMessageError, isConnectivityError, type ChatErrorCode } from './errors';
 import type { Logger } from './logger';
 import type { ChatMessageType, SendMessageResult } from './types';
 
@@ -216,10 +216,10 @@ export class Outbox {
     if (!this.isLoaded) await this.ready();
     const entry = this.find(clientMessageId);
     if (!entry) {
-      throw new SwalvoMessageError(`No queued message with clientMessageId "${clientMessageId}"`, 'MESSAGE_NOT_FOUND');
+      throw new LivqenoMessageError(`No queued message with clientMessageId "${clientMessageId}"`, 'MESSAGE_NOT_FOUND');
     }
     if (entry.status === 'sending') {
-      throw new SwalvoMessageError('That message is already being sent', 'INVALID_MESSAGE');
+      throw new LivqenoMessageError('That message is already being sent', 'INVALID_MESSAGE');
     }
     entry.status = 'pending';
     entry.error = undefined;
@@ -254,7 +254,7 @@ export class Outbox {
       // A caller re-sending with a key the outbox already holds. One entry,
       // not two: the server would deduplicate them anyway.
       if (existing.status === 'sending') {
-        throw new SwalvoMessageError('A message with that clientMessageId is already being sent', 'INVALID_MESSAGE');
+        throw new LivqenoMessageError('A message with that clientMessageId is already being sent', 'INVALID_MESSAGE');
       }
       return this.retry(existing.clientMessageId);
     }
@@ -317,7 +317,7 @@ export class Outbox {
         return result;
       } catch (error) {
         const chatError =
-          error instanceof SwalvoChatError ? error : new SwalvoChatError('INTERNAL_ERROR', String(error), error);
+          error instanceof LivqenoChatError ? error : new LivqenoChatError('INTERNAL_ERROR', String(error), error);
         entry.error = {
           code: chatError.code,
           message: chatError.message,
@@ -376,7 +376,7 @@ export class Outbox {
   }
 }
 
-function markQueued(error: SwalvoChatError, entry: OutboxEntry): SwalvoChatError {
+function markQueued(error: LivqenoChatError, entry: OutboxEntry): LivqenoChatError {
   error.queued = true;
   error.clientMessageId = entry.clientMessageId;
   return error;

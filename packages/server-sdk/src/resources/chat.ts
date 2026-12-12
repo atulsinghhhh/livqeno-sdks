@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type {
   ChatConversation,
   ChatMember,
@@ -12,11 +12,11 @@ import type {
 } from '../types';
 
 /**
- * Swalvo Chat, server-side (Phase 12).
+ * Livqeno Chat, server-side (Phase 12).
  *
  * `tokens.create()` is the method that matters; the whole security model
  * rests on it. Your backend authenticates the user *its* way, then asks
- * Swalvo for a short-lived token scoped to that one user, and only that
+ * Livqeno for a short-lived token scoped to that one user, and only that
  * token ever reaches the browser. The project API key never does.
  *
  * Everything else here exists for what a backend genuinely needs to do:
@@ -24,7 +24,7 @@ import type {
  * history for export or moderation.
  */
 export class ChatResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   /**
    * Mints a browser-safe chat token.
@@ -56,6 +56,26 @@ export class ChatResource {
    */
   createConversation(params: CreateConversationParams): Promise<ChatConversation> {
     return this.http.request<ChatConversation>('/v1/chat/conversations', {
+      method: 'POST',
+      body: params,
+    });
+  }
+
+  /**
+   * The 1:1 conversation between two users, created on first use.
+   *
+   * Use this instead of inventing a conversation name and calling
+   * `createConversation({ getOrCreate: true })`: two backends that disagree on
+   * the name end up with two conversations. The same two users always resolve to
+   * the same one, whichever order you pass them in, and concurrent calls end up
+   * with a single conversation. Both users are added as members, so tokens
+   * minted for either can read and write it straight away.
+   */
+  getOrCreateDirectConversation(params: {
+    userIds: [string, string];
+    metadata?: Record<string, unknown>;
+  }): Promise<ChatConversation> {
+    return this.http.request<ChatConversation>('/v1/chat/conversations/direct', {
       method: 'POST',
       body: params,
     });

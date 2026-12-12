@@ -1,11 +1,11 @@
 # CLI workflow: zero to a joined room
 
-The canonical path through `@swalvo/cli` against hosted Swalvo Cloud
+The canonical path through `@livqeno/cli` against hosted Livqeno Cloud
 (`https://api.livqeno.com`, dashboard at `https://app.livqeno.com`).
 Every command below is real — no placeholders elided for brevity beyond
 your own project name.
 
-> **Caveat:** `@swalvo/cli` is published to npm (see `PUBLISHING.md`),
+> **Caveat:** `@livqeno/cli` is published to npm (see `PUBLISHING.md`),
 > and the commands below reflect the CLI's documented behavior against
 > the hosted API. This workflow was previously verified end-to-end
 > against a local `docker compose` deployment; it has not been
@@ -15,36 +15,36 @@ your own project name.
 
 ```bash
 # 1. Install
-npm install -g @swalvo/cli
+npm install -g @livqeno/cli
 
 # 2. Authenticate — opens your browser, no password in the terminal
-swalvo login
+livqeno login
 # ✔ Waiting for browser authentication…
 # ✔ Logged in as dev@example.com
 
 # 3. Confirm identity
-swalvo whoami
+livqeno whoami
 # dev@example.com
 # Projects: 0
 # Environment: development
 
 # 4. Create a project
-swalvo projects create my-video-app
+livqeno projects create my-video-app
 # ✔ Created project "my-video-app" (proj_...)
 
 # 5. Link the current directory to it
 mkdir my-video-app && cd my-video-app
-swalvo init
+livqeno init
 # ? Select a project: my-video-app
-# ✔ Linked this directory to "my-video-app". Wrote swalvo.json
-# Next: swalvo sdk install
+# ✔ Linked this directory to "my-video-app". Wrote livqeno.json
+# Next: livqeno sdk install
 
 # 6. Install the browser SDK
-swalvo sdk install
+livqeno sdk install
 # (auto-detects npm/pnpm/yarn/bun and runs the install)
 
 # 7. Sanity-check the setup
-swalvo status
+livqeno status
 # Project: my-video-app
 # Database:  Healthy
 # Redis:     Healthy
@@ -52,14 +52,14 @@ swalvo status
 # TURN:      Healthy
 
 # 8. Create an API key for your backend (shown once — save it now)
-swalvo keys create --name dev-key
+livqeno keys create --name dev-key
 # rvk_xxxxxxxxxxxx.yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
 # 9. Create a room
-swalvo rooms create my-room
+livqeno rooms create my-room
 # ✔ Created room "my-room" (a1b2c3d4-...)
 
-swalvo rooms list
+livqeno rooms list
 # NAME       LIVE PARTICIPANTS  STATUS
 # my-room    0                  idle
 
@@ -78,20 +78,20 @@ open http://localhost:8900/index.html
 # 12. Repeat steps 10-11 with a second identity ("bob") in a second tab
 #     to see both participants join the same room.
 
-# 13. Expected outcome: Terminal → Swalvo CLI → Swalvo API → Swalvo
+# 13. Expected outcome: Terminal → Livqeno CLI → Livqeno API → Livqeno
 #     infrastructure → a real RTC application, end to end.
 ```
 
 ## What this proves
 
-- `swalvo login` reuses the dashboard's real session auth — no separate
+- `livqeno login` reuses the dashboard's real session auth — no separate
   password flow.
-- `swalvo projects create` / `swalvo init` / `swalvo keys create` /
-  `swalvo rooms create` all hit the same Control API the dashboard uses —
+- `livqeno projects create` / `livqeno init` / `livqeno keys create` /
+  `livqeno rooms create` all hit the same Control API the dashboard uses —
   there is no CLI-only backend.
 - The API key minted by the CLI mints a real, working RTC token from the
-  Control API, which a real browser SDK client (`@swalvo/rtc`) can use to
-  join and connect to a real Swalvo SFU node — expect `Status: connected`
+  Control API, which a real browser SDK client (`@livqeno/rtc`) can use to
+  join and connect to a real Livqeno SFU node — expect `Status: connected`
   and correct remote-participant discovery in both browser tabs, with
   real signaling frames visible in the browser console (see the caveat
   above on end-to-end re-verification against the hosted platform).

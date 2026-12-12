@@ -19,7 +19,7 @@ export type { SimulcastStatus } from './internal/sfu/simulcast';
  * The structural interfaces a `Track` wraps.
  *
  * Exported so a platform SDK, or an application with an unusual media
- * source, can build a Swalvo track over something the browser never handed
+ * source, can build a Livqeno track over something the browser never handed
  * it. They used to be internal, which left guessing at the shape
  * as the only way to satisfy them.
  */

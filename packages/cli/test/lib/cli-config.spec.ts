@@ -13,7 +13,7 @@ describe('cli-config', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-config-'));
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-config-'));
     process.env.SWALVO_CONFIG_DIR = dir;
   });
 

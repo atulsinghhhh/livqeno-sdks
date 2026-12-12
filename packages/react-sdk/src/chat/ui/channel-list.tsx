@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { InboxConversation, InboxLoadOptions } from '@swalvo/chat';
+import type { InboxConversation, InboxLoadOptions } from '@livqeno/chat';
 import { useInbox } from '../conversation-hooks';
 import { cx } from './cx';
 
@@ -22,9 +22,9 @@ export interface ChannelListProps {
 /**
  * This user's conversations, newest activity first, with unread badges.
  *
- * Unstyled: every element carries a stable `swalvo-*` class and state as
+ * Unstyled: every element carries a stable `livqeno-*` class and state as
  * `data-*` attributes (`data-selected`, `data-unread`, `data-muted`), so
- * it can be styled from scratch or with `@swalvo/react/chat/styles.css`.
+ * it can be styled from scratch or with `@livqeno/react/chat/styles.css`.
  */
 export function ChannelList({
   selectedId,
@@ -38,8 +38,8 @@ export function ChannelList({
   const inbox = useInbox(inboxOptions);
 
   return (
-    <div className={cx('swalvo-chat', 'swalvo-channel-list', className)} data-loading={inbox.loading || undefined}>
-      <ul className="swalvo-channel-list__items" role="list">
+    <div className={cx('livqeno-chat', 'livqeno-channel-list', className)} data-loading={inbox.loading || undefined}>
+      <ul className="livqeno-channel-list__items" role="list">
         {inbox.conversations.map((conversation) => {
           const selected = conversation.id === selectedId;
           const select = () => onSelect?.(conversation);
@@ -50,20 +50,20 @@ export function ChannelList({
             <li key={conversation.id}>
               <button
                 type="button"
-                className={cx('swalvo-channel', itemClassName)}
+                className={cx('livqeno-channel', itemClassName)}
                 data-selected={selected || undefined}
                 data-unread={conversation.unreadCount > 0 || undefined}
                 data-muted={conversation.muted || undefined}
                 aria-current={selected ? 'true' : undefined}
                 onClick={select}
               >
-                <span className="swalvo-channel__name">{conversation.name ?? conversation.id}</span>
+                <span className="livqeno-channel__name">{conversation.name ?? conversation.id}</span>
                 {conversation.lastMessage && (
-                  <span className="swalvo-channel__preview">{conversation.lastMessage.content ?? 'Attachment'}</span>
+                  <span className="livqeno-channel__preview">{conversation.lastMessage.content ?? 'Attachment'}</span>
                 )}
                 {conversation.unreadCount > 0 && (
                   <span
-                    className="swalvo-badge"
+                    className="livqeno-badge"
                     data-mentions={conversation.unreadMentions > 0 || undefined}
                     aria-label={`${conversation.unreadCount} unread`}
                   >
@@ -77,7 +77,7 @@ export function ChannelList({
       </ul>
       {!inbox.loading && inbox.conversations.length === 0 && emptyState}
       {inbox.hasMore && (
-        <button type="button" className="swalvo-button swalvo-channel-list__more" onClick={() => void inbox.loadMore()}>
+        <button type="button" className="livqeno-button livqeno-channel-list__more" onClick={() => void inbox.loadMore()}>
           Load more
         </button>
       )}

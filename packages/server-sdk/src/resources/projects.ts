@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type { Project } from '../types';
 
 /**
@@ -11,7 +11,7 @@ import type { Project } from '../types';
  * belongs to.
  */
 export class ProjectsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   /** Returns the project this API key belongs to. */
   get(): Promise<Project> {

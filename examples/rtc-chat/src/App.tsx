@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import {
   ParticipantView,
-  SwalvoChat,
-  SwalvoRoom,
+  LivqenoChat,
+  LivqenoRoom,
   useCamera,
   useChatConnectionState,
   useConnectionState,
@@ -11,16 +11,16 @@ import {
   useParticipants,
   usePresence,
   useTyping,
-} from '@swalvo/react';
+} from '@livqeno/react';
 import './index.css';
 
 /**
  * A video call with a chat panel.
  *
- * The thing to notice is the nesting: `<SwalvoRoom>` owns the media
- * session and `<SwalvoChat>` owns the messaging session, each with its own
+ * The thing to notice is the nesting: `<LivqenoRoom>` owns the media
+ * session and `<LivqenoChat>` owns the messaging session, each with its own
  * token, its own connection, and its own lifecycle. Media flows over
- * WebRTC through Swalvo's SFU; messages flow over a WebSocket through Postgres
+ * WebRTC through Livqeno's SFU; messages flow over a WebSocket through Postgres
  * and Redis. Neither knows the other exists (Phase 12 spec §45).
  *
  * That separation is load-bearing, not cosmetic: the chat panel keeps
@@ -41,7 +41,7 @@ export function App() {
   }
 
   return (
-    <SwalvoRoom
+    <LivqenoRoom
       token={session.rtc.token}
       endpoint={session.rtc.endpoint}
       room={session.rtc.roomName}
@@ -50,10 +50,10 @@ export function App() {
       fallback={<main className="centered">Connecting to the call…</main>}
       onError={(error) => {
         // eslint-disable-next-line no-console
-        console.error(`[swalvo-rtc] ${error.code}: ${error.message}`);
+        console.error(`[livqeno-rtc] ${error.code}: ${error.message}`);
       }}
     >
-      <SwalvoChat
+      <LivqenoChat
         token={session.chat.token}
         apiUrl={session.chat.apiUrl}
         chatUrl={session.chat.chatUrl}
@@ -62,12 +62,12 @@ export function App() {
           // Chat failing must never tear down the call: log it and let
           // the video half carry on.
           // eslint-disable-next-line no-console
-          console.error(`[swalvo-chat] ${error.code}: ${error.message}`);
+          console.error(`[livqeno-chat] ${error.code}: ${error.message}`);
         }}
       >
         <CallScreen session={session} onLeave={() => setSession(null)} />
-      </SwalvoChat>
-    </SwalvoRoom>
+      </LivqenoChat>
+    </LivqenoRoom>
   );
 }
 
@@ -100,7 +100,7 @@ function JoinForm({ onJoined }: { onJoined: (session: Session) => void }) {
   return (
     <main className="centered">
       <form className="card" onSubmit={handleSubmit}>
-        <h1>Swalvo — video + chat</h1>
+        <h1>Livqeno — video + chat</h1>
         <p className="muted">
           One backend call returns two independent tokens: one for the media session, one for messaging.
         </p>

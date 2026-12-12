@@ -19,16 +19,16 @@ export function createLogger(level: LogLevel = 'silent'): Logger {
 
   return {
     error: (...args) => {
-      if (enabled('error')) console.error('[swalvo-rtc]', ...args);
+      if (enabled('error')) console.error('[livqeno-rtc]', ...args);
     },
     warn: (...args) => {
-      if (enabled('warn')) console.warn('[swalvo-rtc]', ...args);
+      if (enabled('warn')) console.warn('[livqeno-rtc]', ...args);
     },
     info: (...args) => {
-      if (enabled('info')) console.info('[swalvo-rtc]', ...args);
+      if (enabled('info')) console.info('[livqeno-rtc]', ...args);
     },
     debug: (...args) => {
-      if (enabled('debug')) console.debug('[swalvo-rtc]', ...args);
+      if (enabled('debug')) console.debug('[livqeno-rtc]', ...args);
     },
   };
 }

@@ -1,9 +1,9 @@
 {
-  "name": "swalvo-example-rtc-chat",
+  "name": "livqeno-example-rtc-chat",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A video call with a chat panel — @swalvo/rtc and @swalvo/chat side by side, independent SDKs working together.",
+  "description": "A video call with a chat panel — @livqeno/rtc and @livqeno/chat side by side, independent SDKs working together.",
   "scripts": {
     "server": "node server.mjs",
     "dev": "vite",
@@ -11,10 +11,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@swalvo/chat": "^0.1.0",
-    "@swalvo/react": "^0.1.1",
-    "@swalvo/rtc": "^0.4.0",
-    "@swalvo/server": "^0.1.0",
+    "@livqeno/chat": "^0.1.0",
+    "@livqeno/react": "^0.1.1",
+    "@livqeno/rtc": "^0.4.0",
+    "@livqeno/server": "^0.1.0",
     "express": "^4.19.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

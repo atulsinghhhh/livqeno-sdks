@@ -1,4 +1,4 @@
-import { SwalvoAdapter } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from '../src/internal/sfu/livqeno-adapter';
 import { createLogger } from '../src/logger';
 import type { Participant, RemoteParticipant } from '../src/participant';
 import type { RemoteTrack } from '../src/track';
@@ -35,18 +35,20 @@ const TOKEN = fakeToken({
   exp: Math.floor(Date.now() / 1000) + 600,
 });
 
-const connected: SwalvoAdapter[] = [];
+const connected: LivqenoAdapter[] = [];
 
 async function connectAdapter(
   options: {
     participants?: { id: string; tracks?: unknown[] }[];
     adaptiveStream?: boolean;
     autoSubscribe?: boolean;
+    connectionId?: string;
   } = {},
-): Promise<{ adapter: SwalvoAdapter; socket: FakeWebSocket }> {
-  const adapter = new SwalvoAdapter(createLogger('silent'), false, {
+): Promise<{ adapter: LivqenoAdapter; socket: FakeWebSocket }> {
+  const adapter = new LivqenoAdapter(createLogger('silent'), false, {
     adaptiveStream: options.adaptiveStream ?? true,
     autoSubscribe: options.autoSubscribe,
+    connectionId: options.connectionId,
   });
   const connecting = adapter.connect(ENDPOINT, TOKEN, []);
   await flush();
@@ -301,6 +303,18 @@ describe('Phase 2 media signals', () => {
       const { socket, track } = await withBobsCamera();
       socket.receive({ type: 'subscription.state', publisherId: 'bob', trackId: 'bob-cam', state: 'sleeping' });
       expect(track.subscriptionState).toBe('active');
+    });
+  });
+
+  describe('connectionId (log correlation)', () => {
+    it('sends the SDK connection id with room.join, so the server can tie its logs to the client', async () => {
+      const { socket } = await connectAdapter({ connectionId: 'conn_abc123' });
+      expect(socket.lastSent('room.join')).toMatchObject({ connectionId: 'conn_abc123' });
+    });
+
+    it('leaves the join untouched when there is no id', async () => {
+      const { socket } = await connectAdapter();
+      expect(socket.lastSent('room.join')).not.toHaveProperty('connectionId');
     });
   });
 

@@ -61,18 +61,18 @@ export type {
 } from './types';
 
 export {
-  SwalvoAttachmentError,
-  SwalvoChatAuthenticationError,
-  SwalvoChatConnectionError,
-  SwalvoChatError,
-  SwalvoChatPermissionError,
-  SwalvoMessageBlockedError,
-  SwalvoMessageError,
-  SwalvoModerationError,
-  SwalvoRateLimitError,
-  SwalvoRoomError,
-  SwalvoSlowModeError,
-  isSwalvoChatError,
+  LivqenoAttachmentError,
+  LivqenoChatAuthenticationError,
+  LivqenoChatConnectionError,
+  LivqenoChatError,
+  LivqenoChatPermissionError,
+  LivqenoMessageBlockedError,
+  LivqenoMessageError,
+  LivqenoModerationError,
+  LivqenoRateLimitError,
+  LivqenoRoomError,
+  LivqenoSlowModeError,
+  isLivqenoChatError,
 } from './errors';
 export {
   RavenAttachmentError,
@@ -96,5 +96,7 @@ export type { LogLevel } from './logger';
 export { CHAT_SDK_VERSION } from './version';
 
 // Pointedly not exported: SocketTransport, RestClient, the frame
-// vocabulary, every other internal. Nobody using @swalvo/chat should ever
+// vocabulary, every other internal. Nobody using @livqeno/chat should ever
 // need to know a WebSocket is involved (spec §57).
+
+export * from './swalvo-aliases';

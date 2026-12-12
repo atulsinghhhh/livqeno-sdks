@@ -65,7 +65,7 @@ docs/architecture/*-vectors.json
 
 # Build output: SDK bundles vendored into the no-bundler examples, and
 # dashboards exported from Grafana as-is.
-examples/**/swalvo-*.js
+examples/**/livqeno-*.js
 infrastructure/observability/grafana/dashboards/
 
 # Native toolchain output that only exists on a developer's machine.

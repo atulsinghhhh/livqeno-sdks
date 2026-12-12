@@ -1,4 +1,4 @@
-import type { RemoteTrack } from '@swalvo/rtc';
+import type { RemoteTrack } from '@livqeno/rtc';
 
 /**
  * Adaptive streaming's visibility, for React Native.
@@ -6,7 +6,7 @@ import type { RemoteTrack } from '@swalvo/rtc';
  * On web the SDK watches the `<video>` element a track is attached to
  * (IntersectionObserver, page visibility, size, detachment) and pauses a
  * video nobody can see. React Native has none of those: video is a native
- * surface the JavaScript side cannot observe. So each `SwalvoVideoView`
+ * surface the JavaScript side cannot observe. So each `LivqenoVideoView`
  * reports instead — its `visible` prop and whether its layout has a size —
  * and this aggregates the reports per track into the one flag the core
  * takes, `RemoteTrack.setVisible()`.
@@ -15,7 +15,7 @@ import type { RemoteTrack } from '@swalvo/rtc';
  * showing it unmounts, it counts as hidden, the same as a web track
  * detached from its last element; the core then pauses it at the SFU after
  * its debounce, and the next view to mount resumes it at once. A track no
- * `SwalvoVideoView` ever showed is never touched, so an application
+ * `LivqenoVideoView` ever showed is never touched, so an application
  * rendering its own `RTCView` keeps today's behaviour.
  */
 const views = new WeakMap<RemoteTrack, Map<object, boolean>>();

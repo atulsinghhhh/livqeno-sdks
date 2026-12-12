@@ -42,7 +42,7 @@ export async function runCli(args: string[]): Promise<CliRunResult> {
 
   try {
     const program = buildCli();
-    await program.parseAsync(['node', 'swalvo', ...args]);
+    await program.parseAsync(['node', 'livqeno', ...args]);
   } catch (error) {
     if (!(error instanceof ProcessExitSignal)) throw error;
   } finally {

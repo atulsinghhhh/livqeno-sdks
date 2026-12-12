@@ -50,7 +50,7 @@ export function registerRtcDiagnosticsCommand(rtc: Command): void {
           process.stdout.write('\n');
           printEmpty(
             'The RTC server serving this room could not be reached.',
-            'The call may still be running. Check: swalvo rtc servers list',
+            'The call may still be running. Check: livqeno rtc servers list',
           );
           return;
         }
@@ -94,11 +94,11 @@ export function registerRtcDiagnosticsCommand(rtc: Command): void {
         }
 
         // Per-participant RTT, jitter and loss come from SDK telemetry,
-        // not the media plane's own view. `swalvo connections` is where that
+        // not the media plane's own view. `livqeno connections` is where that
         // lives. Better to say so than leave a gap the reader has to guess
         // at.
         process.stdout.write(
-          `\n${chalk.dim('For per-connection RTT, jitter and packet loss: swalvo connections list')}\n`,
+          `\n${chalk.dim('For per-connection RTT, jitter and packet loss: livqeno connections list')}\n`,
         );
       }),
     );

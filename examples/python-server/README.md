@@ -1,7 +1,7 @@
-# Python backend example — `swalvo`
+# Python backend example — `livqeno`
 
 The Phase 10 quickstart: a real FastAPI server that mints RTC tokens for
-your frontend, using `swalvo`. `SWALVO_API_KEY` never leaves this
+your frontend, using `livqeno`. `LIVQENO_API_KEY` never leaves this
 process — the browser only ever sees a short-lived RTC token. The SDK
 itself works the same way with Flask/Django/plain Python — FastAPI is
 just this example's framework of choice.
@@ -15,12 +15,12 @@ project's API Keys tab (or with the CLI — see `docs/cli.md`).
 ```bash
 cd examples/python-server
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt   # installs swalvo from local source — not yet published to PyPI, see note below
-SWALVO_API_KEY=rvk_xxxx.yyyy SWALVO_API_URL=https://api.livqeno.com uvicorn main:app --port 8787
+pip install -r requirements.txt   # installs livqeno from local source — not yet published to PyPI, see note below
+LIVQENO_API_KEY=rvk_xxxx.yyyy LIVQENO_API_URL=https://api.livqeno.com uvicorn main:app --port 8787
 # → http://127.0.0.1:8787
 ```
 
-`swalvo` (Python) is **not yet published to PyPI** — `requirements.txt`
+`livqeno` (Python) is **not yet published to PyPI** — `requirements.txt`
 installs it from local monorepo source for development purposes only.
 See `PUBLISHING.md` and `apps/docs/content/getting-started/installing-from-source.md`.
 
@@ -34,15 +34,15 @@ curl -X POST http://localhost:8787/api/rtc/token \
 
 Returns the same shape `POST /v1/rooms/:roomId/rtc-tokens` does —
 `{token, endpoint, iceServers, telemetryUrl, expiresAt, ...}` — pass
-that straight into `createRTCClient()` from `@swalvo/rtc` on the frontend
+that straight into `createRTCClient()` from `@livqeno/rtc` on the frontend
 (see `examples/video-call`).
 
 ## The full flow this demonstrates
 
 ```
 Browser: fetch('/api/rtc/token', { method: 'POST', body: {room, identity} })
-  → this server: swalvo.tokens.create(CreateTokenParams(room=..., identity=..., permissions=...))
-    → Swalvo Control API (authenticated by SWALVO_API_KEY, never sent to the browser)
+  → this server: livqeno.tokens.create(CreateTokenParams(room=..., identity=..., permissions=...))
+    → Livqeno Control API (authenticated by LIVQENO_API_KEY, never sent to the browser)
       → a short-lived RTC token
   ← back to the browser
 Browser: createRTCClient({ token, endpoint, iceServers }).join(room)

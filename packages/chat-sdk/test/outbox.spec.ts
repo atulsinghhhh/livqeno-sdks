@@ -1,6 +1,6 @@
 import { ChatClient } from '../src/client';
 import { validateConfig } from '../src/config';
-import { SwalvoModerationError, SwalvoSlowModeError } from '../src/errors';
+import { LivqenoModerationError, LivqenoSlowModeError } from '../src/errors';
 import { LocalStorageOutboxStorage, MemoryOutboxStorage, type OutboxEntry, type OutboxStorage } from '../src/outbox';
 import { FakeSocket } from './helpers/fake-socket';
 import { FakeRest } from './helpers/fake-rest';
@@ -177,7 +177,7 @@ describe('outbox', () => {
     const id = socket.lastFrameOfType('message.send')!.id;
     socket.emit({ type: 'error', id, code: 'MUTED', message: 'You are muted' });
 
-    await expect(sending).rejects.toBeInstanceOf(SwalvoModerationError);
+    await expect(sending).rejects.toBeInstanceOf(LivqenoModerationError);
     const [entry] = client.outbox!.list();
     expect(entry.status).toBe('failed');
     expect(entry.error).toMatchObject({ code: 'MUTED' });
@@ -192,7 +192,7 @@ describe('outbox', () => {
     const sending = client.sendMessage({ text: 'again' });
     const id = socket.lastFrameOfType('message.send')!.id;
     socket.emit({ type: 'error', id, code: 'SLOW_MODE', message: 'Slow down', retryAfterSeconds: 9 });
-    await expect(sending).rejects.toBeInstanceOf(SwalvoSlowModeError);
+    await expect(sending).rejects.toBeInstanceOf(LivqenoSlowModeError);
     await expect(sending).rejects.toMatchObject({ retryAfterSeconds: 9 });
   });
 
@@ -428,8 +428,8 @@ describe('storage adapters', () => {
   });
 
   it('defaults to window.localStorage in a browser', () => {
-    const storage = new LocalStorageOutboxStorage('swalvo-test');
+    const storage = new LocalStorageOutboxStorage('livqeno-test');
     storage.save([{ clientMessageId: 'b', room: 'r', userId: 'u', createdAt: 'now', status: 'pending', attempts: 0 }]);
-    expect(JSON.parse(localStorage.getItem('swalvo-test')!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('livqeno-test')!)).toHaveLength(1);
   });
 });

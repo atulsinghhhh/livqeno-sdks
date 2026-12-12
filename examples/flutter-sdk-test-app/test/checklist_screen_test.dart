@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swalvo_sdk_test_app/screens/checklist_screen.dart';
+import 'package:livqeno_sdk_test_app/screens/checklist_screen.dart';
 
 void main() {
   testWidgets('lists all 14 scenarios', (tester) async {

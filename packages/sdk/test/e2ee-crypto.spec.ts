@@ -5,7 +5,7 @@
  * window (docs/architecture/phase5-contracts.md §3).
  *
  * The fixed vectors live in docs/architecture/e2ee-vectors.json so the
- * Flutter, iOS and Android SDKs check themselves against the same bytes.
+ * Flutter and iOS SDKs check themselves against the same bytes.
  * Regenerate (only when the format deliberately changes) with
  * `WRITE_E2EE_VECTORS=1 pnpm jest e2ee-crypto`.
  */

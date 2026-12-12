@@ -1,4 +1,4 @@
-import type { SwalvoChatError } from './errors';
+import type { LivqenoChatError } from './errors';
 import type { Unsubscribe } from './events';
 import type { Logger } from './logger';
 import { compareSeq } from './internal/seq';
@@ -21,7 +21,7 @@ export interface InboxSnapshot {
   hasMore: boolean;
   /** True once the first page has come back (even an empty one). */
   loaded: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
 }
 
 export interface InboxLoadOptions {
@@ -118,7 +118,7 @@ export class Inbox {
       });
       await this.watchVisible();
     } catch (error) {
-      this.patch({ loading: false, error: error as SwalvoChatError });
+      this.patch({ loading: false, error: error as LivqenoChatError });
     }
     return this.snapshot;
   }
@@ -136,7 +136,7 @@ export class Inbox {
         loading: false,
       });
     } catch (error) {
-      this.patch({ loading: false, error: error as SwalvoChatError });
+      this.patch({ loading: false, error: error as LivqenoChatError });
     }
     return this.snapshot;
   }

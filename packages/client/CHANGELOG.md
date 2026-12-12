@@ -10,7 +10,7 @@
 
 ### Patch Changes
 
-- Updated dependencies [[`63303dd`](https://github.com/atulsinghhhh/swalvo-sdks/commit/63303dd184adac3beae884ca527cc82fc6f03490), [`01ebb72`](https://github.com/atulsinghhhh/swalvo-sdks/commit/01ebb72c21f18ed79149bb357a2245853d81f9b7)]:
+- Updated dependencies [[`63303dd`](https://github.com/atulsinghhhh/Raven/commit/63303dd184adac3beae884ca527cc82fc6f03490), [`01ebb72`](https://github.com/atulsinghhhh/Raven/commit/01ebb72c21f18ed79149bb357a2245853d81f9b7)]:
   - @swalvo/chat@0.1.1
   - @swalvo/rtc@0.5.0
 
@@ -18,28 +18,28 @@
 
 ### Patch Changes
 
-- Updated dependencies [[`501d552`](https://github.com/atulsinghhhh/swalvo-sdks/commit/501d5529f61b16d1eb461ecd8a59dc3095adf1b2)]:
+- Updated dependencies [[`501d552`](https://github.com/atulsinghhhh/Raven/commit/501d5529f61b16d1eb461ecd8a59dc3095adf1b2)]:
   - @swalvo/rtc@0.4.0
 
 ## 0.1.3
 
 ### Patch Changes
 
-- Updated dependencies [[`ee0f646`](https://github.com/atulsinghhhh/swalvo-sdks/commit/ee0f646721f247b7647fbf06ccaccf2c974084d9)]:
+- Updated dependencies [[`ee0f646`](https://github.com/atulsinghhhh/Raven/commit/ee0f646721f247b7647fbf06ccaccf2c974084d9)]:
   - @swalvo/rtc@0.3.1
 
 ## 0.1.2
 
 ### Patch Changes
 
-- Updated dependencies [[`1fca552`](https://github.com/atulsinghhhh/swalvo-sdks/commit/1fca5522e8a977e5b311b0d3cb2f4ef79f3e1298)]:
+- Updated dependencies [[`1fca552`](https://github.com/atulsinghhhh/Raven/commit/1fca5522e8a977e5b311b0d3cb2f4ef79f3e1298)]:
   - @swalvo/rtc@0.3.0
 
 ## 0.1.1
 
 ### Patch Changes
 
-- [#40](https://github.com/atulsinghhhh/swalvo-sdks/pull/40) [`d7f48ea`](https://github.com/atulsinghhhh/swalvo-sdks/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - `@swalvo/rtc` and `@swalvo/live` are installable again.
+- [#40](https://github.com/atulsinghhhh/Raven/pull/40) [`d7f48ea`](https://github.com/atulsinghhhh/Raven/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - `@swalvo/rtc` and `@swalvo/live` are installable again.
 
   Both shipped at 0.1.0 with the workspace protocol still in their published
   manifests — `"@swalvo/effects": "workspace:*"` for `rtc`, plus
@@ -69,5 +69,5 @@
   and that window is long closed. Anyone stuck on it can use an npm
   `overrides` entry pinning `@swalvo/effects` to `0.1.0` until 0.1.1 lands.
 
-- Updated dependencies [[`3dd03cc`](https://github.com/atulsinghhhh/swalvo-sdks/commit/3dd03cccaca678e507c9ab67b93bc21357232b52), [`d7f48ea`](https://github.com/atulsinghhhh/swalvo-sdks/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9), [`d7f48ea`](https://github.com/atulsinghhhh/swalvo-sdks/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9), [`0797ed2`](https://github.com/atulsinghhhh/swalvo-sdks/commit/0797ed2d9d07c1fc3defad08ac3cbab8ad00bfa4)]:
+- Updated dependencies [[`3dd03cc`](https://github.com/atulsinghhhh/Raven/commit/3dd03cccaca678e507c9ab67b93bc21357232b52), [`d7f48ea`](https://github.com/atulsinghhhh/Raven/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9), [`d7f48ea`](https://github.com/atulsinghhhh/Raven/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9), [`0797ed2`](https://github.com/atulsinghhhh/Raven/commit/0797ed2d9d07c1fc3defad08ac3cbab8ad00bfa4)]:
   - @swalvo/rtc@0.2.0

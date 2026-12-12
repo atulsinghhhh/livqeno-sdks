@@ -6,7 +6,7 @@ import { withErrorHandling } from '../../lib/run.js';
 export function registerProjectsListCommand(projects: Command): void {
   projects
     .command('list')
-    .description('List your Swalvo projects')
+    .description('List your Livqeno projects')
     .option('--json', 'output as JSON')
     .action(
       withErrorHandling(async (opts: { json?: boolean }) => {
@@ -19,7 +19,7 @@ export function registerProjectsListCommand(projects: Command): void {
         }
 
         if (list.length === 0) {
-          printEmpty('No projects yet.', 'Run `swalvo projects create <name>` to create one.');
+          printEmpty('No projects yet.', 'Run `livqeno projects create <name>` to create one.');
           return;
         }
 

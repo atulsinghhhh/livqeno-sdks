@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type { CreateTokenParams, IssuedToken } from '../types';
 
 /**
@@ -10,7 +10,7 @@ import type { CreateTokenParams, IssuedToken } from '../types';
  * and there's no way to ask for a permanent one (see `expiresIn`).
  */
 export class TokensResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   create(params: CreateTokenParams): Promise<IssuedToken> {
     const { room, identity, permissions, expiresIn, metadata, attributes } = params;

@@ -1,4 +1,4 @@
-import { SwalvoChatAuthenticationError } from './errors';
+import { LivqenoChatAuthenticationError } from './errors';
 import type { LogLevel } from './logger';
 import type { OutboxStorage } from './outbox';
 
@@ -105,7 +105,7 @@ export interface ChatTokenPayload {
 export function decodeChatToken(token: string): ChatTokenPayload {
   const parts = token.split('.');
   if (parts.length !== 3) {
-    throw new SwalvoChatAuthenticationError('Chat token is malformed (expected a JWT with 3 parts)');
+    throw new LivqenoChatAuthenticationError('Chat token is malformed (expected a JWT with 3 parts)');
   }
   try {
     const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -115,28 +115,28 @@ export function decodeChatToken(token: string): ChatTokenPayload {
     }
     return payload;
   } catch (error) {
-    throw new SwalvoChatAuthenticationError('Chat token payload could not be decoded', 'INVALID_TOKEN', error);
+    throw new LivqenoChatAuthenticationError('Chat token payload could not be decoded', 'INVALID_TOKEN', error);
   }
 }
 
 export function validateConfig(config: ChatClientConfig): ResolvedChatClientConfig {
   if (!config || typeof config !== 'object') {
-    throw new SwalvoChatAuthenticationError('createChatClient(config) requires a configuration object');
+    throw new LivqenoChatAuthenticationError('createChatClient(config) requires a configuration object');
   }
   if (!config.token || typeof config.token !== 'string') {
-    throw new SwalvoChatAuthenticationError(
+    throw new LivqenoChatAuthenticationError(
       'config.token is required; the chat token your backend minted via POST /v1/chat/tokens',
     );
   }
 
   const payload = decodeChatToken(config.token);
   if (payload.exp * 1000 <= Date.now()) {
-    throw new SwalvoChatAuthenticationError('Chat token has already expired', 'TOKEN_EXPIRED');
+    throw new LivqenoChatAuthenticationError('Chat token has already expired', 'TOKEN_EXPIRED');
   }
 
   const chatUrl = config.chatUrl ?? deriveChatUrl(config.apiUrl);
   if (!chatUrl) {
-    throw new SwalvoChatAuthenticationError(
+    throw new LivqenoChatAuthenticationError(
       'createChatClient needs an address as well as a token: pass "chatUrl" or "apiUrl". ' +
         'Both are fields of the POST /v1/chat/tokens response, so forwarding that whole ' +
         'response — createChatClient(grant) — satisfies this.',

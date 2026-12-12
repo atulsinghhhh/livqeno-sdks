@@ -3,7 +3,7 @@
  *
  * Nothing checks the signature here, and nothing this returns feeds an
  * authorization decision; the Control API verifies the token on every
- * request. It exists so `swalvo login --token` and `swalvo whoami` can show
+ * request. It exists so `livqeno login --token` and `livqeno whoami` can show
  * *which* account a token belongs to without a round trip.
  */
 export interface DecodedSessionToken {

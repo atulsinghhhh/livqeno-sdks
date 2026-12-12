@@ -1,12 +1,12 @@
 import { ChatClient } from '../src/client';
 import { validateConfig } from '../src/config';
 import {
-  SwalvoChatPermissionError,
-  SwalvoMessageBlockedError,
-  SwalvoModerationError,
-  SwalvoRateLimitError,
-  SwalvoSlowModeError,
-  toSwalvoChatError,
+  LivqenoChatPermissionError,
+  LivqenoMessageBlockedError,
+  LivqenoModerationError,
+  LivqenoRateLimitError,
+  LivqenoSlowModeError,
+  toLivqenoChatError,
 } from '../src/errors';
 import type { MemberModerationEvent, MessagePinEvent, PresenceCountEvent, RoomRemovedEvent } from '../src/types';
 import { FakeSocket } from './helpers/fake-socket';
@@ -43,19 +43,19 @@ beforeEach(() => FakeSocket.reset());
 
 describe('typed Phase 3 errors', () => {
   it.each([
-    ['MUTED', SwalvoModerationError],
-    ['BANNED', SwalvoModerationError],
-    ['BLOCKED', SwalvoModerationError],
-    ['SLOW_MODE', SwalvoSlowModeError],
-    ['MESSAGE_BLOCKED', SwalvoMessageBlockedError],
+    ['MUTED', LivqenoModerationError],
+    ['BANNED', LivqenoModerationError],
+    ['BLOCKED', LivqenoModerationError],
+    ['SLOW_MODE', LivqenoSlowModeError],
+    ['MESSAGE_BLOCKED', LivqenoMessageBlockedError],
   ])('maps %s to its class', (code, expected) => {
-    const error = toSwalvoChatError(code, 'x', { retryAfterSeconds: 3, reason: 'r' });
+    const error = toLivqenoChatError(code, 'x', { retryAfterSeconds: 3, reason: 'r' });
     expect(error).toBeInstanceOf(expected);
     expect(error.code).toBe(code);
   });
 
   it('carries the rate-limit scope', () => {
-    const error = toSwalvoChatError('RATE_LIMITED', 'busy room', { scope: 'conversation' }) as SwalvoRateLimitError;
+    const error = toLivqenoChatError('RATE_LIMITED', 'busy room', { scope: 'conversation' }) as LivqenoRateLimitError;
     expect(error.scope).toBe('conversation');
   });
 
@@ -68,9 +68,9 @@ describe('typed Phase 3 errors', () => {
     rest.on('DELETE', /\/me\/blocks\/bob$/, () => ({ status: 403, body: { code: 'RAVEN_MUTED', message: 'muted' } }));
     const client = makeClient();
     await expect(client.moderation.block('bob')).rejects.toMatchObject({ code: 'RATE_LIMITED', retryAfterSeconds: 4 });
-    await expect(client.moderation.block('bob')).rejects.toBeInstanceOf(SwalvoRateLimitError);
+    await expect(client.moderation.block('bob')).rejects.toBeInstanceOf(LivqenoRateLimitError);
     // No legacyCode: the RAVEN_ prefix is stripped instead.
-    await expect(client.moderation.unblock('bob')).rejects.toBeInstanceOf(SwalvoModerationError);
+    await expect(client.moderation.unblock('bob')).rejects.toBeInstanceOf(LivqenoModerationError);
   });
 });
 
@@ -131,7 +131,7 @@ describe('moderation', () => {
       code: 'PERMISSION_DENIED',
       message: 'not a moderator',
     });
-    await expect(muting).rejects.toBeInstanceOf(SwalvoChatPermissionError);
+    await expect(muting).rejects.toBeInstanceOf(LivqenoChatPermissionError);
   });
 
   it("emits member.* events and tracks this user's own mute", async () => {
@@ -361,7 +361,7 @@ describe('§6: presence in large rooms, audience viewers', () => {
     await sending;
 
     // …but have no inbox, read receipts or push, and nothing hits the network for them.
-    await expect(client.queryMyConversations()).rejects.toBeInstanceOf(SwalvoChatPermissionError);
+    await expect(client.queryMyConversations()).rejects.toBeInstanceOf(LivqenoChatPermissionError);
     await expect(client.markAsRead('msg_v')).rejects.toMatchObject({ code: 'NOT_A_MEMBER' });
     await expect(client.registerDevice({ provider: 'fcm', token: 't', platform: 'web' })).rejects.toBeDefined();
     await expect(client.setNotificationLevel('conv_live', 'none')).rejects.toBeDefined();

@@ -1,10 +1,10 @@
 import { ChatClient, createChatClient } from '../src/client';
 import { validateConfig } from '../src/config';
 import {
-  SwalvoChatAuthenticationError,
-  SwalvoChatConnectionError,
-  SwalvoRateLimitError,
-  SwalvoRoomError,
+  LivqenoChatAuthenticationError,
+  LivqenoChatConnectionError,
+  LivqenoRateLimitError,
+  LivqenoRoomError,
 } from '../src/errors';
 import { FakeSocket } from './helpers/fake-socket';
 import { fakeToken } from './helpers/token';
@@ -38,7 +38,7 @@ beforeEach(() => {
 
 describe('createChatClient', () => {
   it('rejects a missing token with a specific error, not a generic one', () => {
-    expect(() => createChatClient({ token: '' })).toThrow(SwalvoChatAuthenticationError);
+    expect(() => createChatClient({ token: '' })).toThrow(LivqenoChatAuthenticationError);
   });
 
   it('rejects a token that has already expired rather than failing at connect time', () => {
@@ -231,13 +231,13 @@ describe('sendMessage', () => {
     const id = socket.lastFrameOfType('message.send')!.id;
     socket.emit({ type: 'error', id, code: 'RATE_LIMITED', message: 'slow down', retryAfterSeconds: 7 });
 
-    await expect(promise).rejects.toBeInstanceOf(SwalvoRateLimitError);
+    await expect(promise).rejects.toBeInstanceOf(LivqenoRateLimitError);
     await expect(promise).rejects.toMatchObject({ retryAfterSeconds: 7 });
   });
 
   it('explains itself when no room has been selected', async () => {
     const client = makeClient();
-    await expect(client.sendMessage({ text: 'orphan' })).rejects.toBeInstanceOf(SwalvoRoomError);
+    await expect(client.sendMessage({ text: 'orphan' })).rejects.toBeInstanceOf(LivqenoRoomError);
   });
 });
 
@@ -249,7 +249,7 @@ describe('disconnect', () => {
     const promise = client.sendMessage({ text: 'Hello' });
     await client.disconnect();
 
-    await expect(promise).rejects.toBeInstanceOf(SwalvoChatConnectionError);
+    await expect(promise).rejects.toBeInstanceOf(LivqenoChatConnectionError);
     expect(socket.closedWith?.code).toBe(1000);
     expect(client.connectionState).toBe('disconnected');
   });

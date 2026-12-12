@@ -1,6 +1,6 @@
 'use client';
 
-import type { ConnectionQuality, Participant } from '@swalvo/rtc';
+import type { ConnectionQuality, Participant } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { useConnectionQuality } from '../hooks';
 
@@ -40,18 +40,18 @@ export function ConnectionQualityIndicator({
   const label = CONNECTION_QUALITY_LABELS[quality] ?? quality;
   return (
     <span
-      className={cx('swalvo-connection-quality', className)}
+      className={cx('livqeno-connection-quality', className)}
       data-quality={quality}
       role="img"
       aria-label={label}
       title={label}
     >
-      <span className="swalvo-connection-quality__bars" aria-hidden="true">
+      <span className="livqeno-connection-quality__bars" aria-hidden="true">
         {[1, 2, 3].map((bar) => (
-          <span key={bar} className="swalvo-connection-quality__bar" data-active={bar <= active || undefined} />
+          <span key={bar} className="livqeno-connection-quality__bar" data-active={bar <= active || undefined} />
         ))}
       </span>
-      {showLabel && <span className="swalvo-connection-quality__label">{label}</span>}
+      {showLabel && <span className="livqeno-connection-quality__label">{label}</span>}
     </span>
   );
 }

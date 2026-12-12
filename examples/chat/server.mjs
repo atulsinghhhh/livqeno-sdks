@@ -1,21 +1,21 @@
-// Backend for the Swalvo Chat example.
+// Backend for the Livqeno Chat example.
 //
-// The whole point of this file is the boundary it draws: SWALVO_API_KEY
+// The whole point of this file is the boundary it draws: LIVQENO_API_KEY
 // lives here and only here. The browser authenticates against *this*
 // server however your app already does it, and gets back a short-lived
 // chat token scoped to one user: never the project key.
 //
 // Run with:
-//   SWALVO_API_KEY=rvk_xxx.yyy node server.mjs
+//   LIVQENO_API_KEY=rvk_xxx.yyy node server.mjs
 import express from 'express';
-import { Swalvo, SwalvoError } from '@swalvo/server';
+import { Livqeno, LivqenoError } from '@livqeno/server';
 
-const swalvo = new Swalvo({
-  apiKey: process.env.SWALVO_API_KEY,
-  baseUrl: process.env.SWALVO_API_URL, // defaults to http://localhost:4100
+const livqeno = new Livqeno({
+  apiKey: process.env.LIVQENO_API_KEY,
+  baseUrl: process.env.LIVQENO_API_URL, // defaults to http://localhost:4100
 });
 
-const ROOM = process.env.SWALVO_CHAT_ROOM ?? 'example-chat';
+const ROOM = process.env.LIVQENO_CHAT_ROOM ?? 'example-chat';
 
 const app = express();
 app.use(express.json());
@@ -27,10 +27,10 @@ app.use(express.json());
  */
 async function ensureConversation() {
   try {
-    return await swalvo.chat.getConversation(ROOM);
+    return await livqeno.chat.getConversation(ROOM);
   } catch (error) {
-    if (error instanceof SwalvoError && error.statusCode === 404) {
-      return swalvo.chat.createConversation({ name: ROOM });
+    if (error instanceof LivqenoError && error.statusCode === 404) {
+      return livqeno.chat.createConversation({ name: ROOM });
     }
     throw error;
   }
@@ -52,9 +52,9 @@ app.post('/api/chat/token', async (req, res) => {
 
     // Membership is what authorizes the user inside the conversation;
     // the token alone isn't enough (see docs/chat/overview.md#authorization).
-    await swalvo.chat.addMember(conversation.publicId, { userId, role: 'MEMBER' });
+    await livqeno.chat.addMember(conversation.publicId, { userId, role: 'MEMBER' });
 
-    const token = await swalvo.chat.createToken({
+    const token = await livqeno.chat.createToken({
       userId,
       conversations: [conversation.publicId],
       expiresIn: 3600,
@@ -62,8 +62,8 @@ app.post('/api/chat/token', async (req, res) => {
 
     res.json({ ...token, roomId: conversation.publicId, roomName: conversation.name });
   } catch (error) {
-    if (error instanceof SwalvoError) {
-      console.error(`Swalvo chat token failed [${error.code}] (request ${error.requestId ?? 'n/a'})`);
+    if (error instanceof LivqenoError) {
+      console.error(`Livqeno chat token failed [${error.code}] (request ${error.requestId ?? 'n/a'})`);
       res.status(error.statusCode ?? 502).json({ error: error.message, code: error.code });
       return;
     }
@@ -80,14 +80,14 @@ app.post('/api/chat/announce', async (req, res) => {
   const { text } = req.body ?? {};
   try {
     const conversation = await ensureConversation();
-    const message = await swalvo.chat.sendMessage(conversation.publicId, {
+    const message = await livqeno.chat.sendMessage(conversation.publicId, {
       text: String(text ?? '').slice(0, 500),
       senderId: 'system',
       type: 'system',
     });
     res.json(message);
   } catch (error) {
-    if (error instanceof SwalvoError) {
+    if (error instanceof LivqenoError) {
       res.status(error.statusCode ?? 502).json({ error: error.message, code: error.code });
       return;
     }
@@ -97,6 +97,6 @@ app.post('/api/chat/announce', async (req, res) => {
 
 const port = process.env.PORT ?? 8788;
 app.listen(port, () => {
-  console.log(`Swalvo chat example backend listening on http://localhost:${port}`);
+  console.log(`Livqeno chat example backend listening on http://localhost:${port}`);
   console.log(`Conversation: ${ROOM}`);
 });

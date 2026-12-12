@@ -1,5 +1,5 @@
-name: swalvo_sdk_test_app
-description: "Flutter: an integration-test dashboard for the real swalvo_rtc/swalvo_chat/swalvo_live SDKs against a real Swalvo backend."
+name: livqeno_sdk_test_app
+description: "Flutter: an integration-test dashboard for the real livqeno_rtc/livqeno_chat/livqeno_live SDKs against a real Livqeno backend."
 publish_to: 'none'
 version: 0.1.0
 
@@ -10,9 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  swalvo_rtc: ^0.3.0
-  swalvo_chat: ^0.2.0
-  swalvo_live: ^0.2.1
+  livqeno_rtc: ^0.3.0
+  livqeno_chat: ^0.2.0
+  livqeno_live: ^0.2.1
   http: ^1.2.2
 
 dev_dependencies:

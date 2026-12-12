@@ -1,9 +1,9 @@
-import { Inbox, ModerationApi, type InboxPage, type OutboxEntry } from '@swalvo/chat';
+import { Inbox, ModerationApi, type InboxPage, type OutboxEntry } from '@livqeno/chat';
 
 /**
  * A `ChatClient` stand-in for the Phase 3 hooks and UI kit.
  *
- * The inbox and the moderation state are the real `@swalvo/chat`
+ * The inbox and the moderation state are the real `@livqeno/chat`
  * classes wired to fakes, so the hooks are tested against the behaviour
  * they will actually see; the socket, REST and outbox transport are fakes
  * a test drives by hand.

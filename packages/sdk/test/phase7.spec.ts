@@ -1,4 +1,4 @@
-import { SwalvoAdapter } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from '../src/internal/sfu/livqeno-adapter';
 import type { Logger } from '../src/logger';
 import type { Participant, ParticipantMetadataSnapshot, RemoteParticipant } from '../src/participant';
 import type { RemoteTrack } from '../src/track';
@@ -46,7 +46,7 @@ function recordingLogger(): Logger & { warnings: string[] } {
   };
 }
 
-const connected: SwalvoAdapter[] = [];
+const connected: LivqenoAdapter[] = [];
 
 async function connectAdapter(
   options: {
@@ -55,8 +55,8 @@ async function connectAdapter(
     token?: string;
     logger?: Logger;
   } = {},
-): Promise<{ adapter: SwalvoAdapter; socket: FakeWebSocket }> {
-  const adapter = new SwalvoAdapter(options.logger ?? recordingLogger(), false, { adaptiveStream: false });
+): Promise<{ adapter: LivqenoAdapter; socket: FakeWebSocket }> {
+  const adapter = new LivqenoAdapter(options.logger ?? recordingLogger(), false, { adaptiveStream: false });
   const connecting = adapter.connect(ENDPOINT, options.token ?? token(), []);
   await flush();
   const socket = FakeWebSocket.latest;

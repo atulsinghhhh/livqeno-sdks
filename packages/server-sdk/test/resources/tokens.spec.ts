@@ -1,10 +1,10 @@
 import { TokensResource } from '../../src/resources/tokens';
-import type { SwalvoHttpClient } from '../../src/http-client';
+import type { LivqenoHttpClient } from '../../src/http-client';
 
 describe('TokensResource', () => {
-  it('POSTs to /v1/rooms/:room/rtc-tokens with the Swalvo permission vocabulary', async () => {
+  it('POSTs to /v1/rooms/:room/rtc-tokens with the Livqeno permission vocabulary', async () => {
     const http = { request: jest.fn().mockResolvedValue({ token: 't', expiresAt: '2026-01-01T00:00:00Z' }) };
-    const resource = new TokensResource(http as unknown as SwalvoHttpClient);
+    const resource = new TokensResource(http as unknown as LivqenoHttpClient);
 
     const result = await resource.create({
       room: 'room-123',
@@ -29,7 +29,7 @@ describe('TokensResource', () => {
   it('never logs the returned token; it is just returned data, not written anywhere', async () => {
     const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
     const http = { request: jest.fn().mockResolvedValue({ token: 'super-secret-rtc-token' }) };
-    const resource = new TokensResource(http as unknown as SwalvoHttpClient);
+    const resource = new TokensResource(http as unknown as LivqenoHttpClient);
 
     await resource.create({ room: 'room-1', identity: 'alice' });
 
@@ -39,7 +39,7 @@ describe('TokensResource', () => {
 
   it('passes metadata, attributes and updateOwnMetadata through', async () => {
     const http = { request: jest.fn().mockResolvedValue({ token: 't' }) };
-    const resource = new TokensResource(http as unknown as SwalvoHttpClient);
+    const resource = new TokensResource(http as unknown as LivqenoHttpClient);
 
     await resource.create({
       room: 'r1',

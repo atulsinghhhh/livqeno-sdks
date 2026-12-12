@@ -1,4 +1,4 @@
-import { SwalvoChatConnectionError, toSwalvoChatError, type SwalvoChatError } from '../errors';
+import { LivqenoChatConnectionError, toLivqenoChatError, type LivqenoChatError } from '../errors';
 import type { Logger } from '../logger';
 import { backoffDelayMs } from './backoff';
 
@@ -40,7 +40,7 @@ export interface TransportHandlers {
    */
   onClose: (info: { code: number; reason: string; willReconnect: boolean; terminal: boolean }) => void;
   onReconnecting: (attempt: number, delayMs: number) => void;
-  onError: (error: SwalvoChatError) => void;
+  onError: (error: LivqenoChatError) => void;
 }
 
 /**
@@ -96,7 +96,7 @@ export class SocketTransport {
 
   send(frame: Record<string, unknown>): void {
     if (!this.socket || this.socket.readyState !== 1) {
-      throw new SwalvoChatConnectionError('Not connected; call connect() first', 'CONNECTION_CLOSED');
+      throw new LivqenoChatConnectionError('Not connected; call connect() first', 'CONNECTION_CLOSED');
     }
     this.socket.send(JSON.stringify(frame));
   }
@@ -137,7 +137,7 @@ export class SocketTransport {
       socket = factory(url);
     } catch (error) {
       this.handlers.onError(
-        new SwalvoChatConnectionError('Could not open a chat connection', 'CONNECTION_FAILED', error),
+        new LivqenoChatConnectionError('Could not open a chat connection', 'CONNECTION_FAILED', error),
       );
       this.scheduleReconnect();
       return;
@@ -196,7 +196,7 @@ export class SocketTransport {
       });
 
       if (terminal) {
-        this.handlers.onError(toSwalvoChatError(event.reason || 'UNAUTHORIZED', 'The chat connection was rejected'));
+        this.handlers.onError(toLivqenoChatError(event.reason || 'UNAUTHORIZED', 'The chat connection was rejected'));
         return;
       }
 
@@ -210,7 +210,7 @@ export class SocketTransport {
       // looks exactly like one that's still trying.
       if (this.options.autoReconnect && attemptsExhausted) {
         this.handlers.onError(
-          new SwalvoChatConnectionError(
+          new LivqenoChatConnectionError(
             `Could not reconnect after ${this.options.maxReconnectAttempts} attempts`,
             'CONNECTION_FAILED',
           ),
@@ -225,7 +225,7 @@ export class SocketTransport {
     }
     if (this.attempt >= this.options.maxReconnectAttempts) {
       this.handlers.onError(
-        new SwalvoChatConnectionError(
+        new LivqenoChatConnectionError(
           `Could not reconnect after ${this.options.maxReconnectAttempts} attempts`,
           'CONNECTION_FAILED',
         ),

@@ -1,4 +1,4 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { lastClient, resetFakeRtc } from './helpers/fake-rtc-client';

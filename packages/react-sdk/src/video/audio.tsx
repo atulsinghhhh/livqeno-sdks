@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ButtonHTMLAttributes } from 'react';
-import type { Room, Track } from '@swalvo/rtc';
+import type { Room, Track } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { useOptionalRoom } from '../hooks';
 import { SpeakerIcon } from './icons';
@@ -33,7 +33,7 @@ export function RoomAudioRenderer({ volume = 1, muted = false, room: explicitRoo
   const room = explicitRoom ?? contextRoom;
   const tracks = useTracks(MIC_SOURCES, { room, onlySubscribed: true });
   return (
-    <div className="swalvo-room-audio" hidden aria-hidden="true" style={{ display: 'none' }}>
+    <div className="livqeno-room-audio" hidden aria-hidden="true" style={{ display: 'none' }}>
       {tracks
         .filter((ref) => !ref.isLocal && ref.track)
         .map((ref) => (
@@ -85,12 +85,12 @@ export function StartAudio({ label = 'Start audio', room, className, children, .
     <button
       type="button"
       {...rest}
-      className={cx('swalvo-button', 'swalvo-start-audio', className)}
+      className={cx('livqeno-button', 'livqeno-start-audio', className)}
       data-variant="primary"
       onClick={() => void startAudio()}
     >
       <SpeakerIcon />
-      <span className="swalvo-button__label">{children ?? label}</span>
+      <span className="livqeno-button__label">{children ?? label}</span>
     </button>
   );
 }

@@ -1,27 +1,27 @@
-import { createRTCClient, type RTCClient, type RTCClientConfig, type Room } from '@swalvo/rtc';
-import { createChatClient, type ChatClient, type ChatClientConfig } from '@swalvo/chat';
+import { createRTCClient, type RTCClient, type RTCClientConfig, type Room } from '@livqeno/rtc';
+import { createChatClient, type ChatClient, type ChatClientConfig } from '@livqeno/chat';
 import { LiveStream } from './live/live-stream';
 import type { LiveStreamCredentials } from './live/types';
 
-export type { Swalvo as SwalvoClient };
+export type { Livqeno as LivqenoClient };
 
 /**
- * Everything `new Swalvo(...)` accepts.
+ * Everything `new Livqeno(...)` accepts.
  *
  * RTC and chat credentials are independent of each other, and so are the
  * two halves of this config. Supply whichever planes your app actually
  * uses. All three of these are valid:
  *
  * ```ts
- * new Swalvo({ token, endpoint });                                  // calls only
- * new Swalvo({ chatToken, chatApiUrl });                            // messaging only
- * new Swalvo({ token, endpoint, chatToken, chatApiUrl });           // both
+ * new Livqeno({ token, endpoint });                                  // calls only
+ * new Livqeno({ chatToken, chatApiUrl });                            // messaging only
+ * new Livqeno({ token, endpoint, chatToken, chatApiUrl });           // both
  * ```
  *
  * Every value here comes out of your backend's token-mint response. Don't
  * hand-construct any of them.
  */
-export interface SwalvoConfig {
+export interface LivqenoConfig {
   /**
    * RTC token from your backend. Never mint one in the browser.
    * Optional alongside `endpoint`; leave both out for a messaging-only app.
@@ -36,7 +36,7 @@ export interface SwalvoConfig {
   telemetryUrl?: string;
   /** Defaults to true. */
   autoReconnect?: boolean;
-  /** Fresh RTC token for the same room and identity. See `RTCClientConfig.refreshToken` in `@swalvo/rtc`. */
+  /** Fresh RTC token for the same room and identity. See `RTCClientConfig.refreshToken` in `@livqeno/rtc`. */
   refreshToken?: () => Promise<string>;
 
   /**
@@ -50,7 +50,7 @@ export interface SwalvoConfig {
    * standard deployment.
    *
    * In practice you need it whenever `chatToken` is set. Without it, or
-   * `chatUrl`, there's nowhere to connect, and `@swalvo/chat` says so at
+   * `chatUrl`, there's nowhere to connect, and `@livqeno/chat` says so at
    * construction instead of falling over later.
    */
   chatApiUrl?: string;
@@ -66,44 +66,44 @@ export interface SwalvoConfig {
 }
 
 /**
- * Swalvo for the browser, RTC and chat behind a single object.
+ * Livqeno for the browser, RTC and chat behind a single object.
  *
- * A facade, not a third implementation. `swalvo.rtc` is a genuine
- * `RTCClient` from `@swalvo/rtc`, and `swalvo.chat` a genuine `ChatClient`
- * from `@swalvo/chat`. Every method, event and type documented for those
+ * A facade, not a third implementation. `livqeno.rtc` is a genuine
+ * `RTCClient` from `@livqeno/rtc`, and `livqeno.chat` a genuine `ChatClient`
+ * from `@livqeno/chat`. Every method, event and type documented for those
  * packages applies here untouched, because they *are* those objects.
  *
  * ```ts
- * const swalvo = new Swalvo({ token, endpoint, chatToken, chatApiUrl });
+ * const livqeno = new Livqeno({ token, endpoint, chatToken, chatApiUrl });
  *
- * const room = await swalvo.join('room_123');
+ * const room = await livqeno.join('room_123');
  * await room.enableCamera();
  *
- * await swalvo.chat!.connect({ room: 'room_123' });
- * await swalvo.chat!.sendMessage({ text: 'Hello' });
+ * await livqeno.chat!.connect({ room: 'room_123' });
+ * await livqeno.chat!.sendMessage({ text: 'Hello' });
  * ```
  *
- * **If you only want calls, use `@swalvo/rtc` directly.** It's around
+ * **If you only want calls, use `@livqeno/rtc` directly.** It's around
  * 10 KB gzipped and drags in no messaging code at all. This package is for
  * apps that want both halves without wiring up two clients by hand, and it
- * mirrors the shape `@swalvo/react-native` already gives mobile so the
+ * mirrors the shape `@livqeno/react-native` already gives mobile so the
  * same mental model carries across.
  */
-export class Swalvo {
+export class Livqeno {
   /** Not there for a messaging-only app. See the constructor. */
   readonly rtc?: RTCClient;
   /** Not there for an RTC-only app. See the constructor. */
   readonly chat?: ChatClient;
   /**
-   * Swalvo Live Streaming. Unlike `rtc` and `chat` above, this doesn't care
-   * what credentials the `Swalvo` instance was built with. A live stream's
+   * Livqeno Live Streaming. Unlike `rtc` and `chat` above, this doesn't care
+   * what credentials the `Livqeno` instance was built with. A live stream's
    * host, co-host and viewer tokens are minted per stream and per role by
    * your backend (`POST /v1/live-streams/:id/hosts` or
    * `.../viewer-tokens`), so `live.join()` is there on every instance no
-   * matter what you passed to `new Swalvo(...)`.
+   * matter what you passed to `new Livqeno(...)`.
    *
    * ```ts
-   * const stream = await swalvo.live.join(credentials);
+   * const stream = await livqeno.live.join(credentials);
    * if (stream.isHost) await stream.room.enableCamera();
    * ```
    */
@@ -111,21 +111,21 @@ export class Swalvo {
 
   private currentRoom?: Room;
 
-  constructor(config: SwalvoConfig) {
+  constructor(config: LivqenoConfig) {
     this.live = { join: (credentials) => LiveStream.join(credentials) };
 
     // One without the other is always a mistake, and failing here is a lot
     // kinder than failing at join() with a baffling connection error.
     if (Boolean(config.token) !== Boolean(config.endpoint)) {
       throw new Error(
-        'Swalvo needs both `token` and `endpoint` for RTC, or neither for a messaging-only app. ' +
+        'Livqeno needs both `token` and `endpoint` for RTC, or neither for a messaging-only app. ' +
           'Both come from the same token-mint response.',
       );
     }
 
     if (!config.token && !config.chatToken) {
       throw new Error(
-        'Swalvo needs at least one credential: `token` + `endpoint` for calls, `chatToken` for messaging, or both.',
+        'Livqeno needs at least one credential: `token` + `endpoint` for calls, `chatToken` for messaging, or both.',
       );
     }
 
@@ -176,8 +176,8 @@ export class Swalvo {
   async join(roomId: string): Promise<Room> {
     if (!this.rtc) {
       throw new Error(
-        'This Swalvo instance has no RTC credentials, so it cannot join a room. ' +
-          'Pass `token` and `endpoint` to enable calls, or use `swalvo.chat` for messaging.',
+        'This Livqeno instance has no RTC credentials, so it cannot join a room. ' +
+          'Pass `token` and `endpoint` to enable calls, or use `livqeno.chat` for messaging.',
       );
     }
 
@@ -202,30 +202,30 @@ export class Swalvo {
 }
 
 /** Functional alias, to match `createRTCClient` and `createChatClient`. */
-export function createSwalvo(config: SwalvoConfig): Swalvo {
-  return new Swalvo(config);
+export function createLivqeno(config: LivqenoConfig): Livqeno {
+  return new Livqeno(config);
 }
 
 // Re-exported so an app on this facade doesn't need direct imports from
 // the underlying packages just to name a common type.
-export type { Room, RTCClient, RTCClientConfig } from '@swalvo/rtc';
-export { RTCError, isRTCError } from '@swalvo/rtc';
-export type { ChatClient, ChatMessage, ChatConnectionState } from '@swalvo/chat';
-export { isSwalvoChatError } from '@swalvo/chat';
+export type { Room, RTCClient, RTCClientConfig } from '@livqeno/rtc';
+export { RTCError, isRTCError } from '@livqeno/rtc';
+export type { ChatClient, ChatMessage, ChatConnectionState } from '@livqeno/chat';
+export { isLivqenoChatError } from '@livqeno/chat';
 
-// Deprecated Raven* aliases (renamed to Swalvo*); same values, so `instanceof` and existing imports keep working.
-/** @deprecated Renamed to {@link Swalvo}. */
-export const Raven = Swalvo;
-/** @deprecated Renamed to {@link Swalvo}. */
-export type Raven = Swalvo;
-/** @deprecated Renamed to {@link SwalvoClient}. */
-export type RavenClient = Swalvo;
-/** @deprecated Renamed to {@link SwalvoConfig}. */
-export type RavenConfig = SwalvoConfig;
-/** @deprecated Renamed to {@link createSwalvo}. */
-export const createRaven = createSwalvo;
-/** @deprecated Renamed to {@link isSwalvoChatError}. */
-export { isRavenChatError } from '@swalvo/chat';
+// Deprecated Raven* aliases (renamed to Livqeno*); same values, so `instanceof` and existing imports keep working.
+/** @deprecated Renamed to {@link Livqeno}. */
+export const Raven = Livqeno;
+/** @deprecated Renamed to {@link Livqeno}. */
+export type Raven = Livqeno;
+/** @deprecated Renamed to {@link LivqenoClient}. */
+export type RavenClient = Livqeno;
+/** @deprecated Renamed to {@link LivqenoConfig}. */
+export type RavenConfig = LivqenoConfig;
+/** @deprecated Renamed to {@link createLivqeno}. */
+export const createRaven = createLivqeno;
+/** @deprecated Renamed to {@link isLivqenoChatError}. */
+export { isRavenChatError } from '@livqeno/chat';
 
 export { LiveStream, joinLiveStream } from './live/live-stream';
 export type {
@@ -237,3 +237,5 @@ export type {
   LiveStreamTranscriptionSegment,
   LiveStreamTranscriptionState,
 } from './live/types';
+
+export * from './swalvo-aliases';

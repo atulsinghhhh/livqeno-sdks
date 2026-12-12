@@ -1,5 +1,5 @@
-import { SwalvoHttpClient } from '../src/http-client';
-import { SwalvoError } from '../src/errors';
+import { LivqenoHttpClient } from '../src/http-client';
+import { LivqenoError } from '../src/errors';
 
 function mockFetchSequence(
   ...responses: Array<{ status: number; body?: unknown; headers?: Record<string, string> } | Error>
@@ -23,10 +23,10 @@ function mockFetchSequence(
   return fn;
 }
 
-describe('SwalvoHttpClient', () => {
+describe('LivqenoHttpClient', () => {
   it('throws INVALID_CONFIG synchronously when apiKey is missing', () => {
-    expect(() => new SwalvoHttpClient({ apiKey: '' })).toThrow(SwalvoError);
-    expect(() => new SwalvoHttpClient({ apiKey: '' })).toThrow(/apiKey is required/);
+    expect(() => new LivqenoHttpClient({ apiKey: '' })).toThrow(LivqenoError);
+    expect(() => new LivqenoHttpClient({ apiKey: '' })).toThrow(/apiKey is required/);
   });
 
   describe('baseUrl in production (external developer report #5)', () => {
@@ -38,36 +38,36 @@ describe('SwalvoHttpClient', () => {
 
     it('throws instead of silently defaulting to localhost when NODE_ENV=production and baseUrl is omitted', () => {
       process.env.NODE_ENV = 'production';
-      expect(() => new SwalvoHttpClient({ apiKey: 'k' })).toThrow(SwalvoError);
-      expect(() => new SwalvoHttpClient({ apiKey: 'k' })).toThrow(/baseUrl is required outside local development/);
+      expect(() => new LivqenoHttpClient({ apiKey: 'k' })).toThrow(LivqenoError);
+      expect(() => new LivqenoHttpClient({ apiKey: 'k' })).toThrow(/baseUrl is required outside local development/);
     });
 
     it('does not throw in production when baseUrl is given explicitly', () => {
       process.env.NODE_ENV = 'production';
-      expect(() => new SwalvoHttpClient({ apiKey: 'k', baseUrl: 'https://api.livqeno.com' })).not.toThrow();
+      expect(() => new LivqenoHttpClient({ apiKey: 'k', baseUrl: 'https://api.livqeno.com' })).not.toThrow();
     });
 
     it('still defaults to localhost outside production, e.g. NODE_ENV unset or "development"', () => {
       delete process.env.NODE_ENV;
-      const client = new SwalvoHttpClient({ apiKey: 'k' });
-      expect(client.toString()).toBe('SwalvoHttpClient(http://localhost:4100)');
+      const client = new LivqenoHttpClient({ apiKey: 'k' });
+      expect(client.toString()).toBe('LivqenoHttpClient(http://localhost:4100)');
     });
   });
 
   it('sends the Authorization header and a User-Agent identifying the SDK', async () => {
     const fetchMock = mockFetchSequence({ status: 200, body: [] });
-    const client = new SwalvoHttpClient({ apiKey: 'rvk_abc.secret' });
+    const client = new LivqenoHttpClient({ apiKey: 'rvk_abc.secret' });
 
     await client.request('/v1/rooms');
 
     const [, options] = fetchMock.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }];
     expect(options.headers.Authorization).toBe('Bearer rvk_abc.secret');
-    expect(options.headers['User-Agent']).toMatch(/^Swalvo-Server-SDK\/\d+\.\d+\.\d+ \(node\)$/);
+    expect(options.headers['User-Agent']).toMatch(/^Livqeno-Server-SDK\/\d+\.\d+\.\d+ \(node\)$/);
   });
 
   it('defaults to http://localhost:4100 when no baseUrl is given', async () => {
     const fetchMock = mockFetchSequence({ status: 200, body: [] });
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await client.request('/v1/rooms');
 
@@ -77,7 +77,7 @@ describe('SwalvoHttpClient', () => {
 
   it('serializes typed query params, omitting undefined values', async () => {
     const fetchMock = mockFetchSequence({ status: 200, body: [] });
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await client.request('/v1/connections', { query: { roomId: 'room-1', state: undefined, limit: 10 } });
 
@@ -97,27 +97,27 @@ describe('SwalvoHttpClient', () => {
       },
     });
     global.fetch = fetchMock as unknown as typeof fetch;
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await expect(client.request('/v1/rooms/r1')).resolves.toBeUndefined();
   });
 
-  it('maps a 401 response to a SwalvoError with the right code/statusCode/requestId', async () => {
+  it('maps a 401 response to a LivqenoError with the right code/statusCode/requestId', async () => {
     mockFetchSequence({
       status: 401,
       body: { message: 'Invalid or missing credentials', code: 'UNAUTHORIZED' },
       headers: { 'x-request-id': 'req-123' },
     });
-    const client = new SwalvoHttpClient({ apiKey: 'bad-key' });
+    const client = new LivqenoHttpClient({ apiKey: 'bad-key' });
 
     try {
       await client.request('/v1/rooms');
       throw new Error('expected request() to throw');
     } catch (error) {
-      expect(error).toBeInstanceOf(SwalvoError);
-      expect((error as SwalvoError).statusCode).toBe(401);
-      expect((error as SwalvoError).requestId).toBe('req-123');
-      expect((error as SwalvoError).message).toBe('Invalid or missing credentials');
+      expect(error).toBeInstanceOf(LivqenoError);
+      expect((error as LivqenoError).statusCode).toBe(401);
+      expect((error as LivqenoError).requestId).toBe('req-123');
+      expect((error as LivqenoError).message).toBe('Invalid or missing credentials');
     }
   });
 
@@ -126,7 +126,7 @@ describe('SwalvoHttpClient', () => {
       { status: 503, body: { message: 'unavailable' } },
       { status: 200, body: [{ id: 'r1' }] },
     );
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     const result = await client.request('/v1/rooms');
 
@@ -139,7 +139,7 @@ describe('SwalvoHttpClient', () => {
       { status: 429, body: { message: 'rate limit exceeded' } },
       { status: 200, body: [] },
     );
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await client.request('/v1/rooms');
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -147,7 +147,7 @@ describe('SwalvoHttpClient', () => {
 
   it('never retries a 400 (validation error)', async () => {
     const fetchMock = mockFetchSequence({ status: 400, body: { message: 'bad input' } });
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await expect(client.request('/v1/rooms')).rejects.toMatchObject({ statusCode: 400 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -156,7 +156,7 @@ describe('SwalvoHttpClient', () => {
   it('never retries a 401/403/404', async () => {
     for (const status of [401, 403, 404]) {
       const fetchMock = mockFetchSequence({ status, body: { message: 'nope' } });
-      const client = new SwalvoHttpClient({ apiKey: 'k' });
+      const client = new LivqenoHttpClient({ apiKey: 'k' });
       await expect(client.request('/v1/rooms')).rejects.toMatchObject({ statusCode: status });
       expect(fetchMock).toHaveBeenCalledTimes(1);
     }
@@ -164,19 +164,19 @@ describe('SwalvoHttpClient', () => {
 
   it('never retries when retryable: false is passed, even for a 503', async () => {
     const fetchMock = mockFetchSequence({ status: 503, body: { message: 'unavailable' } });
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await expect(client.request('/v1/rooms', { retryable: false })).rejects.toMatchObject({ statusCode: 503 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('maps a network-level failure to a NETWORK_ERROR SwalvoError after exhausting retries', async () => {
+  it('maps a network-level failure to a NETWORK_ERROR LivqenoError after exhausting retries', async () => {
     const fetchMock = mockFetchSequence(
       new Error('ECONNREFUSED'),
       new Error('ECONNREFUSED'),
       new Error('ECONNREFUSED'),
     );
-    const client = new SwalvoHttpClient({ apiKey: 'k' });
+    const client = new LivqenoHttpClient({ apiKey: 'k' });
 
     await expect(client.request('/v1/rooms')).rejects.toMatchObject({ code: 'RAVEN_NETWORK_ERROR' });
     expect(fetchMock).toHaveBeenCalledTimes(3);
@@ -193,7 +193,7 @@ describe('SwalvoHttpClient', () => {
           });
         }),
     ) as unknown as typeof fetch;
-    const client = new SwalvoHttpClient({ apiKey: 'k', timeout: 20, maxRetries: 0 });
+    const client = new LivqenoHttpClient({ apiKey: 'k', timeout: 20, maxRetries: 0 });
 
     await expect(client.request('/v1/rooms')).rejects.toMatchObject({ code: 'RAVEN_TIMEOUT' });
   }, 2000);
@@ -201,7 +201,7 @@ describe('SwalvoHttpClient', () => {
   describe('the error vocabulary', () => {
     it('passes the API code through untouched', async () => {
       mockFetchSequence({ status: 404, body: { code: 'RAVEN_ROOM_NOT_FOUND', message: 'Room not found' } });
-      const client = new SwalvoHttpClient({ apiKey: 'k' });
+      const client = new LivqenoHttpClient({ apiKey: 'k' });
 
       await expect(client.request('/v1/rooms/x', { retryable: false })).rejects.toMatchObject({
         code: 'RAVEN_ROOM_NOT_FOUND',
@@ -221,7 +221,7 @@ describe('SwalvoHttpClient', () => {
       [503, 'RAVEN_INTERNAL_ERROR'],
     ])('derives %s into %s when the body carries no code', async (status, expected) => {
       mockFetchSequence({ status, body: '<html>Gateway error</html>' });
-      const client = new SwalvoHttpClient({ apiKey: 'k', maxRetries: 0 });
+      const client = new LivqenoHttpClient({ apiKey: 'k', maxRetries: 0 });
 
       await expect(client.request('/v1/rooms', { retryable: false })).rejects.toMatchObject({
         code: expected,
@@ -234,7 +234,7 @@ describe('SwalvoHttpClient', () => {
         body: { code: 'RAVEN_INTERNAL_ERROR', message: 'boom' },
         headers: { 'x-request-id': 'req_abc123' },
       });
-      const client = new SwalvoHttpClient({ apiKey: 'k', maxRetries: 0 });
+      const client = new LivqenoHttpClient({ apiKey: 'k', maxRetries: 0 });
 
       await expect(client.request('/v1/rooms', { retryable: false })).rejects.toMatchObject({
         requestId: 'req_abc123',
@@ -244,19 +244,19 @@ describe('SwalvoHttpClient', () => {
 
   describe('secret redaction', () => {
     it('toString() never includes the API key', () => {
-      const client = new SwalvoHttpClient({ apiKey: 'rvk_super-secret-value.dontleakme' });
+      const client = new LivqenoHttpClient({ apiKey: 'rvk_super-secret-value.dontleakme' });
       expect(String(client)).not.toContain('dontleakme');
       expect(client.toString()).not.toContain('rvk_super-secret-value');
     });
 
     it('JSON.stringify() never includes the API key', () => {
-      const client = new SwalvoHttpClient({ apiKey: 'rvk_super-secret-value.dontleakme' });
+      const client = new LivqenoHttpClient({ apiKey: 'rvk_super-secret-value.dontleakme' });
       expect(JSON.stringify(client)).not.toContain('dontleakme');
     });
 
-    it('a thrown SwalvoError never includes the API key, even when the server echoes the request', async () => {
+    it('a thrown LivqenoError never includes the API key, even when the server echoes the request', async () => {
       mockFetchSequence({ status: 400, body: { message: 'validation failed', code: 'VALIDATION_FAILED' } });
-      const client = new SwalvoHttpClient({ apiKey: 'rvk_super-secret-value.dontleakme' });
+      const client = new LivqenoHttpClient({ apiKey: 'rvk_super-secret-value.dontleakme' });
 
       try {
         await client.request('/v1/rooms');

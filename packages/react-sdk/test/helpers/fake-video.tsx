@@ -1,11 +1,11 @@
 import { act, render, type RenderResult } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { SwalvoRoom } from '../../src/swalvo-room';
+import { LivqenoRoom } from '../../src/livqeno-room';
 import { FakeEmitter, FakeRoom, lastClient } from './fake-rtc-client';
 
 /**
  * Doubles for the video UI kit specs: participants and tracks shaped like
- * @swalvo/rtc's, plus a renderer that mounts <SwalvoRoom> and completes
+ * @livqeno/rtc's, plus a renderer that mounts <LivqenoRoom> and completes
  * the join. Same approach as media-hooks.spec.tsx.
  */
 
@@ -102,9 +102,9 @@ export async function renderInRoom(
   room: VideoRoom = videoRoom(),
 ): Promise<RenderResult & { room: VideoRoom }> {
   const result = render(
-    <SwalvoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
+    <LivqenoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
       {children}
-    </SwalvoRoom>,
+    </LivqenoRoom>,
   );
   await act(async () => {
     lastClient().pendingJoin.resolve(room as unknown as FakeRoom);

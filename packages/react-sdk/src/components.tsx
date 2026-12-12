@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { LocalParticipant, RemoteParticipant, Track } from '@swalvo/rtc';
+import type { LocalParticipant, RemoteParticipant, Track } from '@livqeno/rtc';
 import { useConnectionQuality, useIsSpeaking, useLocalParticipant } from './hooks';
 
 /**
@@ -13,11 +13,11 @@ import { useConnectionQuality, useIsSpeaking, useLocalParticipant } from './hook
  * through `Track.attach()` and `.detach()`. Never touches SDP or track
  * internals itself.
  */
-export interface SwalvoVideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, 'ref'> {
+export interface LivqenoVideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, 'ref'> {
   track?: Track;
 }
 
-export function SwalvoVideo({ track, ...props }: SwalvoVideoProps) {
+export function LivqenoVideo({ track, ...props }: LivqenoVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -32,11 +32,11 @@ export function SwalvoVideo({ track, ...props }: SwalvoVideoProps) {
   return <video ref={ref} autoPlay playsInline {...props} />;
 }
 
-export interface SwalvoAudioProps extends Omit<React.AudioHTMLAttributes<HTMLAudioElement>, 'ref'> {
+export interface LivqenoAudioProps extends Omit<React.AudioHTMLAttributes<HTMLAudioElement>, 'ref'> {
   track?: Track;
 }
 
-export function SwalvoAudio({ track, ...props }: SwalvoAudioProps) {
+export function LivqenoAudio({ track, ...props }: LivqenoAudioProps) {
   const ref = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -60,8 +60,8 @@ export interface ParticipantViewProps {
   speakingClassName?: string;
   /**
    * Renders a small connection-quality indicator next to the label
-   * (`<span data-swalvo-connection-quality="good">`), unstyled. Off by
-   * default. The score is on the tile as `data-swalvo-connection-quality`
+   * (`<span data-livqeno-connection-quality="good">`), unstyled. Off by
+   * default. The score is on the tile as `data-livqeno-connection-quality`
    * either way, for CSS.
    */
   showConnectionQuality?: boolean;
@@ -78,10 +78,10 @@ const QUALITY_LABELS: Record<string, string> = {
 /**
  * A ready-made tile: video (camera or screen share), audio, an identity
  * label. Entirely optional. If it doesn't fit, build your own from
- * `useParticipants()` plus `SwalvoVideo`/`SwalvoAudio`.
+ * `useParticipants()` plus `LivqenoVideo`/`LivqenoAudio`.
  *
  * Headless about styling: speaking and connection quality are exposed as
- * `data-swalvo-speaking` and `data-swalvo-connection-quality` attributes on
+ * `data-livqeno-speaking` and `data-livqeno-connection-quality` attributes on
  * the tile, so a stylesheet can react to them without any props at all.
  */
 export function ParticipantView({
@@ -100,17 +100,17 @@ export function ParticipantView({
   return (
     <div
       className={classes}
-      data-swalvo-participant={participant.identity}
-      data-swalvo-speaking={speaking ? 'true' : 'false'}
-      data-swalvo-connection-quality={quality}
+      data-livqeno-participant={participant.identity}
+      data-livqeno-speaking={speaking ? 'true' : 'false'}
+      data-livqeno-connection-quality={quality}
     >
       {videoTrack ? (
-        <SwalvoVideo track={videoTrack} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <LivqenoVideo track={videoTrack} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       ) : null}
-      {audioTrack ? <SwalvoAudio track={audioTrack} /> : null}
-      <span data-swalvo-participant-label>{label ?? participant.identity}</span>
+      {audioTrack ? <LivqenoAudio track={audioTrack} /> : null}
+      <span data-livqeno-participant-label>{label ?? participant.identity}</span>
       {showConnectionQuality ? (
-        <span data-swalvo-connection-quality={quality} role="img" aria-label={QUALITY_LABELS[quality] ?? quality} />
+        <span data-livqeno-connection-quality={quality} role="img" aria-label={QUALITY_LABELS[quality] ?? quality} />
       ) : null}
     </div>
   );

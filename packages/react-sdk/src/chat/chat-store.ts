@@ -5,11 +5,11 @@ import {
   type ChatConnectionState,
   type ChatMessage,
   type PresenceStatus,
-  type SwalvoChatError,
+  type LivqenoChatError,
   type ReadState,
-} from '@swalvo/chat';
+} from '@livqeno/chat';
 
-export interface SwalvoChatSnapshot {
+export interface LivqenoChatSnapshot {
   connectionState: ChatConnectionState;
   client?: ChatClient;
   /** Oldest-first, the order a message list renders in. */
@@ -31,11 +31,11 @@ export interface SwalvoChatSnapshot {
   /** Cursor for the next older page. Null once history runs out. */
   nextCursor: string | null;
   hasMoreHistory: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
   userId?: string;
 }
 
-const INITIAL_SNAPSHOT: SwalvoChatSnapshot = {
+const INITIAL_SNAPSHOT: LivqenoChatSnapshot = {
   connectionState: 'idle',
   messages: [],
   presence: {},
@@ -53,15 +53,15 @@ const INITIAL_SNAPSHOT: SwalvoChatSnapshot = {
  * slice, so a new message doesn't re-render a component that only cares
  * about typing indicators (spec §59, "avoid unnecessary SDK rerenders").
  *
- * Same shape as `SwalvoStore` on the RTC side, and that's on purpose:
+ * Same shape as `LivqenoStore` on the RTC side, and that's on purpose:
  * anyone using both learns one pattern instead of two (spec §43, extend
  * the existing React ecosystem, not building a parallel one).
  *
- * The actual chat logic all lives in `@swalvo/chat`. This class only
+ * The actual chat logic all lives in `@livqeno/chat`. This class only
  * translates. It never touches a WebSocket.
  */
-export class SwalvoChatStore {
-  private snapshot: SwalvoChatSnapshot = INITIAL_SNAPSHOT;
+export class LivqenoChatStore {
+  private snapshot: LivqenoChatSnapshot = INITIAL_SNAPSHOT;
   private readonly listeners = new Set<() => void>();
   private unsubscribers: Array<() => void> = [];
   private client?: ChatClient;
@@ -69,7 +69,7 @@ export class SwalvoChatStore {
   /** Local timers that expire a stale "typing" even when the stop event never turns up. */
   private readonly typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  getSnapshot = (): SwalvoChatSnapshot => this.snapshot;
+  getSnapshot = (): LivqenoChatSnapshot => this.snapshot;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -78,7 +78,7 @@ export class SwalvoChatStore {
     };
   };
 
-  private patch(partial: Partial<SwalvoChatSnapshot>): void {
+  private patch(partial: Partial<LivqenoChatSnapshot>): void {
     this.snapshot = { ...this.snapshot, ...partial };
     for (const listener of this.listeners) listener();
   }
@@ -90,7 +90,7 @@ export class SwalvoChatStore {
 
   async connect(room: string, historyLimit = 50): Promise<void> {
     if (!this.client) {
-      throw new Error('SwalvoChatStore.init() must be called before connect()');
+      throw new Error('LivqenoChatStore.init() must be called before connect()');
     }
     this.room = room;
     this.attach(this.client);
@@ -99,7 +99,7 @@ export class SwalvoChatStore {
     try {
       await this.client.connect({ room });
     } catch (error) {
-      this.patch({ connectionState: 'failed', error: error as SwalvoChatError });
+      this.patch({ connectionState: 'failed', error: error as LivqenoChatError });
       throw error;
     }
 
@@ -197,7 +197,7 @@ export class SwalvoChatStore {
         loadingHistory: false,
       });
     } catch (error) {
-      this.patch({ loadingHistory: false, error: error as SwalvoChatError });
+      this.patch({ loadingHistory: false, error: error as LivqenoChatError });
     }
   };
 
@@ -261,7 +261,7 @@ export class SwalvoChatStore {
       ),
 
       client.on('reconnected', () => {
-        // Messages are not fetched here. @swalvo/chat replays whatever
+        // Messages are not fetched here. @livqeno/chat replays whatever
         // arrived while the socket was down and emits it through the same
         // `message` event, de-duplicated and in order — this store used to
         // do its own single-page catch-up, which silently truncated an
@@ -349,7 +349,7 @@ export class SwalvoChatStore {
         loadingHistory: false,
       });
     } catch (error) {
-      this.patch({ loadingHistory: false, error: error as SwalvoChatError });
+      this.patch({ loadingHistory: false, error: error as LivqenoChatError });
     }
   }
 

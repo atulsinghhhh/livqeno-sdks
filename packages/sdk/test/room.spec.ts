@@ -408,7 +408,11 @@ describe('Room — telemetry (best-effort, Phase 9)', () => {
 
     adapter.setState('failed');
 
-    expect(telemetry.send).toHaveBeenCalledWith('connection_failed');
+    // Carries the failure report (states, candidate counts) so a failed call can be diagnosed.
+    expect(telemetry.send).toHaveBeenCalledWith(
+      'connection_failed',
+      expect.objectContaining({ connectionState: 'failed' }),
+    );
     expect(telemetry.send).toHaveBeenCalledWith('error', expect.objectContaining({ code: 'CONNECTION_FAILED' }));
   });
 

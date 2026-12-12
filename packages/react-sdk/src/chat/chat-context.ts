@@ -1,14 +1,14 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import { SwalvoChatStore } from './chat-store';
+import { LivqenoChatStore } from './chat-store';
 
-export const SwalvoChatStoreContext = createContext<SwalvoChatStore | null>(null);
+export const LivqenoChatStoreContext = createContext<LivqenoChatStore | null>(null);
 
-export function useSwalvoChatStore(): SwalvoChatStore {
-  const store = useContext(SwalvoChatStoreContext);
+export function useLivqenoChatStore(): LivqenoChatStore {
+  const store = useContext(LivqenoChatStoreContext);
   if (!store) {
-    throw new Error('@swalvo/react chat hooks must be used inside a <SwalvoChat>; see docs/sdk/chat.md#react.');
+    throw new Error('@livqeno/react chat hooks must be used inside a <LivqenoChat>; see docs/sdk/chat.md#react.');
   }
   return store;
 }
@@ -16,7 +16,7 @@ export function useSwalvoChatStore(): SwalvoChatStore {
 /**
  * Kept apart from the RTC store's context on purpose.
  *
- * A page can render `<SwalvoRoom>` and `<SwalvoChat>` side by side, a video
+ * A page can render `<LivqenoRoom>` and `<LivqenoChat>` side by side, a video
  * call with a chat panel, and neither provider should be able to satisfy
  * the other's hooks by accident (spec §45, independent SDKs that work
  * together).

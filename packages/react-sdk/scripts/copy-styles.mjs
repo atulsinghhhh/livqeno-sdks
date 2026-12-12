@@ -1,5 +1,5 @@
 // Ships the UI kits' optional default stylesheets as
-// `@swalvo/react/chat/styles.css` and `@swalvo/react/video/styles.css`.
+// `@livqeno/react/chat/styles.css` and `@livqeno/react/video/styles.css`.
 //
 // Copied rather than bundled: no source file imports it (the components
 // are unstyled by default, and importing CSS from library JS would force

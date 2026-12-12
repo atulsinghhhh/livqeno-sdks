@@ -27,11 +27,11 @@ describe('CliError', () => {
 });
 
 describe('notLoggedInError', () => {
-  it('is an auth-kind error suggesting `swalvo login`', () => {
+  it('is an auth-kind error suggesting `livqeno login`', () => {
     const error = notLoggedInError();
     expect(error.kind).toBe('auth');
     expect(error.exitCode).toBe(ExitCode.AuthenticationFailure);
-    expect(error.suggestion).toContain('swalvo login');
+    expect(error.suggestion).toContain('livqeno login');
   });
 });
 
@@ -40,7 +40,7 @@ describe('noProjectSelectedError', () => {
     const error = noProjectSelectedError();
     expect(error.kind).toBe('usage');
     expect(error.exitCode).toBe(ExitCode.InvalidUsage);
-    expect(error.suggestion).toContain('swalvo init');
-    expect(error.suggestion).toContain('swalvo projects use');
+    expect(error.suggestion).toContain('livqeno init');
+    expect(error.suggestion).toContain('livqeno projects use');
   });
 });

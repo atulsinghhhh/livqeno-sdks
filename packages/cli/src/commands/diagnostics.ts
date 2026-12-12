@@ -23,7 +23,7 @@ export function registerDiagnosticsCommand(program: Command): void {
           return;
         }
 
-        printDependency('Swalvo API', diagnostics.api);
+        printDependency('Livqeno API', diagnostics.api);
         printDependency('Authentication', diagnostics.authentication === 'ok' ? 'up' : 'down');
         printDependency('Signaling', diagnostics.dependencies.signaling);
         printDependency('SFU', diagnostics.dependencies.sfu);
@@ -34,16 +34,16 @@ export function registerDiagnosticsCommand(program: Command): void {
 
         process.stdout.write('\n');
         printField(
-          'SDK (@swalvo/rtc) installed in this directory',
-          sdkInstalled ? 'yes' : 'no; run `swalvo sdk install`',
+          'SDK (@livqeno/rtc) installed in this directory',
+          sdkInstalled ? 'yes' : 'no; run `livqeno sdk install`',
         );
 
         // Connection-level diagnostics (ICE and signaling state, browser)
         // only exist for a live browser connection. See
-        // Room.getDiagnostics() in @swalvo/rtc. This CLI process never
+        // Room.getDiagnostics() in @livqeno/rtc. This CLI process never
         // fabricates any of it.
         process.stdout.write(
-          `\nFor live connection diagnostics (ICE state, browser, reconnect count), call room.getDiagnostics() from @swalvo/rtc in your running app; see docs/telemetry.md#client-side-diagnostics.\n`,
+          `\nFor live connection diagnostics (ICE state, browser, reconnect count), call room.getDiagnostics() from @livqeno/rtc in your running app; see docs/telemetry.md#client-side-diagnostics.\n`,
         );
       }),
     );

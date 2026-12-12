@@ -22,7 +22,7 @@ Phase 4.
    ```
 
    Run it again with `"participantIdentity":"bob"` for a second token.
-   (Create a room first with `swalvo rooms create` or `POST /v1/rooms` if
+   (Create a room first with `livqeno rooms create` or `POST /v1/rooms` if
    you don't have a `roomId` yet.)
 
 3. Open `index.html` directly in two browser tabs (double-click it, or

@@ -22,12 +22,12 @@ const OVERVIEW = {
   gateway: { gatewayId: 'gw_abc_123', activeConnections: 2, subscribedRooms: 1, subscribedChannels: 1 },
 };
 
-describe('swalvo chat (integration)', () => {
+describe('livqeno chat (integration)', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-chat-'));
-    process.env.SWALVO_CONFIG_DIR = dir;
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-chat-'));
+    process.env.LIVQENO_CONFIG_DIR = dir;
     await writeCliConfig({ apiUrl: 'http://api.test', currentProject: 'proj-1' });
     await writeCredentials({
       token: 'jwt-token',
@@ -38,7 +38,7 @@ describe('swalvo chat (integration)', () => {
   });
 
   afterEach(async () => {
-    delete process.env.SWALVO_CONFIG_DIR;
+    delete process.env.LIVQENO_CONFIG_DIR;
     await rm(dir, { recursive: true, force: true });
     jest.restoreAllMocks();
   });
@@ -165,7 +165,7 @@ describe('swalvo chat (integration)', () => {
       // Conversations can't be created from the CLI, since that needs an
       // API key, so the empty state has to say where they do come from.
       expect(result.stdout).toContain('No conversations yet');
-      expect(result.stdout).toContain('@swalvo/server');
+      expect(result.stdout).toContain('@livqeno/server');
     });
 
     it('is reachable as `chat list` too', async () => {

@@ -1,5 +1,5 @@
-export { SwalvoRoom } from './swalvo-room';
-export type { SwalvoRoomProps } from './swalvo-room';
+export { LivqenoRoom } from './livqeno-room';
+export type { LivqenoRoomProps } from './livqeno-room';
 
 export {
   useActiveSpeakers,
@@ -11,32 +11,32 @@ export {
   useLocalParticipant,
   useMicrophone,
   useParticipants,
-  useSwalvo,
-  useSwalvoClient,
-  useSwalvoError,
+  useLivqeno,
+  useLivqenoClient,
+  useLivqenoError,
   useRemoteParticipants,
   useRoom,
   useTrackSubscriptionState,
   useTranscription,
   useAgentState,
 } from './hooks';
-export type { TrackSubscriptionInfo, UseSwalvoResult, UseTranscriptionOptions, UseTranscriptionResult } from './hooks';
+export type { TrackSubscriptionInfo, UseLivqenoResult, UseTranscriptionOptions, UseTranscriptionResult } from './hooks';
 
-export { LocalParticipantView, ParticipantView, SwalvoAudio, SwalvoVideo } from './components';
-export type { ParticipantViewProps, SwalvoAudioProps, SwalvoVideoProps } from './components';
+export { LocalParticipantView, ParticipantView, LivqenoAudio, LivqenoVideo } from './components';
+export type { ParticipantViewProps, LivqenoAudioProps, LivqenoVideoProps } from './components';
 
-export type { SwalvoConnectionState, SwalvoSnapshot } from './store';
+export type { LivqenoConnectionState, LivqenoSnapshot } from './store';
 
 // ---------------------------------------------------------------------------
 // Video UI kit: prebuilt call components (<VideoConference>, <PreJoin>,
 // <ParticipantTile>, layouts, controls) and the hooks they are built from.
-// Unstyled by default, with `swalvo-*` classes and data attributes; the
-// optional stylesheet is `@swalvo/react/video/styles.css`. Every export
+// Unstyled by default, with `livqeno-*` classes and data attributes; the
+// optional stylesheet is `@livqeno/react/video/styles.css`. Every export
 // is side-effect free, so an app that imports only hooks bundles none of
 // the components.
 //
-// There is deliberately no separate `@swalvo/react/video` JS entry: these
-// components read the same React context as <SwalvoRoom>, and a second CJS
+// There is deliberately no separate `@livqeno/react/video` JS entry: these
+// components read the same React context as <LivqenoRoom>, and a second CJS
 // bundle would carry a second copy of that context.
 // ---------------------------------------------------------------------------
 export { VideoConference } from './video/video-conference';
@@ -103,11 +103,11 @@ export type {
 export { participantDisplayName, trackReferenceKey, isSameTrackReference } from './video/types';
 export type { LocalUserChoices, TrackReference, TrackSource, TrackSourceWithOptions } from './video/types';
 
-// Re-exported for convenience, so anyone building on @swalvo/react
-// doesn't need a direct @swalvo/rtc import just to name a common type.
+// Re-exported for convenience, so anyone building on @livqeno/react
+// doesn't need a direct @livqeno/rtc import just to name a common type.
 //
 // No media-plane type is ever re-exported (Phase 11 spec §27). Everything
-// here is Swalvo's own vocabulary, which is exactly what let the SFU
+// here is Livqeno's own vocabulary, which is exactly what let the SFU
 // underneath get replaced without touching this file.
 export type {
   ConnectionQuality,
@@ -141,25 +141,25 @@ export type {
   TranscriptionSegment,
   TranscriptionState,
   TranscriptionStatus,
-} from '@swalvo/rtc';
-export { isRTCError, trackKindToMediaKind } from '@swalvo/rtc';
+} from '@livqeno/rtc';
+export { isRTCError, trackKindToMediaKind } from '@livqeno/rtc';
 // The framework-free caption reducer the hooks are built on, for a custom UI.
-export { CaptionStore } from '@swalvo/rtc';
-// End-to-end encryption: pass `e2ee={{ keyProvider }}` to <SwalvoRoom>.
+export { CaptionStore } from '@livqeno/rtc';
+// End-to-end encryption: pass `e2ee={{ keyProvider }}` to <LivqenoRoom>.
 // Re-exported so the worker stays tree-shaken unless one of these is called.
-export { createKeyProvider, createSharedKeyProvider, isE2EESupported } from '@swalvo/rtc';
-export type { KeyProvider } from '@swalvo/rtc';
+export { createKeyProvider, createSharedKeyProvider, isE2EESupported } from '@livqeno/rtc';
+export type { KeyProvider } from '@livqeno/rtc';
 
 // ---------------------------------------------------------------------------
-// Chat (Phase 12), the @swalvo/chat integration.
+// Chat (Phase 12), the @livqeno/chat integration.
 //
 // Its own provider and its own hooks, but sharing this package's existing
 // store/snapshot pattern instead of inventing a second one (spec §43).
 // RTC and Chat stay independent: use either alone, or mount both together
 // for a call with a chat panel.
 // ---------------------------------------------------------------------------
-export { SwalvoChat } from './chat/swalvo-chat';
-export type { SwalvoChatProps } from './chat/swalvo-chat';
+export { LivqenoChat } from './chat/livqeno-chat';
+export type { LivqenoChatProps } from './chat/livqeno-chat';
 
 export {
   useChat,
@@ -180,7 +180,7 @@ export type {
   UseTypingResult,
 } from './chat/chat-hooks';
 
-export type { SwalvoChatSnapshot } from './chat/chat-store';
+export type { LivqenoChatSnapshot } from './chat/chat-store';
 
 // Phase 3: inbox, per-room conversations, moderation, and the headless UI kit.
 export { useConversation, useInbox, useModeration, usePresenceCount, useUnreadCount } from './chat/conversation-hooks';
@@ -201,7 +201,7 @@ export { Thread } from './chat/ui/thread';
 export type { ThreadProps } from './chat/ui/thread';
 
 // Re-exported for convenience, same as the RTC types above, so a chat UI
-// doesn't need a direct @swalvo/chat import for common types.
+// doesn't need a direct @livqeno/chat import for common types.
 export type {
   ChatAttachment,
   ChatClientConfig,
@@ -225,21 +225,21 @@ export type {
   OutboxEntry,
   OutboxStatus,
   OutboxStorage,
-} from '@swalvo/chat';
-export { isSwalvoChatError, SwalvoChatError } from '@swalvo/chat';
+} from '@livqeno/chat';
+export { isLivqenoChatError, LivqenoChatError } from '@livqeno/chat';
 
 // ---------------------------------------------------------------------------
-// Live Streaming (Phase 14), the @swalvo/live integration.
+// Live Streaming (Phase 14), the @livqeno/live integration.
 //
 // A stream's room and chat are an ordinary Room and ChatClient, so
 // useParticipants, useCamera and useMicrophone from above, plus
 // useMessages, useReactions, useTyping and the rest of the chat hooks, all
-// already work inside <SwalvoLiveStream>. src/live/live-hooks.ts explains
+// already work inside <LivqenoLiveStream>. src/live/live-hooks.ts explains
 // why there's no separate useLiveStreamParticipants() or
 // useLiveStreamChat().
 // ---------------------------------------------------------------------------
-export { SwalvoLiveStream } from './live/swalvo-live-stream';
-export type { SwalvoLiveStreamProps } from './live/swalvo-live-stream';
+export { LivqenoLiveStream } from './live/livqeno-live-stream';
+export type { LivqenoLiveStreamProps } from './live/livqeno-live-stream';
 
 export {
   useLiveStream,
@@ -250,13 +250,15 @@ export {
 } from './live/live-hooks';
 export type { UseLiveStreamHostResult, UseLiveStreamResult } from './live/live-hooks';
 
-export type { SwalvoLiveStreamContextValue, SwalvoLiveStreamStatus } from './live/live-context';
+export type { LivqenoLiveStreamContextValue, LivqenoLiveStreamStatus } from './live/live-context';
 
 // Re-exported for convenience, same as the RTC and Chat types above, so a
-// live-streaming UI doesn't need a direct @swalvo/live import for
-// common types. @swalvo/live's own discipline carries over unchanged:
+// live-streaming UI doesn't need a direct @livqeno/live import for
+// common types. @livqeno/live's own discipline carries over unchanged:
 // nothing transport- or media-plane-specific ever reaches this surface.
-export type { LiveStream, LiveStreamCredentials, LiveStreamRole } from '@swalvo/live';
+export type { LiveStream, LiveStreamCredentials, LiveStreamRole } from '@livqeno/live';
 
-// Deprecated Raven* aliases (renamed to Swalvo*).
+// Deprecated Raven* aliases (renamed to Livqeno*).
 export * from './legacy-aliases';
+
+export * from './swalvo-aliases';

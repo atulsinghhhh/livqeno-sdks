@@ -29,12 +29,12 @@ const STREAM = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
-describe('swalvo streams (integration)', () => {
+describe('livqeno streams (integration)', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-streams-'));
-    process.env.SWALVO_CONFIG_DIR = dir;
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-streams-'));
+    process.env.LIVQENO_CONFIG_DIR = dir;
     await writeCliConfig({ apiUrl: 'http://api.test', currentProject: 'proj-1' });
     await writeCredentials({
       token: 'jwt-token',
@@ -45,7 +45,7 @@ describe('swalvo streams (integration)', () => {
   });
 
   afterEach(async () => {
-    delete process.env.SWALVO_CONFIG_DIR;
+    delete process.env.LIVQENO_CONFIG_DIR;
     await rm(dir, { recursive: true, force: true });
     jest.restoreAllMocks();
   });
@@ -68,7 +68,7 @@ describe('swalvo streams (integration)', () => {
       const result = await runCli(['streams', 'list']);
 
       expect(result.stdout).toContain('No live streams yet');
-      expect(result.stdout).toContain('swalvo streams create');
+      expect(result.stdout).toContain('livqeno streams create');
     });
 
     it('forwards a status filter', async () => {

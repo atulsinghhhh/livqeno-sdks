@@ -1,11 +1,11 @@
 import { ConnectionsResource } from '../../src/resources/connections';
 import { ErrorsResource } from '../../src/resources/errors-resource';
-import type { SwalvoHttpClient } from '../../src/http-client';
+import type { LivqenoHttpClient } from '../../src/http-client';
 
 describe('ConnectionsResource', () => {
   it('list() passes typed filters as query params, never an arbitrary query string', async () => {
     const http = { request: jest.fn().mockResolvedValue([]) };
-    const resource = new ConnectionsResource(http as unknown as SwalvoHttpClient);
+    const resource = new ConnectionsResource(http as unknown as LivqenoHttpClient);
 
     await resource.list({ roomId: 'room-1', state: 'CONNECTED', limit: 25 });
 
@@ -16,7 +16,7 @@ describe('ConnectionsResource', () => {
 
   it('get() fetches one connection by its public ID', async () => {
     const http = { request: jest.fn().mockResolvedValue({ publicId: 'conn_abc' }) };
-    const resource = new ConnectionsResource(http as unknown as SwalvoHttpClient);
+    const resource = new ConnectionsResource(http as unknown as LivqenoHttpClient);
 
     await resource.get('conn_abc');
 
@@ -27,7 +27,7 @@ describe('ConnectionsResource', () => {
 describe('ErrorsResource', () => {
   it('list() passes typed filters (category/connectionId/limit)', async () => {
     const http = { request: jest.fn().mockResolvedValue([]) };
-    const resource = new ErrorsResource(http as unknown as SwalvoHttpClient);
+    const resource = new ErrorsResource(http as unknown as LivqenoHttpClient);
 
     await resource.list({ category: 'ICE_ERROR', connectionId: 'conn_abc', limit: 10 });
 
@@ -38,7 +38,7 @@ describe('ErrorsResource', () => {
 
   it('get() fetches one error by its public ID', async () => {
     const http = { request: jest.fn().mockResolvedValue({ publicId: 'err_abc', category: 'TOKEN_ERROR' }) };
-    const resource = new ErrorsResource(http as unknown as SwalvoHttpClient);
+    const resource = new ErrorsResource(http as unknown as LivqenoHttpClient);
 
     const error = await resource.get('err_abc');
 

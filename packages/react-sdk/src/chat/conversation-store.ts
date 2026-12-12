@@ -5,11 +5,11 @@ import {
   type OutboxEntry,
   type OutboxStatus,
   type PresenceStatus,
-  type SwalvoChatError,
+  type LivqenoChatError,
   type ReactionEvent,
   type SendMessageOptions,
   type SendMessageResult,
-} from '@swalvo/chat';
+} from '@livqeno/chat';
 
 /**
  * A message as a conversation view renders it: a stored message, or one
@@ -36,7 +36,7 @@ export interface ConversationSnapshot {
   loading: boolean;
   /** True when `loadOlder()` would fetch another page. */
   hasMore: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
   /** userIds typing in this room, excluding this user. */
   typing: string[];
   /** userId -> status, for this room. */
@@ -59,7 +59,7 @@ const INITIAL: ConversationSnapshot = {
   pinned: [],
 };
 
-/** How long a "typing" indicator survives without a stop or a refresh. Matches SwalvoChatStore. */
+/** How long a "typing" indicator survives without a stop or a refresh. Matches LivqenoChatStore. */
 const TYPING_TTL_MS = 8_000;
 
 /**
@@ -124,7 +124,7 @@ export class ConversationStore {
       try {
         await this.client.joinRoom(this.room);
       } catch (error) {
-        this.patch({ error: error as SwalvoChatError });
+        this.patch({ error: error as LivqenoChatError });
       }
     }
     await this.loadNewest();
@@ -154,7 +154,7 @@ export class ConversationStore {
       this.nextCursor = page.nextCursor;
       this.rebuild({ loading: false, hasMore: page.hasMore && page.nextCursor !== null });
     } catch (error) {
-      this.patch({ loading: false, error: error as SwalvoChatError });
+      this.patch({ loading: false, error: error as LivqenoChatError });
     }
   };
 
@@ -174,7 +174,7 @@ export class ConversationStore {
       this.upsert(result, true);
       return result;
     } catch (error) {
-      if ((error as SwalvoChatError)?.queued) return undefined;
+      if ((error as LivqenoChatError)?.queued) return undefined;
       throw error;
     }
   };
@@ -186,7 +186,7 @@ export class ConversationStore {
       this.upsert(result, true);
       return result;
     } catch (error) {
-      if ((error as SwalvoChatError)?.queued) return undefined;
+      if ((error as LivqenoChatError)?.queued) return undefined;
       throw error;
     }
   };
@@ -293,7 +293,7 @@ export class ConversationStore {
       this.nextCursor = page.nextCursor;
       this.rebuild({ loading: false, hasMore: page.hasMore && page.nextCursor !== null });
     } catch (error) {
-      this.patch({ loading: false, error: error as SwalvoChatError });
+      this.patch({ loading: false, error: error as LivqenoChatError });
     }
   }
 

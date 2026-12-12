@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { compareSeq, type ChatMessage, type SwalvoChatError } from '@swalvo/chat';
+import { compareSeq, type ChatMessage, type LivqenoChatError } from '@livqeno/chat';
 import { useChatClient } from '../chat-hooks';
 import { MessageComposer, type MentionCandidate } from './message-composer';
 import { cx } from './cx';
@@ -39,7 +39,7 @@ export function Thread({
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<SwalvoChatError>();
+  const [error, setError] = useState<LivqenoChatError>();
 
   const merge = useCallback((incoming: ChatMessage[]) => {
     setMessages((current) => {
@@ -61,7 +61,7 @@ export function Thread({
         setCursor(page.nextCursor);
         setHasMore(page.hasMore);
       } catch (caught) {
-        setError(caught as SwalvoChatError);
+        setError(caught as LivqenoChatError);
       } finally {
         setLoading(false);
       }
@@ -88,16 +88,16 @@ export function Thread({
 
   return (
     <section
-      className={cx('swalvo-chat', 'swalvo-thread', className)}
+      className={cx('livqeno-chat', 'livqeno-thread', className)}
       aria-label="Thread"
       data-loading={loading || undefined}
     >
-      <header className="swalvo-thread__header">
+      <header className="livqeno-thread__header">
         <span>Thread</span>
         {onClose && (
           <button
             type="button"
-            className="swalvo-button"
+            className="livqeno-button"
             data-variant="ghost"
             onClick={onClose}
             aria-label="Close thread"
@@ -106,29 +106,29 @@ export function Thread({
           </button>
         )}
       </header>
-      <div className="swalvo-thread__messages" role="log">
+      <div className="livqeno-thread__messages" role="log">
         {messages.map((message) => (
-          <div key={message.id} className="swalvo-thread__row" data-root={message.id === messageId || undefined}>
+          <div key={message.id} className="livqeno-thread__row" data-root={message.id === messageId || undefined}>
             {renderMessage ? (
               renderMessage(message)
             ) : (
-              <article className="swalvo-message" data-own={message.senderId === client?.userId || undefined}>
-                <header className="swalvo-message__meta">
-                  <span className="swalvo-message__sender">{message.senderId}</span>
+              <article className="livqeno-message" data-own={message.senderId === client?.userId || undefined}>
+                <header className="livqeno-message__meta">
+                  <span className="livqeno-message__sender">{message.senderId}</span>
                 </header>
-                <div className="swalvo-message__body">
-                  {message.deleted ? <em className="swalvo-message__deleted">Message deleted</em> : message.text}
+                <div className="livqeno-message__body">
+                  {message.deleted ? <em className="livqeno-message__deleted">Message deleted</em> : message.text}
                 </div>
               </article>
             )}
           </div>
         ))}
         {hasMore && (
-          <button type="button" className="swalvo-button" disabled={loading} onClick={() => void loadPage(cursor)}>
+          <button type="button" className="livqeno-button" disabled={loading} onClick={() => void loadPage(cursor)}>
             {loading ? 'Loading…' : 'Load more replies'}
           </button>
         )}
-        {error && <p className="swalvo-thread__error">{error.message}</p>}
+        {error && <p className="livqeno-thread__error">{error.message}</p>}
       </div>
       <MessageComposer room={room} replyTo={messageId} mentionCandidates={mentionCandidates} placeholder="Reply…" />
     </section>

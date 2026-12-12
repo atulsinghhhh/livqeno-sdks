@@ -1,26 +1,26 @@
-# @swalvo/rtc
+# @livqeno/rtc
 
 Livqeno's browser RTC SDK — join a room, publish camera and microphone,
 subscribe to remote media. Hides SDP, ICE, STUN, TURN and the media server
 behind a small typed API.
 
-Part of [Livqeno](https://github.com/atulsinghhhh/swalvo-sdks), open-source real-time communication infrastructure.
+Part of [Livqeno](https://livqeno.com), managed real-time communication infrastructure.
 
 ## Install
 
 ```bash
-npm install @swalvo/rtc
+npm install @livqeno/rtc
 ```
 
 ## Use
 
 The token and endpoint come from your own backend — never mint them in a
-browser. See [`@swalvo/server`](https://www.npmjs.com/package/@swalvo/server)
-or [Livqeno's Python SDK](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/sdks/python) for Python (not on PyPI yet — will
-publish as `swalvo-sdk`).
+browser. See [`@livqeno/server`](https://www.npmjs.com/package/@livqeno/server)
+or [Livqeno's Python SDK](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/sdks/python) for Python (not on PyPI yet — will
+publish as `livqeno-sdk`).
 
 ```ts
-import { createRTCClient } from '@swalvo/rtc';
+import { createRTCClient } from '@livqeno/rtc';
 
 // `grant` is your backend's RTC token-mint response, forwarded verbatim.
 // It already carries the endpoint, the ICE servers and the room, so there
@@ -31,7 +31,7 @@ const room = await client.join();
 // Spelling out the same thing, if you prefer to be explicit:
 //   const client = createRTCClient({
 //     token: grant.token,
-//     endpoint: grant.endpoint,       // Swalvo's signaling WebSocket
+//     endpoint: grant.endpoint,       // Livqeno's signaling WebSocket
 //     iceServers: grant.iceServers,   // never hand-build STUN/TURN config
 //   });
 //   const room = await client.join(grant.roomName);
@@ -84,7 +84,7 @@ End-to-end encryption, for rooms created with `e2ee: true` (the encryption
 worker is only bundled when you call a key provider factory):
 
 ```ts
-import { createRTCClient, createSharedKeyProvider } from '@swalvo/rtc';
+import { createRTCClient, createSharedKeyProvider } from '@livqeno/rtc';
 
 const client = createRTCClient({ ...grant, e2ee: { keyProvider: createSharedKeyProvider(passphrase) } });
 room.on('e2eeStateChanged', (participant, state) => state !== 'ok' && warnCannotDecrypt(participant));
@@ -147,15 +147,15 @@ to turn it off).
 
 ## Documentation
 
-- [Browser SDK reference](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/sdk.md)
-- [RTC architecture](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/rtc/architecture.md)
-- [Signaling protocol](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/rtc/signaling.md)
-- [What is and is not tested](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/rtc/test-matrix.md)
-- Runnable examples: [`video-call`](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/examples/video-call)
+- [Browser SDK reference](https://docs.livqeno.com/sdk)
+- [RTC architecture](https://docs.livqeno.com/rtc)
+- [Signaling protocol](https://docs.livqeno.com/rtc/signaling-protocol)
+- [What is and is not tested](https://docs.livqeno.com/sdk/browser-support)
+- Runnable examples: [`video-call`](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/examples/video-call)
 
 ## React?
 
-Use [`@swalvo/react`](https://www.npmjs.com/package/@swalvo/react) —
+Use [`@livqeno/react`](https://www.npmjs.com/package/@livqeno/react) —
 headless hooks over this package, with optional components.
 
 ## License

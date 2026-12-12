@@ -1,6 +1,6 @@
 # Changesets
 
-This directory is how the `@swalvo/*` packages get versioned and
+This directory is how the `@livqeno/*` packages get versioned and
 published. Each file in here is one pending, human-written note describing
 a change and how much it should move a package's version.
 
@@ -45,23 +45,23 @@ by hand. See [docs/releases.md](../docs/releases.md).
 
 ## How this repo is configured
 
-- **`access: "public"`** — required. Scoped packages (`@swalvo/...`)
+- **`access: "public"`** — required. Scoped packages (`@livqeno/...`)
   publish as private by default, which fails outright on a free npm
   account.
 - **`fixed: []` and `linked: []`** — the packages version *independently*.
-  A patch to `@swalvo/cli` should not drag `@swalvo/rtc` to a new
+  A patch to `@livqeno/cli` should not drag `@livqeno/rtc` to a new
   version that contains no changes. Consumers install these separately, so
   a shared version number would be a claim the repo cannot back up.
-- **`updateInternalDependencies: "patch"`** — `@swalvo/live` depends
+- **`updateInternalDependencies: "patch"`** — `@livqeno/live` depends
   on both `rtc` and `chat` via `workspace:*`. pnpm rewrites those to the exact published
   version at pack time, so when a dependency is released its dependents get
   a patch bump and a matching constraint.
-- **`ignore`** — `@swalvo/api`, `@swalvo/dashboard`, `@swalvo/docs` and
-  `@swalvo/www` are `private: true` applications. They are deployed, not
+- **`ignore`** — `@livqeno/api`, `@livqeno/dashboard`, `@livqeno/docs` and
+  `@livqeno/www` are `private: true` applications. They are deployed, not
   published, and have no version anyone consumes.
 
-Note that `@swalvo/react` and `@swalvo/react-native` take their Swalvo
+Note that `@livqeno/react` and `@livqeno/react-native` take their Livqeno
 siblings as `peerDependencies: "*"` on purpose — the application chooses
-the version, and there must be exactly one copy of `@swalvo/rtc` in the
+the version, and there must be exactly one copy of `@livqeno/rtc` in the
 tree. Changesets does not rewrite peer ranges, which is the behaviour we
 want here.

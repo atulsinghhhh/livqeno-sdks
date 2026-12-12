@@ -1,4 +1,4 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type { MetricsOverview, MetricsRange } from '../types';
 
 /**
@@ -7,7 +7,7 @@ import type { MetricsOverview, MetricsRange } from '../types';
  * docs/sdk/server/typescript.md#usage.
  */
 export class MetricsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   get(range?: MetricsRange): Promise<MetricsOverview> {
     return this.http.request<MetricsOverview>('/v1/metrics', { query: { range } });

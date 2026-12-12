@@ -4,6 +4,8 @@
 
 ### Patch Changes
 
+- `room.join` now carries the SDK's own `connectionId` (`conn_…`, the id telemetry already uses), so one id follows a failed call from the client to the API and the SFU's logs. Diagnostics only: a server that does not know the field ignores it, and a malformed one is dropped rather than failing the join.
+- A room that joins but whose media connection is still not up 15 seconds later now reports a `media_connect_stalled` telemetry event, and `connection_failed` now says why: connection, ICE and signaling state, the kinds of ICE server configured (`stun`, `turn:udp`, `turn:tcp`, `turns:tcp`) and how many host, server-reflexive and relay candidates were gathered. Before, a client whose UDP or TURN path was blocked looked joined and sent the server nothing. No addresses, hostnames or credentials are included. Needs `telemetryUrl`; an API that does not know the new event type rejects it and the SDK carries on.
 - Data channels now open only when the token grants `publishData`. Against a server with `data.v2`, every client opened both channels at join, and opening one is an offer: the API refuses offers from a participant that may neither publish nor publishData, so subscribe-only participants (every live-stream viewer) failed to connect with `PERMISSION_DENIED`. A `dataReceived` listener without the grant is remembered rather than opened, `sendData()` without it rejects with `PERMISSION_DENIED`, and the channels open if the server grants `publishData` mid-session.
 
 ### Major Changes
@@ -14,7 +16,7 @@
 
 ### Minor Changes
 
-- [`01ebb72`](https://github.com/atulsinghhhh/swalvo-sdks/commit/01ebb72c21f18ed79149bb357a2245853d81f9b7) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Publish real simulcast, and make adaptiveStream real
+- [`01ebb72`](https://github.com/atulsinghhhh/Raven/commit/01ebb72c21f18ed79149bb357a2245853d81f9b7) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Publish real simulcast, and make adaptiveStream real
 
   Simulcast had never once reached the wire. `applySimulcast()` called
   `pc.addTrack()` and then tried to attach a three-layer ladder with
@@ -66,7 +68,7 @@
 
 ### Minor Changes
 
-- [#55](https://github.com/atulsinghhhh/swalvo-sdks/pull/55) [`501d552`](https://github.com/atulsinghhhh/swalvo-sdks/commit/501d5529f61b16d1eb461ecd8a59dc3095adf1b2) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Serialize negotiation, restore media across reconnects, bootstrap the data channel, and support application-provided tracks
+- [#55](https://github.com/atulsinghhhh/Raven/pull/55) [`501d552`](https://github.com/atulsinghhhh/Raven/commit/501d5529f61b16d1eb461ecd8a59dc3095adf1b2) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Serialize negotiation, restore media across reconnects, bootstrap the data channel, and support application-provided tracks
 
   Four RTC reliability fixes, all in the browser SDK. Found during the same
   isolated static-page test as the SFU's DTLS role fix, which is unchanged.
@@ -133,11 +135,11 @@ state: stable`. Either way the publish never negotiated — the sender
 
 ### Patch Changes
 
-- [#48](https://github.com/atulsinghhhh/swalvo-sdks/pull/48) [`ee0f646`](https://github.com/atulsinghhhh/swalvo-sdks/commit/ee0f646721f247b7647fbf06ccaccf2c974084d9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Take a publication's id from the SDP, not from the local track
+- [#48](https://github.com/atulsinghhhh/Raven/pull/48) [`ee0f646`](https://github.com/atulsinghhhh/Raven/commit/ee0f646721f247b7647fbf06ccaccf2c974084d9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Take a publication's id from the SDP, not from the local track
 
   `0.3.0` shipped the negotiation rework but not the correction that followed
   it, so `reconcilePublicationIds()` was missing: the code landed on `main`
-  through [#46](https://github.com/atulsinghhhh/swalvo-sdks/issues/46) with no changeset of its own and would otherwise go out
+  through [#46](https://github.com/atulsinghhhh/Raven/issues/46) with no changeset of its own and would otherwise go out
   undescribed.
 
   Raven's SFU identifies a published track by the id in the SDP `msid`, and
@@ -165,7 +167,7 @@ state: stable`. Either way the publish never negotiated — the sender
 
 ### Minor Changes
 
-- [#43](https://github.com/atulsinghhhh/swalvo-sdks/pull/43) [`1fca552`](https://github.com/atulsinghhhh/swalvo-sdks/commit/1fca5522e8a977e5b311b0d3cb2f4ef79f3e1298) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Serialize negotiation, restore media across reconnects, bootstrap the data channel, and support application-provided tracks
+- [#43](https://github.com/atulsinghhhh/Raven/pull/43) [`1fca552`](https://github.com/atulsinghhhh/Raven/commit/1fca5522e8a977e5b311b0d3cb2f4ef79f3e1298) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Serialize negotiation, restore media across reconnects, bootstrap the data channel, and support application-provided tracks
 
   Four RTC reliability fixes, all in the browser SDK's `RavenAdapter`. Found
   during an isolated static-page test alongside the SFU's DTLS role fix.
@@ -214,7 +216,7 @@ wrong state: stable`. Either way the publish never negotiated: the sender
 
 ### Minor Changes
 
-- [#40](https://github.com/atulsinghhhh/swalvo-sdks/pull/40) [`d7f48ea`](https://github.com/atulsinghhhh/swalvo-sdks/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - RTC tokens can now be revoked, and two server errors reach you as their own
+- [#40](https://github.com/atulsinghhhh/Raven/pull/40) [`d7f48ea`](https://github.com/atulsinghhhh/Raven/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - RTC tokens can now be revoked, and two server errors reach you as their own
   typed codes instead of a generic one.
 
   `DELETE /v1/rooms/{roomId}/rtc-tokens/{tokenId}` revokes a minted token
@@ -244,7 +246,7 @@ wrong state: stable`. Either way the publish never negotiated: the sender
 
 ### Patch Changes
 
-- [#38](https://github.com/atulsinghhhh/swalvo-sdks/pull/38) [`3dd03cc`](https://github.com/atulsinghhhh/swalvo-sdks/commit/3dd03cccaca678e507c9ab67b93bc21357232b52) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - `@swalvo/rtc`'s `assertTokenMatchesRoom()` now actually works.
+- [#38](https://github.com/atulsinghhhh/Raven/pull/38) [`3dd03cc`](https://github.com/atulsinghhhh/Raven/commit/3dd03cccaca678e507c9ab67b93bc21357232b52) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - `@swalvo/rtc`'s `assertTokenMatchesRoom()` now actually works.
 
   It decoded the room from `video.room`, which was LiveKit's token claim
   shape. Raven's own signer emits `rid` (room id) and `rnm` (room name), so
@@ -259,7 +261,7 @@ wrong state: stable`. Either way the publish never negotiated: the sender
   `@swalvo/rtc@0.1.0` is on npm and has been, so the broken `video.room`
   claim read did ship.
 
-- [#40](https://github.com/atulsinghhhh/swalvo-sdks/pull/40) [`d7f48ea`](https://github.com/atulsinghhhh/swalvo-sdks/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - `@swalvo/rtc` and `@swalvo/live` are installable again.
+- [#40](https://github.com/atulsinghhhh/Raven/pull/40) [`d7f48ea`](https://github.com/atulsinghhhh/Raven/commit/d7f48ea4294a36c7fd6d60ebff0f5b32820101e9) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - `@swalvo/rtc` and `@swalvo/live` are installable again.
 
   Both shipped at 0.1.0 with the workspace protocol still in their published
   manifests — `"@swalvo/effects": "workspace:*"` for `rtc`, plus
@@ -289,7 +291,7 @@ wrong state: stable`. Either way the publish never negotiated: the sender
   and that window is long closed. Anyone stuck on it can use an npm
   `overrides` entry pinning `@swalvo/effects` to `0.1.0` until 0.1.1 lands.
 
-- [#40](https://github.com/atulsinghhhh/swalvo-sdks/pull/40) [`0797ed2`](https://github.com/atulsinghhhh/swalvo-sdks/commit/0797ed2d9d07c1fc3defad08ac3cbab8ad00bfa4) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Media now negotiates for the first participant in a room.
+- [#40](https://github.com/atulsinghhhh/Raven/pull/40) [`0797ed2`](https://github.com/atulsinghhhh/Raven/commit/0797ed2d9d07c1fc3defad08ac3cbab8ad00bfa4) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Media now negotiates for the first participant in a room.
 
   The SFU took the DTLS client role when answering and the server role when
   offering, on the same peer connection. Since it offers at join and answers

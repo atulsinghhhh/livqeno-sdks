@@ -45,7 +45,7 @@ export interface IceServer {
   credential?: string;
 }
 
-/** Swalvo's own permission vocabulary. See docs/control-plane.md#rtc-tokens. */
+/** Livqeno's own permission vocabulary. See docs/control-plane.md#rtc-tokens. */
 export interface TokenPermissions {
   join?: boolean;
   subscribe?: boolean;
@@ -101,7 +101,7 @@ export interface IssuedToken {
  * row, polled via `connections.list()`/`diagnostics()`), not a live
  * `RTCPeerConnection` state — hence the distinct name and the uppercase
  * values, which mirror the database enum 1:1. For the live, in-call state
- * on a joined room, see `ConnectionState` in `@swalvo/rtc` (lowercase;
+ * on a joined room, see `ConnectionState` in `@livqeno/rtc` (lowercase;
  * driven by the browser's own `RTCPeerConnection.connectionState`). The two
  * are unrelated concepts that happen to share a name in casual conversation.
  */
@@ -394,14 +394,14 @@ export interface CreateLiveStreamParams {
   /** Registered as this stream's HOST, the only identity a stream is created with. */
   hostIdentity: string;
   description?: string;
-  /** A URL you host. Swalvo neither accepts nor stores thumbnail uploads. */
+  /** A URL you host. Livqeno neither accepts nor stores thumbnail uploads. */
   thumbnailUrl?: string;
   category?: string;
   tags?: string[];
   language?: string;
   visibility?: LiveStreamVisibility;
   metadata?: Record<string, unknown>;
-  /** ISO 8601. Swalvo won't auto-transition status at this time; call `start()` yourself. */
+  /** ISO 8601. Livqeno won't auto-transition status at this time; call `start()` yourself. */
   scheduledAt?: string;
   /**
    * `RTC_ONLY` (default): viewers join over WebRTC. `BROADCAST`: viewers
@@ -412,7 +412,7 @@ export interface CreateLiveStreamParams {
    * Cascade the real-time audience across edge rooms on other media nodes
    * once the origin room has its share, so one stream isn't capped by one
    * node. Cascaded viewers' credentials name a different `rtcRoom`, which
-   * `LiveStream.join()` from `@swalvo/live` follows.
+   * `LiveStream.join()` from `@livqeno/live` follows.
    */
   edgeScaling?: boolean;
 }
@@ -570,7 +570,7 @@ export interface CreateIngressParams {
 
 export type TranscriptionStatus = 'STARTING' | 'ACTIVE' | 'STOPPING' | 'ENDED' | 'FAILED';
 export type AgentStatus = 'STARTING' | 'LISTENING' | 'THINKING' | 'SPEAKING' | 'ENDED' | 'FAILED';
-/** Bring-your-own provider keys for one job. Never stored or logged by Swalvo. */
+/** Bring-your-own provider keys for one job. Never stored or logged by Livqeno. */
 export type AiProviderKeys = Partial<Record<'deepgram' | 'openai' | 'anthropic' | 'cartesia' | 'elevenlabs', string>>;
 
 export interface StartTranscriptionParams {

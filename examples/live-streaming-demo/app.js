@@ -1,9 +1,9 @@
-// Swalvo Live Streaming demo: built entirely on @swalvo/live's
-// LiveStream API (swalvo.live.join()). No SDP and no
+// Livqeno Live Streaming demo: built entirely on @livqeno/live's
+// LiveStream API (livqeno.live.join()). No SDP and no
 // RTCPeerConnection anywhere in this file: `stream.room` and
-// `stream.chat` are real @swalvo/rtc/@swalvo/chat objects, used exactly as
+// `stream.chat` are real @livqeno/rtc/@livqeno/chat objects, used exactly as
 // their own docs describe.
-import { LiveStream } from '@swalvo/live';
+import { LiveStream } from '@livqeno/live';
 
 const BACKEND = 'http://localhost:8790';
 const $ = (id) => document.getElementById(id);

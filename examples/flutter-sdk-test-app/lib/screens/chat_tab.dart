@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:swalvo_chat/swalvo_chat.dart';
+import 'package:livqeno_chat/livqeno_chat.dart';
 
 import '../services/backend_client.dart';
 import '../services/diagnostic_log.dart';
@@ -23,10 +23,10 @@ class _ChatTabState extends State<ChatTab> {
   final _room = TextEditingController(text: 'sdk-test-room');
   final _composer = TextEditingController();
 
-  SwalvoChat? _chat;
-  StreamSubscription<SwalvoMessage>? _messagesSub;
-  StreamSubscription<SwalvoChatConnectionState>? _connSub;
-  final _messages = <SwalvoMessage>[];
+  LivqenoChat? _chat;
+  StreamSubscription<LivqenoMessage>? _messagesSub;
+  StreamSubscription<LivqenoChatConnectionState>? _connSub;
+  final _messages = <LivqenoMessage>[];
   String? _lastClientMessageId;
   String? _lastText;
   bool _busy = false;
@@ -51,7 +51,7 @@ class _ChatTabState extends State<ChatTab> {
         room: _room.text.trim(),
         identity: _identity.text.trim(),
       );
-      final chat = SwalvoChat(token: session.chatToken, apiUrl: session.chatApiUrl);
+      final chat = LivqenoChat(token: session.chatToken, apiUrl: session.chatApiUrl);
       await chat.connect(session.chatRoomId);
 
       final history = await chat.history(limit: 50);
@@ -80,7 +80,7 @@ class _ChatTabState extends State<ChatTab> {
           ..clear()
           ..addAll(history.messages.reversed);
       });
-    } on SwalvoChatException catch (error) {
+    } on LivqenoChatException catch (error) {
       widget.diagnostics.log(DiagnosticCategory.error, 'Chat connect failed: ${error.message}');
       if (mounted) setState(() => _error = error.message);
     } catch (error) {
@@ -119,7 +119,7 @@ class _ChatTabState extends State<ChatTab> {
         DiagnosticCategory.chat,
         'Sent message ${message.id} (clientMessageId=${message.clientMessageId}).',
       );
-    } on SwalvoChatException catch (error) {
+    } on LivqenoChatException catch (error) {
       widget.diagnostics.log(DiagnosticCategory.error, 'Send failed: ${error.message}');
       if (mounted) setState(() => _error = error.message);
     }
@@ -132,7 +132,7 @@ class _ChatTabState extends State<ChatTab> {
     if (chat == null || clientMessageId == null || text == null) return;
     try {
       // Same clientMessageId as the original send proves the dedupe path
-      // documented on SwalvoChat.send (chat_client.dart): the same key
+      // documented on LivqenoChat.send (chat_client.dart): the same key
       // must return the original message, not create a duplicate.
       final message = await chat.send(text, clientMessageId: clientMessageId);
       widget.diagnostics.log(
@@ -140,7 +140,7 @@ class _ChatTabState extends State<ChatTab> {
         'Retry with the same clientMessageId returned message ${message.id} — '
         'compare against the id logged on the original send.',
       );
-    } on SwalvoChatException catch (error) {
+    } on LivqenoChatException catch (error) {
       widget.diagnostics.log(DiagnosticCategory.error, 'Retry failed: ${error.message}');
       if (mounted) setState(() => _error = error.message);
     }

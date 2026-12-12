@@ -1,4 +1,4 @@
-import { SwalvoAdapter } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from '../src/internal/sfu/livqeno-adapter';
 import { createLogger } from '../src/logger';
 import { LocalParticipant, RemoteParticipant, type Participant } from '../src/participant';
 import { Room } from '../src/room';
@@ -21,12 +21,12 @@ const logger = createLogger('silent');
 const ENDPOINT = 'ws://localhost:4000/v1/rtc';
 const PERMS = { join: true, subscribe: true, publish: true, publishAudio: true, publishVideo: true, publishData: true };
 
-const connected: SwalvoAdapter[] = [];
+const connected: LivqenoAdapter[] = [];
 
 async function connectAdapter(
   participants: Record<string, unknown>[] = [],
-): Promise<{ adapter: SwalvoAdapter; socket: FakeWebSocket }> {
-  const adapter = new SwalvoAdapter(logger, false, { adaptiveStream: false });
+): Promise<{ adapter: LivqenoAdapter; socket: FakeWebSocket }> {
+  const adapter = new LivqenoAdapter(logger, false, { adaptiveStream: false });
   const connecting = adapter.connect(
     ENDPOINT,
     fakeToken({

@@ -19,18 +19,18 @@ import type {
   RTCError,
   Room,
   Track,
-} from '@swalvo/rtc';
-import { SwalvoStoreContext } from '../context';
+} from '@livqeno/rtc';
+import { LivqenoStoreContext } from '../context';
 import { useOptionalRoom } from '../hooks';
-import type { SwalvoConnectionState } from '../store';
+import type { LivqenoConnectionState } from '../store';
 import { audioPlaybackFor, devicePreferencesFor } from './stores';
 import type { TrackReference, TrackSource, TrackSourceWithOptions } from './types';
 
 // ---------------------------------------------------------------------------
 // The video UI kit's hooks. Every one of them works without the components,
-// so a fully custom call screen can be built from these plus SwalvoVideo.
+// so a fully custom call screen can be built from these plus LivqenoVideo.
 //
-// Room-scoped hooks read the room from <SwalvoRoom> when there is one and
+// Room-scoped hooks read the room from <LivqenoRoom> when there is one and
 // accept `{ room }` otherwise. None throws outside a provider; they report
 // an empty or idle state instead, which is what lets <PreJoin> and a
 // standalone <MediaDeviceMenu> render before any room exists.
@@ -97,7 +97,7 @@ export interface UseTracksOptions {
    * either way. Default false.
    */
   onlySubscribed?: boolean;
-  /** Use this room instead of the one from `<SwalvoRoom>`. */
+  /** Use this room instead of the one from `<LivqenoRoom>`. */
   room?: Room;
 }
 
@@ -247,8 +247,8 @@ export function useParticipantTrack(
 // ---------------------------------------------------------------------------
 
 export interface RoomConnectionInfo {
-  /** `'idle'` before `join()` and outside `<SwalvoRoom>`. */
-  state: SwalvoConnectionState;
+  /** `'idle'` before `join()` and outside `<LivqenoRoom>`. */
+  state: LivqenoConnectionState;
   /** How many times the connection has dropped and started recovering. */
   reconnectCount: number;
   /** Why the room last disconnected, once it has. Cleared on (re)connect. */
@@ -260,15 +260,15 @@ const noopSubscribe = () => () => {};
 /**
  * The room's connection state plus why it last disconnected — what a
  * "Reconnecting…" banner or a "You were removed" screen needs. Unlike
- * `useConnectionState()` it never throws outside `<SwalvoRoom>`.
+ * `useConnectionState()` it never throws outside `<LivqenoRoom>`.
  */
 export function useRoomConnectionState(): RoomConnectionInfo {
-  const store = useContext(SwalvoStoreContext);
+  const store = useContext(LivqenoStoreContext);
   const subscribe = store ? store.subscribe : noopSubscribe;
   const state = useSyncExternalStore(
     subscribe,
     () => store?.getSnapshot().connectionState ?? 'idle',
-    () => 'idle' as SwalvoConnectionState,
+    () => 'idle' as LivqenoConnectionState,
   );
   const reconnectCount = useSyncExternalStore(
     subscribe,
@@ -594,11 +594,11 @@ export interface UseDisconnectButtonResult {
 }
 
 /**
- * Leaves the room (through `<SwalvoRoom>`'s store when there is one, so
+ * Leaves the room (through `<LivqenoRoom>`'s store when there is one, so
  * every hook sees `'disconnected'`), then calls `onLeave`.
  */
 export function useDisconnectButton(options: { onLeave?: () => void; room?: Room } = {}): UseDisconnectButtonResult {
-  const store = useContext(SwalvoStoreContext);
+  const store = useContext(LivqenoStoreContext);
   const contextRoom = useOptionalRoom();
   const room = options.room ?? contextRoom;
   const [pending, setPending] = useState(false);

@@ -10,7 +10,7 @@
 
 ### Patch Changes
 
-- [`63303dd`](https://github.com/atulsinghhhh/swalvo-sdks/commit/63303dd184adac3beae884ca527cc82fc6f03490) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Re-assert presence after a reconnect
+- [`63303dd`](https://github.com/atulsinghhhh/Raven/commit/63303dd184adac3beae884ca527cc82fc6f03490) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Re-assert presence after a reconnect
 
   Presence is socket state. A reconnect opens a new socket, which knows
   nothing of what was set on the old one, and `syncRooms()` re-joined the

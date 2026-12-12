@@ -1,5 +1,5 @@
 import { createCustomTrack } from '../src/internal/media/capture';
-import { SwalvoAdapter } from '../src/internal/sfu/swalvo-adapter';
+import { LivqenoAdapter } from '../src/internal/sfu/livqeno-adapter';
 import { createLogger } from '../src/logger';
 import { LocalTrack } from '../src/track';
 import {
@@ -73,7 +73,7 @@ describe('createCustomTrack', () => {
 
 describe('publishing a custom track', () => {
   let teardown: () => void;
-  const adapters: SwalvoAdapter[] = [];
+  const adapters: LivqenoAdapter[] = [];
 
   beforeEach(() => {
     teardown = installFakeWebRTC();
@@ -87,8 +87,8 @@ describe('publishing a custom track', () => {
     teardown();
   });
 
-  async function connected(): Promise<{ adapter: SwalvoAdapter; socket: FakeWebSocket }> {
-    const adapter = new SwalvoAdapter(createLogger('silent'), true);
+  async function connected(): Promise<{ adapter: LivqenoAdapter; socket: FakeWebSocket }> {
+    const adapter = new LivqenoAdapter(createLogger('silent'), true);
     const connecting = adapter.connect('ws://localhost:4000/v1/rtc', TOKEN, []);
     await flush();
     const socket = FakeWebSocket.latest;

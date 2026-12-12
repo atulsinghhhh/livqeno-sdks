@@ -7,13 +7,13 @@
 // Phase 12 is built around.
 //
 // Run with:
-//   SWALVO_API_KEY=rvk_xxx.yyy node server.mjs
+//   LIVQENO_API_KEY=rvk_xxx.yyy node server.mjs
 import express from 'express';
-import { Swalvo, SwalvoError } from '@swalvo/server';
+import { Livqeno, LivqenoError } from '@livqeno/server';
 
-const swalvo = new Swalvo({
-  apiKey: process.env.SWALVO_API_KEY,
-  baseUrl: process.env.SWALVO_API_URL,
+const livqeno = new Livqeno({
+  apiKey: process.env.LIVQENO_API_KEY,
+  baseUrl: process.env.LIVQENO_API_URL,
 });
 
 const app = express();
@@ -25,17 +25,17 @@ app.use(express.json());
  * room they handed `client.join()`: one identity, two planes.
  */
 async function ensureRoomAndConversation(roomName) {
-  const rooms = await swalvo.rooms.list();
+  const rooms = await livqeno.rooms.list();
   const room =
-    rooms.find((candidate) => candidate.name === roomName) ?? (await swalvo.rooms.create({ name: roomName }));
+    rooms.find((candidate) => candidate.name === roomName) ?? (await livqeno.rooms.create({ name: roomName }));
 
   let conversation;
   try {
     // Resolving by the RTC room's id returns the conversation bound to it.
-    conversation = await swalvo.chat.getConversation(room.id);
+    conversation = await livqeno.chat.getConversation(room.id);
   } catch (error) {
-    if (error instanceof SwalvoError && error.statusCode === 404) {
-      conversation = await swalvo.chat.createConversation({
+    if (error instanceof LivqenoError && error.statusCode === 404) {
+      conversation = await livqeno.chat.createConversation({
         name: `${roomName}-chat`,
         roomId: room.id,
       });
@@ -58,12 +58,12 @@ app.post('/api/session', async (req, res) => {
   // authenticated session in a real app, not from the request body.
   try {
     const { room, conversation } = await ensureRoomAndConversation(roomName);
-    await swalvo.chat.addMember(conversation.publicId, { userId: identity, role: 'MEMBER' });
+    await livqeno.chat.addMember(conversation.publicId, { userId: identity, role: 'MEMBER' });
 
     // Minted independently. Neither token can be used against the other
     // plane: an RTC token is rejected by the chat gateway and vice versa.
     const [rtc, chat] = await Promise.all([
-      swalvo.tokens.create({
+      livqeno.tokens.create({
         room: room.id,
         identity,
         permissions: {
@@ -75,7 +75,7 @@ app.post('/api/session', async (req, res) => {
         },
         expiresIn: 3600,
       }),
-      swalvo.chat.createToken({
+      livqeno.chat.createToken({
         userId: identity,
         conversations: [conversation.publicId],
         expiresIn: 3600,
@@ -88,8 +88,8 @@ app.post('/api/session', async (req, res) => {
       chat: { ...chat, roomId: conversation.publicId },
     });
   } catch (error) {
-    if (error instanceof SwalvoError) {
-      console.error(`Swalvo session failed [${error.code}] (request ${error.requestId ?? 'n/a'})`);
+    if (error instanceof LivqenoError) {
+      console.error(`Livqeno session failed [${error.code}] (request ${error.requestId ?? 'n/a'})`);
       res.status(error.statusCode ?? 502).json({ error: error.message, code: error.code });
       return;
     }
@@ -99,5 +99,5 @@ app.post('/api/session', async (req, res) => {
 
 const port = process.env.PORT ?? 8789;
 app.listen(port, () => {
-  console.log(`Swalvo rtc-chat example backend listening on http://localhost:${port}`);
+  console.log(`Livqeno rtc-chat example backend listening on http://localhost:${port}`);
 });

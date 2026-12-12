@@ -1,10 +1,10 @@
 /**
- * A hand-rolled fake of @swalvo/rtc's public surface. Same idea as the way
+ * A hand-rolled fake of @livqeno/rtc's public surface. Same idea as the way
  * packages/sdk's own tests fake `RTCPeerConnection`, one layer further up.
  *
- * Every @swalvo/react test mocks the whole `@swalvo/rtc` module with
+ * Every @livqeno/react test mocks the whole `@livqeno/rtc` module with
  * this file, via
- * `jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'))`,
+ * `jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'))`,
  * so store, hook and component logic can be tested with no real WebRTC
  * stack anywhere in sight.
  */
@@ -29,7 +29,7 @@ export class FakeEmitter {
     return this;
   }
 
-  /** Test-only. Real @swalvo/rtc keeps emit() protected; this fake needs it public to drive scenarios. */
+  /** Test-only. Real @livqeno/rtc keeps emit() protected; this fake needs it public to drive scenarios. */
   emit(event: string, ...args: unknown[]): void {
     for (const handler of Array.from(this.listeners.get(event) ?? [])) handler(...args);
   }
@@ -80,7 +80,7 @@ function defer<T>(): Deferred<T> {
 
 export class FakeClient {
   /**
-   * `SwalvoRoom` calls `join()` synchronously inside its mount effect,
+   * `LivqenoRoom` calls `join()` synchronously inside its mount effect,
    * before a test has any chance to configure a mock return value.
    *
    * So `join()` always returns THIS specific, already-pending promise, and
@@ -141,6 +141,6 @@ export function isRTCError(value: unknown): value is RTCError {
 
 /**
  * Phase 6 captions. Not faked: it is a pure reducer with no WebRTC in it,
- * so the real one (from the built @swalvo/rtc) is the honest double.
+ * so the real one (from the built @livqeno/rtc) is the honest double.
  */
-export const CaptionStore = (jest.requireActual('@swalvo/rtc') as typeof import('@swalvo/rtc')).CaptionStore;
+export const CaptionStore = (jest.requireActual('@livqeno/rtc') as typeof import('@livqeno/rtc')).CaptionStore;

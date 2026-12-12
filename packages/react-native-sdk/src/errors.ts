@@ -1,25 +1,25 @@
-import { RTCError, type RTCErrorCode } from '@swalvo/rtc';
+import { RTCError, type RTCErrorCode } from '@livqeno/rtc';
 
 /**
  * Mobile brings exactly one failure mode the web SDK doesn't have: an
  * operating system that can refuse camera or microphone access outright,
  * permanently, with no way for the app to ask again.
  *
- * Everything else already has a code in `@swalvo/rtc`: expired tokens,
+ * Everything else already has a code in `@livqeno/rtc`: expired tokens,
  * failed connections, missing rooms, unavailable devices. Reusing those is
  * the entire point. Someone moving from web to mobile should be catching
  * the same `RTCError` with the same `code`, not learning a second error
  * vocabulary (Phase 13 spec §14).
  *
  * So what this file adds is a subclass carrying extra mobile-specific
- * context, not a new hierarchy. `SwalvoPermissionError` *is* an `RTCError`,
+ * context, not a new hierarchy. `LivqenoPermissionError` *is* an `RTCError`,
  * and existing `catch (e) { if (isRTCError(e)) ... }` code carries on
  * working untouched.
  */
-export type SwalvoPermissionKind = 'camera' | 'microphone';
+export type LivqenoPermissionKind = 'camera' | 'microphone';
 
 /** What the OS said, normalised across iOS and Android. */
-export type SwalvoPermissionStatus =
+export type LivqenoPermissionStatus =
   | 'granted'
   /** Refused this time round. Asking again might still prompt. */
   | 'denied'
@@ -43,11 +43,11 @@ export type SwalvoPermissionStatus =
  * explicitly forbids, is how apps end up showing a black rectangle and no
  * explanation.
  */
-export class SwalvoPermissionError extends RTCError {
-  readonly permission: SwalvoPermissionKind;
-  readonly status: SwalvoPermissionStatus;
+export class LivqenoPermissionError extends RTCError {
+  readonly permission: LivqenoPermissionKind;
+  readonly status: LivqenoPermissionStatus;
 
-  constructor(permission: SwalvoPermissionKind, status: SwalvoPermissionStatus, cause?: unknown) {
+  constructor(permission: LivqenoPermissionKind, status: LivqenoPermissionStatus, cause?: unknown) {
     super(
       permission === 'camera' ? 'CAMERA_PERMISSION_DENIED' : 'MICROPHONE_PERMISSION_DENIED',
       status === 'blocked'
@@ -55,7 +55,7 @@ export class SwalvoPermissionError extends RTCError {
         : `${permission} access was denied.`,
       cause,
     );
-    this.name = 'SwalvoPermissionError';
+    this.name = 'LivqenoPermissionError';
     this.permission = permission;
     this.status = status;
   }
@@ -66,8 +66,8 @@ export class SwalvoPermissionError extends RTCError {
   }
 }
 
-export function isSwalvoPermissionError(value: unknown): value is SwalvoPermissionError {
-  return value instanceof SwalvoPermissionError;
+export function isLivqenoPermissionError(value: unknown): value is LivqenoPermissionError {
+  return value instanceof LivqenoPermissionError;
 }
 
 /**
@@ -79,17 +79,17 @@ export function isSwalvoPermissionError(value: unknown): value is SwalvoPermissi
  * DOMException name is how we get that back into something a developer can
  * branch on.
  */
-export function toPermissionError(permission: SwalvoPermissionKind, error: unknown): SwalvoPermissionError | undefined {
+export function toPermissionError(permission: LivqenoPermissionKind, error: unknown): LivqenoPermissionError | undefined {
   const name = (error as { name?: string } | undefined)?.name;
   const message = String((error as { message?: string } | undefined)?.message ?? '');
 
   const denied =
     name === 'NotAllowedError' || name === 'SecurityError' || /permission|denied|not allowed/i.test(message);
 
-  return denied ? new SwalvoPermissionError(permission, 'denied', error) : undefined;
+  return denied ? new LivqenoPermissionError(permission, 'denied', error) : undefined;
 }
 
-// Re-exported so a mobile app can catch everything Swalvo throws without
-// having to import @swalvo/rtc as well.
-export { RTCError, isRTCError } from '@swalvo/rtc';
+// Re-exported so a mobile app can catch everything Livqeno throws without
+// having to import @livqeno/rtc as well.
+export { RTCError, isRTCError } from '@livqeno/rtc';
 export type { RTCErrorCode };

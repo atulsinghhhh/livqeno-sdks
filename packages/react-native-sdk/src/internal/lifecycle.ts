@@ -1,6 +1,6 @@
 import { AppState, type AppStateStatus, type NativeEventSubscription } from 'react-native';
 
-export type SwalvoAppState = 'active' | 'background' | 'inactive';
+export type LivqenoAppState = 'active' | 'background' | 'inactive';
 
 export interface LifecycleHandlers {
   onForeground(): void;
@@ -48,7 +48,7 @@ export class LifecycleWatcher {
     this.subscription = undefined;
   }
 
-  get state(): SwalvoAppState {
+  get state(): LivqenoAppState {
     return normalize(this.current);
   }
 
@@ -73,7 +73,7 @@ export class LifecycleWatcher {
   };
 }
 
-function normalize(status: AppStateStatus): SwalvoAppState {
+function normalize(status: AppStateStatus): LivqenoAppState {
   if (status === 'active') return 'active';
   // iOS reports 'inactive' during a call or the app switcher. Android never
   // does. Everything else ('extension', 'unknown') counts as backgrounded,
@@ -88,7 +88,7 @@ function normalize(status: AppStateStatus): SwalvoAppState {
  *
  * `@react-native-community/netinfo` is an *optional* peer dependency. It's
  * the standard way to observe connectivity in React Native, but it's also
- * another native module to link, and Swalvo works fine without it: ICE
+ * another native module to link, and Livqeno works fine without it: ICE
  * notices a dead path on its own eventually. Having it just makes recovery
  * quicker. So this resolves it lazily and falls back to a no-op when it
  * isn't installed.

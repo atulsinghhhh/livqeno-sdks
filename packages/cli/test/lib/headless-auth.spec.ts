@@ -8,7 +8,7 @@ import { decodeSessionToken } from '../../src/lib/decode-token.js';
 
 /**
  * The headless authentication path: $SWALVO_TOKEN and $SWALVO_API_URL. For
- * CI, containers, and SSH sessions where `swalvo login` has no browser to
+ * CI, containers, and SSH sessions where `livqeno login` has no browser to
  * open.
  */
 
@@ -61,10 +61,10 @@ describe('credentialsFromEnv', () => {
 
   it('builds credentials from the token, marked as environment-sourced', () => {
     process.env[TOKEN_ENV_VAR] = tokenWith({ email: 'ci@example.com' });
-    const credentials = credentialsFromEnv('https://api.swalvo.test');
+    const credentials = credentialsFromEnv('https://api.livqeno.test');
 
     expect(credentials?.email).toBe('ci@example.com');
-    expect(credentials?.apiUrl).toBe('https://api.swalvo.test');
+    expect(credentials?.apiUrl).toBe('https://api.livqeno.test');
     expect(credentials?.fromEnvironment).toBe(true);
   });
 
@@ -87,7 +87,7 @@ describe('headless config and credential precedence', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'swalvo-cli-headless-'));
+    dir = await mkdtemp(join(tmpdir(), 'livqeno-cli-headless-'));
     process.env.SWALVO_CONFIG_DIR = dir;
   });
 
@@ -140,9 +140,9 @@ describe('headless config and credential precedence', () => {
 
   it('resolves the env credential against $SWALVO_API_URL', async () => {
     process.env[TOKEN_ENV_VAR] = tokenWith({ email: 'ci@example.com' });
-    process.env[API_URL_ENV_VAR] = 'https://api.swalvo.test';
+    process.env[API_URL_ENV_VAR] = 'https://api.livqeno.test';
 
-    await expect(requireCredentials()).resolves.toMatchObject({ apiUrl: 'https://api.swalvo.test' });
+    await expect(requireCredentials()).resolves.toMatchObject({ apiUrl: 'https://api.livqeno.test' });
   });
 
   it('prefers $SWALVO_TOKEN over a stored credential', async () => {

@@ -1,5 +1,5 @@
-import { createChatClient, type ChatClient, type ChatMessage } from '@swalvo/chat';
-import { createRTCClient, type Room, type RTCClient } from '@swalvo/rtc';
+import { createChatClient, type ChatClient, type ChatMessage } from '@livqeno/chat';
+import { createRTCClient, type Room, type RTCClient } from '@livqeno/rtc';
 import { HlsPlayback } from './hls-playback';
 import type {
   LiveStreamTranscriptionSegment,
@@ -12,14 +12,14 @@ import type {
 } from './types';
 
 /**
- * Swalvo Live Streaming, for the browser.
+ * Livqeno Live Streaming, for the browser.
  *
  * Not a third real-time system. `LiveStream.join()` takes the credentials
  * your backend minted (`POST /v1/live-streams/:id/hosts` or
- * `.../viewer-tokens`) and gives you a real `@swalvo/rtc` `Room`, plus a
- * real `@swalvo/chat` `ChatClient` when the credentials include one.
+ * `.../viewer-tokens`) and gives you a real `@livqeno/rtc` `Room`, plus a
+ * real `@livqeno/chat` `ChatClient` when the credentials include one.
  * The very same classes those packages already document, not wrappers
- * round them. `LiveStream.room` **is** an `@swalvo/rtc` `Room`, and
+ * round them. `LiveStream.room` **is** an `@livqeno/rtc` `Room`, and
  * every method and event on it behaves exactly as documented there.
  *
  * The "host publishes, viewers subscribe" behaviour of a live stream is
@@ -62,6 +62,12 @@ type Events = {
   transcriptionStateChanged: (state: LiveStreamTranscriptionState) => void;
   /** An AI agent in the room changed state (phase6 §4). */
   agentStateChanged: (participant: unknown, state: 'listening' | 'thinking' | 'speaking' | 'ended') => void;
+  /**
+   * HLS playback stopped by itself: `'ended'` when the stream finished, or `'unavailable'` when
+   * it kept failing past the retry budget (the stream is gone or the origin is unreachable).
+   * Show an "ended" state; call `attachPlayer` again to try once more.
+   */
+  playbackEnded: (reason: 'ended' | 'unavailable') => void;
 };
 
 /** Stage actions only the server may send (system-sent chat events); anything else claiming them is ignored. */
@@ -80,7 +86,7 @@ export class LiveStream {
   get role(): LiveStreamRole {
     return this._role;
   }
-  /** The underlying `@swalvo/rtc` client. Replaced on `switchRole()`. */
+  /** The underlying `@livqeno/rtc` client. Replaced on `switchRole()`. */
   get rtc(): RTCClient {
     if (!this._rtc) throw new Error(LiveStream.NO_ROOM);
     return this._rtc;
@@ -134,6 +140,7 @@ export class LiveStream {
         credentials.playback.llhlsUrl ?? null,
         credentials.playback.beacon ?? null,
       );
+      this.playback.onEnded = (reason) => this.emit('playbackEnded', reason);
     }
   }
 
@@ -380,7 +387,7 @@ export class LiveStream {
 
   /**
    * The TikTok-style heart tap. Reactions ride on the stream's own root
-   * chat message through `@swalvo/chat`'s existing, already-aggregated
+   * chat message through `@livqeno/chat`'s existing, already-aggregated
    * reaction model (`chat.messages.addReaction`).
    */
   async react(emoji: string): Promise<void> {
@@ -408,7 +415,7 @@ export class LiveStream {
   }
 }
 
-/** Functional alias, to match `createRTCClient`, `createChatClient` and `createSwalvo`. */
+/** Functional alias, to match `createRTCClient`, `createChatClient` and `createLivqeno`. */
 export function joinLiveStream(
   credentials: LiveStreamCredentials,
   options?: LiveStreamJoinOptions,

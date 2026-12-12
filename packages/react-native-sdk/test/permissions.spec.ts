@@ -1,5 +1,5 @@
 import { permissions } from '../src/permissions';
-import { SwalvoPermissionError, isSwalvoPermissionError, toPermissionError } from '../src/errors';
+import { LivqenoPermissionError, isLivqenoPermissionError, toPermissionError } from '../src/errors';
 import { PermissionsAndroid, __setPlatform } from './mocks/react-native';
 
 /** Installs a fake getUserMedia so the iOS probe path can be exercised. */
@@ -68,15 +68,15 @@ describe('android', () => {
       'android.permission.CAMERA': 'never_ask_again',
     } as never);
 
-    await expect(permissions.require(['camera'])).rejects.toBeInstanceOf(SwalvoPermissionError);
+    await expect(permissions.require(['camera'])).rejects.toBeInstanceOf(LivqenoPermissionError);
 
     // `require()` resolves to void on success, so narrow through the error
     // type instead of casting a union that includes it.
-    let captured: SwalvoPermissionError | undefined;
+    let captured: LivqenoPermissionError | undefined;
     try {
       await permissions.require(['camera']);
     } catch (error) {
-      captured = error as SwalvoPermissionError;
+      captured = error as LivqenoPermissionError;
     }
 
     expect(captured).toBeDefined();
@@ -156,10 +156,10 @@ describe('unsupported platforms', () => {
 describe('toPermissionError', () => {
   it('recognises the DOMException names browsers use for a denial', () => {
     const notAllowed = Object.assign(new Error('denied'), { name: 'NotAllowedError' });
-    expect(toPermissionError('camera', notAllowed)).toBeInstanceOf(SwalvoPermissionError);
+    expect(toPermissionError('camera', notAllowed)).toBeInstanceOf(LivqenoPermissionError);
 
     const security = Object.assign(new Error('blocked'), { name: 'SecurityError' });
-    expect(toPermissionError('microphone', security)).toBeInstanceOf(SwalvoPermissionError);
+    expect(toPermissionError('microphone', security)).toBeInstanceOf(LivqenoPermissionError);
   });
 
   it('leaves unrelated failures alone', () => {
@@ -170,7 +170,7 @@ describe('toPermissionError', () => {
   });
 
   it('is recognised by the type guard', () => {
-    expect(isSwalvoPermissionError(new SwalvoPermissionError('camera', 'denied'))).toBe(true);
-    expect(isSwalvoPermissionError(new Error('plain'))).toBe(false);
+    expect(isLivqenoPermissionError(new LivqenoPermissionError('camera', 'denied'))).toBe(true);
+    expect(isLivqenoPermissionError(new Error('plain'))).toBe(false);
   });
 });

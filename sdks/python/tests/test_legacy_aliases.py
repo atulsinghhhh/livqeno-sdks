@@ -12,8 +12,8 @@ from types import ModuleType
 
 import pytest
 
-import swalvo
-from swalvo import verify_webhook
+import livqeno
+from livqeno import verify_webhook
 
 SECRET = "whsec_test"
 NOW = 1_800_000_000
@@ -32,36 +32,36 @@ def _fresh_import_raven() -> ModuleType:
 
 
 def test_module_level_aliases_are_the_same_objects() -> None:
-    assert swalvo.Raven is swalvo.Swalvo
-    assert swalvo.AsyncRaven is swalvo.AsyncSwalvo
-    assert swalvo.RavenError is swalvo.SwalvoError
+    assert livqeno.Raven is livqeno.Livqeno
+    assert livqeno.AsyncRaven is livqeno.AsyncLivqeno
+    assert livqeno.RavenError is livqeno.LivqenoError
 
 
 def test_legacy_package_warns_and_reexports() -> None:
-    with pytest.warns(DeprecationWarning, match="renamed to 'swalvo'"):
+    with pytest.warns(DeprecationWarning, match="renamed to 'livqeno'"):
         raven = _fresh_import_raven()
-    assert raven.Raven is swalvo.Swalvo
-    assert raven.Swalvo is swalvo.Swalvo
-    assert raven.RavenError is swalvo.SwalvoError
-    assert raven.CreateTokenParams is swalvo.CreateTokenParams
+    assert raven.Raven is livqeno.Livqeno
+    assert raven.Livqeno is livqeno.Livqeno
+    assert raven.RavenError is livqeno.LivqenoError
+    assert raven.CreateTokenParams is livqeno.CreateTokenParams
 
 
-def test_legacy_submodule_imports_resolve_to_swalvo_modules() -> None:
+def test_legacy_submodule_imports_resolve_to_livqeno_modules() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         _fresh_import_raven()
         rooms = importlib.import_module("raven.resources.rooms")
         errors = importlib.import_module("raven._errors")
-    import swalvo.resources.rooms
+    import livqeno.resources.rooms
 
-    assert rooms is swalvo.resources.rooms
-    assert errors.SwalvoError is swalvo.SwalvoError
+    assert rooms is livqeno.resources.rooms
+    assert errors.LivqenoError is livqeno.LivqenoError
     from raven.resources.rooms import RoomsResource  # type: ignore[import-untyped]
 
-    assert RoomsResource is swalvo.resources.rooms.RoomsResource
+    assert RoomsResource is livqeno.resources.rooms.RoomsResource
 
 
-def test_verify_webhook_prefers_swalvo_signature_from_a_headers_mapping() -> None:
+def test_verify_webhook_prefers_livqeno_signature_from_a_headers_mapping() -> None:
     good = _sign(BODY)
     assert (
         verify_webhook(BODY, {"Swalvo-Signature": good, "raven-signature": "t=1,v1=bad"}, SECRET, now=NOW)["id"]
@@ -74,6 +74,6 @@ def test_verify_webhook_falls_back_to_legacy_raven_signature() -> None:
 
 
 def test_verify_webhook_rejects_a_mapping_without_signature_headers() -> None:
-    with pytest.raises(swalvo.SwalvoError) as info:
+    with pytest.raises(livqeno.LivqenoError) as info:
         verify_webhook(BODY, {"content-type": "application/json"}, SECRET, now=NOW)
     assert info.value.code == "RAVEN_WEBHOOK_INVALID_SIGNATURE"

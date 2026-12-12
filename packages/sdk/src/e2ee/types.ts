@@ -33,7 +33,7 @@ export interface E2EEOptions {
   keyProvider: E2EEKeyProviderLike;
   /**
    * A worker to run the frame transforms in. Defaults to one built from an
-   * inlined `blob:` URL; pass `new Worker(new URL('@swalvo/rtc/e2ee-worker', import.meta.url))`
+   * inlined `blob:` URL; pass `new Worker(new URL('@livqeno/rtc/e2ee-worker', import.meta.url))`
    * (or wherever your bundler puts it) when your CSP has no `worker-src blob:`.
    */
   worker?: Worker;

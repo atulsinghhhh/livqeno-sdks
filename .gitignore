@@ -65,7 +65,7 @@ sdks/flutter/*/pubspec.lock
 # sdks/flutter/* packages (and, for flutter-sdk-test-app specifically, the
 # vendored flutter_webrtc patch in third_party/). Committing one would
 # silently force every contributor and CI run onto local path dependencies
-# forever — including masking the day swalvo_rtc/swalvo_chat/swalvo_live
+# forever — including masking the day livqeno_rtc/livqeno_chat/livqeno_live
 # are actually published and this override is no longer needed at all.
 # Found genuinely present and about to be swept up by a bulk `git add` of
 # examples/flutter-sdk-test-app during an audit — not a hypothetical.

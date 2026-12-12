@@ -5,28 +5,28 @@ let registered = false;
 /**
  * Installs the WebRTC globals React Native doesn't ship with.
  *
- * This one function is the entire reason `@swalvo/rtc`, a package written
+ * This one function is the entire reason `@livqeno/rtc`, a package written
  * for browsers, runs unmodified on a phone. `registerGlobals()` drops
  * `RTCPeerConnection`, `navigator.mediaDevices`, `MediaStream` and the rest
  * onto the global object, backed by the native iOS and Android WebRTC
  * implementation in `react-native-webrtc`. After that, nothing in
- * `@swalvo/rtc` can tell it isn't in a browser.
+ * `@livqeno/rtc` can tell it isn't in a browser.
  *
- * It matters more since Swalvo's own SFU replaced LiveKit. The web SDK now
+ * It matters more since Livqeno's own SFU replaced LiveKit. The web SDK now
  * drives `RTCPeerConnection` directly rather than handing off to a client
  * library, so what it wants from the platform is precisely the standard
  * WebRTC API. Which is precisely what `react-native-webrtc` gives it.
  *
- * And that's the whole architecture of this package. Swalvo's RTC and chat
+ * And that's the whole architecture of this package. Livqeno's RTC and chat
  * logic is shared with web, and only what genuinely differs lives here:
  * rendering, permissions, app lifecycle, audio routing.
  *
- * Has to run before any Swalvo client is constructed, and exactly once.
- * `new Swalvo(...)` calls it for you so nobody has to remember. Calling it
+ * Has to run before any Livqeno client is constructed, and exactly once.
+ * `new Livqeno(...)` calls it for you so nobody has to remember. Calling it
  * yourself earlier, in `index.js` before the first render, is supported and
  * occasionally handy.
  */
-export function bootstrapSwalvoNative(): void {
+export function bootstrapLivqenoNative(): void {
   if (registered) {
     return;
   }
@@ -42,7 +42,7 @@ export function __resetBootstrapForTests(): void {
 }
 
 /**
- * `@swalvo/chat` decodes its token payload with `atob`, to get the user id
+ * `@livqeno/chat` decodes its token payload with `atob`, to get the user id
  * and expiry without a round trip. Hermes has shipped `atob`/`btoa` since
  * React Native 0.74; older runtimes and some JSC configurations haven't.
  * Rather than declare a version floor we don't otherwise need, just fill

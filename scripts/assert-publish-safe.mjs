@@ -3,7 +3,7 @@
 // both `pnpm publish` and a hand-run `npm publish` — including one run from
 // a laptop, outside CI, where none of the release workflow's gates apply.
 //
-// It exists because @swalvo/rtc@0.1.0 and @swalvo/live@0.1.0 shipped
+// It exists because @livqeno/rtc@0.1.0 and @livqeno/live@0.1.0 shipped
 // with a `"workspace:*"` sibling dependency still in their manifests. The
 // packages were public and downloadable; they just could not be installed:
 //

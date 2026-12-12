@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from swalvo._async_http import AsyncSwalvoHttpClient
-from swalvo._errors import SwalvoError
+from livqeno._async_http import AsyncLivqenoHttpClient
+from livqeno._errors import LivqenoError
 
 pytestmark = pytest.mark.asyncio
 
@@ -29,7 +29,7 @@ def _transport(responses: list[dict]) -> httpx.MockTransport:
 
 async def test_async_client_sends_auth_header() -> None:
     transport = _transport([{"status": 200, "body": []}])
-    client = AsyncSwalvoHttpClient(api_key="rvk_abc.secret", transport=transport)
+    client = AsyncLivqenoHttpClient(api_key="rvk_abc.secret", transport=transport)
 
     await client.request("/v1/rooms")
 
@@ -41,7 +41,7 @@ async def test_async_client_retries_503_then_succeeds() -> None:
     transport = _transport(
         [{"status": 503, "body": {"message": "unavailable"}}, {"status": 200, "body": [{"id": "r1"}]}]
     )
-    client = AsyncSwalvoHttpClient(api_key="k", transport=transport)
+    client = AsyncLivqenoHttpClient(api_key="k", transport=transport)
 
     result = await client.request("/v1/rooms")
 
@@ -52,9 +52,9 @@ async def test_async_client_retries_503_then_succeeds() -> None:
 
 async def test_async_client_never_retries_404() -> None:
     transport = _transport([{"status": 404, "body": {"message": "not found"}}])
-    client = AsyncSwalvoHttpClient(api_key="k", transport=transport)
+    client = AsyncLivqenoHttpClient(api_key="k", transport=transport)
 
-    with pytest.raises(SwalvoError) as exc_info:
+    with pytest.raises(LivqenoError) as exc_info:
         await client.request("/v1/rooms/missing")
 
     assert exc_info.value.status_code == 404
@@ -66,15 +66,15 @@ async def test_async_client_network_error_after_retries() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused", request=request)
 
-    client = AsyncSwalvoHttpClient(api_key="k", transport=httpx.MockTransport(handler), max_retries=1)
+    client = AsyncLivqenoHttpClient(api_key="k", transport=httpx.MockTransport(handler), max_retries=1)
 
-    with pytest.raises(SwalvoError) as exc_info:
+    with pytest.raises(LivqenoError) as exc_info:
         await client.request("/v1/rooms")
     assert exc_info.value.code == "RAVEN_NETWORK_ERROR"
     await client.aclose()
 
 
 async def test_async_client_secret_never_in_repr() -> None:
-    client = AsyncSwalvoHttpClient(api_key="rvk_super-secret.dontleakme", transport=_transport([]))
+    client = AsyncLivqenoHttpClient(api_key="rvk_super-secret.dontleakme", transport=_transport([]))
     assert "dontleakme" not in repr(client)
     await client.aclose()

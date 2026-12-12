@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import type { Room } from '@swalvo/rtc';
+import type { Room } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { ChevronLeftIcon, ChevronRightIcon } from './icons';
 import { ParticipantTile, type ParticipantTileProps } from './participant-tile';
@@ -82,7 +82,7 @@ export interface GridLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  * 50-person call costs one page of video. PageUp/PageDown, or the
  * previous/next buttons, change page.
  *
- * Exposes `--swalvo-grid-columns` and `--swalvo-grid-rows` as inline custom
+ * Exposes `--livqeno-grid-columns` and `--livqeno-grid-rows` as inline custom
  * properties for the stylesheet.
  */
 export function GridLayout({
@@ -123,20 +123,20 @@ export function GridLayout({
     <div
       {...rest}
       ref={containerRef}
-      className={cx('swalvo-grid-layout', className)}
+      className={cx('livqeno-grid-layout', className)}
       data-tiles={count}
       data-paginated={pagination.totalPages > 1 || undefined}
-      style={{ ...style, '--swalvo-grid-columns': columns, '--swalvo-grid-rows': rows } as CSSProperties}
+      style={{ ...style, '--livqeno-grid-columns': columns, '--livqeno-grid-rows': rows } as CSSProperties}
       onKeyDown={handleKeyDown}
     >
-      <div className="swalvo-grid-layout__tiles">
+      <div className="livqeno-grid-layout__tiles">
         {pagination.pageItems.map((ref) => renderTileFor(ref, renderTile, tileProps, room))}
       </div>
       {pagination.totalPages > 1 && (
-        <nav className="swalvo-pagination" aria-label="Participant pages">
+        <nav className="livqeno-pagination" aria-label="Participant pages">
           <button
             type="button"
-            className="swalvo-button swalvo-pagination__prev"
+            className="livqeno-button livqeno-pagination__prev"
             data-variant="ghost"
             aria-label="Previous page"
             disabled={!pagination.hasPrev}
@@ -144,12 +144,12 @@ export function GridLayout({
           >
             <ChevronLeftIcon />
           </button>
-          <span className="swalvo-pagination__status" aria-live="polite">
+          <span className="livqeno-pagination__status" aria-live="polite">
             Page {pagination.page + 1} of {pagination.totalPages}
           </span>
           <button
             type="button"
-            className="swalvo-button swalvo-pagination__next"
+            className="livqeno-button livqeno-pagination__next"
             data-variant="ghost"
             aria-label="Next page"
             disabled={!pagination.hasNext}
@@ -189,10 +189,10 @@ export function FocusLayout({
 }: FocusLayoutProps) {
   const render = (ref: TrackReference) => renderTileFor(ref, renderTile, tileProps, room);
   return (
-    <div {...rest} className={cx('swalvo-focus-layout', className)} data-has-carousel={others.length > 0 || undefined}>
-      <div className="swalvo-focus-layout__main">{render(trackRef)}</div>
+    <div {...rest} className={cx('livqeno-focus-layout', className)} data-has-carousel={others.length > 0 || undefined}>
+      <div className="livqeno-focus-layout__main">{render(trackRef)}</div>
       {others.length > 0 && (
-        <div className="swalvo-carousel" role="region" aria-label="Other participants" tabIndex={0}>
+        <div className="livqeno-carousel" role="region" aria-label="Other participants" tabIndex={0}>
           {others.map(render)}
         </div>
       )}

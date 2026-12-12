@@ -46,8 +46,25 @@ export interface PlaybackBeacon {
 
 const defaultLoader: HlsLoader = () => import('hls.js') as unknown as Promise<HlsModule>;
 
-/** How long to wait between attempts while the manifest isn't published yet (stream STARTING). */
+/** First wait between attempts while the manifest isn't published yet (stream STARTING). Backs off from here. */
 const RETRY_MS = 2000;
+/** The longest wait between attempts. */
+const RETRY_MAX_MS = 15_000;
+/**
+ * How long to keep trying before the stream has ever played. A stream that is
+ * still STARTING legitimately has no manifest for a while, so this is generous.
+ */
+const STARTUP_RETRY_BUDGET_MS = 5 * 60_000;
+/**
+ * Consecutive failed attempts, after it has played, before giving up. About a
+ * minute and a half with the backoff above: long enough to ride out a network
+ * blip or a CDN hiccup, short enough that a viewer left on a stream that has
+ * ended (or an origin that is gone) stops polling the CDN.
+ */
+const PLAYING_RETRY_LIMIT = 10;
+
+/** Why playback stopped on its own: the stream finished, or it can no longer be reached. */
+export type PlaybackEndReason = 'ended' | 'unavailable';
 
 export class HlsPlayback {
   private hls?: HlsLike;
@@ -57,6 +74,17 @@ export class HlsPlayback {
   private lowLatency: boolean;
   private beaconTimer?: ReturnType<typeof setInterval>;
   private quality: 'auto' | 'high' | 'medium' | 'low' = 'auto';
+  private everPlayed = false;
+  private attempts = 0;
+  private startedAt = 0;
+  private finished = false;
+
+  /**
+   * Called once when playback stops by itself: `'ended'` when the stream
+   * finished (the playlist reached its end), `'unavailable'` when it kept
+   * failing past the retry budget. Never called after `detach()`.
+   */
+  onEnded?: (reason: PlaybackEndReason) => void;
 
   constructor(
     readonly url: string,
@@ -112,22 +140,78 @@ export class HlsPlayback {
     return this.lowLatency;
   }
 
+  /** Wait before the next attempt: exponential from RETRY_MS, capped. */
+  private retryDelay(): number {
+    return Math.min(RETRY_MS * 1.5 ** this.attempts, RETRY_MAX_MS);
+  }
+
+  private overBudget(): boolean {
+    return this.everPlayed
+      ? this.attempts >= PLAYING_RETRY_LIMIT
+      : Date.now() - this.startedAt > STARTUP_RETRY_BUDGET_MS;
+  }
+
+  /**
+   * Schedules one retry, or gives up when the budget is spent. Retrying forever
+   * (as this used to) left a viewer on an ended stream polling the CDN every
+   * two seconds, per tab, indefinitely.
+   */
+  private scheduleRetry(attempt: () => void): void {
+    if (this.destroyed || this.finished) return;
+    if (this.overBudget()) {
+      this.finish('unavailable');
+      return;
+    }
+    const delay = this.retryDelay();
+    this.attempts += 1;
+    this.retry = setTimeout(() => {
+      if (!this.destroyed && !this.finished) attempt();
+    }, delay);
+  }
+
+  private finish(reason: PlaybackEndReason): void {
+    if (this.finished || this.destroyed) return;
+    this.finished = true;
+    if (this.retry) clearTimeout(this.retry);
+    if (this.beaconTimer) clearInterval(this.beaconTimer);
+    this.beaconTimer = undefined;
+    // Stops hls.js polling the playlist; the element keeps its last frame.
+    this.hls?.destroy();
+    this.hls = undefined;
+    this.onEnded?.(reason);
+  }
+
+  private watchVideo(video: HTMLVideoElement): void {
+    // Real progress resets the budget: only an unbroken run of failures gives up.
+    video.addEventListener('playing', () => {
+      this.everPlayed = true;
+      this.attempts = 0;
+    });
+    // The playlist carried #EXT-X-ENDLIST and playback reached it.
+    video.addEventListener('ended', () => this.finish('ended'));
+  }
+
   /** Starts playing into `video`. Resolves once playback has been set up (not once the first frame shows). */
   async attach(video: HTMLVideoElement): Promise<void> {
     this.detach();
     this.destroyed = false;
+    this.finished = false;
+    this.attempts = 0;
+    this.everPlayed = false;
+    this.startedAt = Date.now();
     this.video = video;
     this.startBeacon(video);
+    this.watchVideo(video);
     if (video.canPlayType('application/vnd.apple.mpegurl')) {
       // Native HLS: retry by re-assigning src while the manifest 404s.
       const onError = () => {
         if (this.destroyed) return;
         // The LL-HLS origin lives on the worker; once it fails, use the CDN copy.
         this.lowLatency = false;
-        this.retry = setTimeout(() => {
+        this.scheduleRetry(() => {
           video.src = this.currentUrl;
           void video.play().catch(() => undefined);
-        }, RETRY_MS);
+        });
       };
       video.addEventListener('error', onError);
       video.src = this.currentUrl;
@@ -161,7 +245,7 @@ export class HlsPlayback {
             liveMaxLatencyDurationCount: 6,
             maxLiveSyncPlaybackRate: 1.1,
             backBufferLength: 30,
-            manifestLoadingMaxRetry: 0, // we retry ourselves, forever, while the stream starts
+            manifestLoadingMaxRetry: 0, // we retry ourselves, with backoff and a budget, while the stream starts
           },
     );
     hls.on(Hls.Events.ERROR, (_event, data) => {
@@ -174,11 +258,11 @@ export class HlsPlayback {
           return;
         }
         // Most often: the manifest isn't up yet because the stream is
-        // still STARTING. Keep trying.
-        this.retry = setTimeout(() => {
+        // still STARTING. Keep trying, with backoff, within the budget.
+        this.scheduleRetry(() => {
           hls.loadSource(this.url);
           hls.startLoad();
-        }, RETRY_MS);
+        });
       }
     });
     hls.loadSource(this.currentUrl);

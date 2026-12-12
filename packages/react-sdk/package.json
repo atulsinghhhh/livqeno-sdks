@@ -1,16 +1,16 @@
 {
-  "name": "@swalvo/react",
+  "name": "@livqeno/react",
   "version": "0.1.1",
-  "description": "Official React SDK for the Swalvo hosted platform — hooks and optional UI primitives for @swalvo/rtc, headless by default, no UI lock-in.",
+  "description": "Official React SDK for the Livqeno hosted platform — hooks and optional UI primitives for @livqeno/rtc, headless by default, no UI lock-in.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atulsinghhhh/swalvo-sdks.git",
+    "url": "git+https://github.com/atulsinghhhh/livqeno-sdks.git",
     "directory": "packages/react-sdk"
   },
-  "homepage": "https://github.com/atulsinghhhh/swalvo-sdks/tree/main/packages/react-sdk#readme",
+  "homepage": "https://github.com/atulsinghhhh/livqeno-sdks/tree/main/packages/react-sdk#readme",
   "bugs": {
-    "url": "https://github.com/atulsinghhhh/swalvo-sdks/issues"
+    "url": "https://github.com/atulsinghhhh/livqeno-sdks/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -48,37 +48,37 @@
     "test:watch": "jest --watch"
   },
   "peerDependencies": {
-    "@swalvo/chat": "*",
-    "@swalvo/live": "*",
-    "@swalvo/rtc": "*",
+    "@livqeno/chat": "*",
+    "@livqeno/live": "*",
+    "@livqeno/rtc": "*",
     "react": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@swalvo/chat": {
+    "@livqeno/chat": {
       "optional": true
     },
-    "@swalvo/live": {
+    "@livqeno/live": {
       "optional": true
     },
-    "@swalvo/rtc": {
+    "@livqeno/rtc": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@swalvo/chat": "workspace:*",
-    "@swalvo/live": "workspace:*",
-    "@swalvo/rtc": "workspace:*",
+    "@livqeno/chat": "workspace:*",
+    "@livqeno/live": "workspace:*",
+    "@livqeno/rtc": "workspace:*",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/jest": "^29.5.14",
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.0.2",
-    "@types/react-dom": "^19.2.7",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "jest": "^29.7.0",
-    "jest-environment-jsdom": "^30.5.1",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "ts-jest": "^29.2.5",
+    "jest-environment-jsdom": "^30.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ts-jest": "^29.4.15",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2"
   },
@@ -95,7 +95,7 @@
     ]
   },
   "keywords": [
-    "swalvo",
+    "livqeno",
     "react",
     "webrtc",
     "hooks",

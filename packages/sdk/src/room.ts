@@ -210,6 +210,16 @@ export class Room extends TypedEventEmitter<RoomEventMap> {
    */
   private static readonly STATS_INTERVAL_MS = 5_000;
 
+  /**
+   * How long a freshly joined room may sit without a media connection before
+   * the SDK reports it. join() resolves on the signaling ack, so a client whose
+   * UDP/TURN path is blocked looks joined and is silent: this is the one
+   * signal the server gets that it happened.
+   */
+  private static readonly CONNECT_STALL_MS = 15_000;
+  private connectStallTimer: ReturnType<typeof setTimeout> | undefined;
+  private connectStartedAt = Date.now();
+
   /** @internal Use `client.join(roomId)`. The telemetry client defaults to a no-op, so tests and advanced setups can build a Room directly without wiring one up. */
   constructor(
     adapter: SFUAdapter,
@@ -225,6 +235,7 @@ export class Room extends TypedEventEmitter<RoomEventMap> {
     this.connectionId = telemetry.connectionId;
     this.localParticipant = adapter.localParticipant;
     this.wireAdapterEvents();
+    this.armConnectStallReport();
   }
 
   get remoteParticipants(): RemoteParticipant[] {
@@ -278,6 +289,61 @@ export class Room extends TypedEventEmitter<RoomEventMap> {
     this.adapter.handleNetworkChange?.();
   }
 
+  /**
+   * Arms the "media never connected" report. Only for a room that is still
+   * connecting when it is created (the state a joined-but-not-yet-connected
+   * room is in); one that is already connected, or has not started, has nothing
+   * to report.
+   */
+  private armConnectStallReport(): void {
+    if (this.adapter.connectionState !== 'connecting') {
+      return;
+    }
+    this.connectStartedAt = Date.now();
+    const timer = setTimeout(() => {
+      this.connectStallTimer = undefined;
+      if (this.connectionState === 'connecting') {
+        this.logger.warn('media connection not established after', Room.CONNECT_STALL_MS, 'ms');
+        this.telemetry.send('media_connect_stalled', {
+          waitedMs: Date.now() - this.connectStartedAt,
+          ...this.failureReport(),
+        });
+      }
+    }, Room.CONNECT_STALL_MS);
+    // Never keep a Node process (tests, server-side use) alive for a report.
+    (timer as { unref?: () => void }).unref?.();
+    this.connectStallTimer = timer;
+  }
+
+  private clearConnectStallTimer(): void {
+    if (this.connectStallTimer !== undefined) {
+      clearTimeout(this.connectStallTimer);
+      this.connectStallTimer = undefined;
+    }
+  }
+
+  /**
+   * What to send with a failed or stalled connection: states and counts, never
+   * addresses, credentials or candidate lines (see `IceReport`).
+   */
+  private failureReport(): Record<string, unknown> {
+    const remote = this.adapter.getRemoteConnectionState?.() ?? {};
+    const ice = this.adapter.getIceReport?.();
+    return {
+      connectionState: this.connectionState,
+      iceConnectionState: this.adapter.getIceConnectionState?.(),
+      signalingState: this.adapter.getSignalingState?.(),
+      remoteIceConnectionState: remote.iceState,
+      remotePeerConnectionState: remote.peerState,
+      iceGatheringState: ice?.iceGatheringState,
+      iceServerSchemes: ice?.iceServerSchemes,
+      localCandidatesHost: ice?.localCandidates.host,
+      localCandidatesSrflx: ice?.localCandidates.srflx,
+      localCandidatesRelay: ice?.localCandidates.relay,
+      reconnectCount: this.reconnectCount,
+    };
+  }
+
   private wireAdapterEvents(): void {
     let prevState: ConnectionState = this.adapter.connectionState;
 
@@ -285,6 +351,7 @@ export class Room extends TypedEventEmitter<RoomEventMap> {
       this.emit('connectionStateChanged', state);
 
       if (state === 'connected') {
+        this.clearConnectStallTimer();
         if (prevState === 'reconnecting') {
           this.reconnectCount++;
           this.telemetry.send('reconnected');
@@ -298,8 +365,14 @@ export class Room extends TypedEventEmitter<RoomEventMap> {
         this.telemetry.send('reconnecting');
         this.emit('reconnecting');
       } else if (state === 'disconnected' || state === 'failed') {
+        this.clearConnectStallTimer();
         this.stopStatsMonitor();
-        this.telemetry.send(state === 'failed' ? 'connection_failed' : 'disconnected');
+        if (state === 'failed') {
+          // Why it failed, not just that it did: see failureReport().
+          this.telemetry.send('connection_failed', this.failureReport());
+        } else {
+          this.telemetry.send('disconnected');
+        }
         const last = this.adapter.lastDisconnect;
         const reason: DisconnectReason =
           last?.reason ?? (state === 'failed' ? 'CONNECTION_FAILED' : 'CLIENT_INITIATED');

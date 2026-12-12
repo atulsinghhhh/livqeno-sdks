@@ -58,6 +58,6 @@ describe('createLogger', () => {
   it('prefixes every message so log lines are attributable to the SDK', () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     createLogger('error').error('something broke');
-    expect(errorSpy).toHaveBeenCalledWith('[swalvo-rtc]', 'something broke');
+    expect(errorSpy).toHaveBeenCalledWith('[livqeno-rtc]', 'something broke');
   });
 });

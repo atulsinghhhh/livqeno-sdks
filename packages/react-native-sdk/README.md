@@ -1,19 +1,19 @@
-# @swalvo/react-native
+# @livqeno/react-native
 
 Livqeno for React Native — real-time video, voice and messaging on iOS and
-Android, with the same API as [`@swalvo/live`](https://www.npmjs.com/package/@swalvo/live),
+Android, with the same API as [`@livqeno/live`](https://www.npmjs.com/package/@livqeno/live),
 the browser SDK you use in Next.js and other web apps.
 
-Part of [Livqeno](https://github.com/atulsinghhhh/swalvo-sdks), open-source real-time communication infrastructure.
+Part of [Livqeno](https://livqeno.com), managed real-time communication infrastructure.
 
-Reuses [`@swalvo/rtc`](https://www.npmjs.com/package/@swalvo/rtc)
+Reuses [`@livqeno/rtc`](https://www.npmjs.com/package/@livqeno/rtc)
 unmodified: the protocol, reconnection and track handling are the same
 code that runs in the browser, not a parallel implementation that drifts.
 
 ## Install
 
 ```bash
-npm install @swalvo/react-native @swalvo/rtc @swalvo/chat
+npm install @livqeno/react-native @livqeno/rtc @livqeno/chat
 npm install react-native-webrtc react-native-incall-manager
 ```
 
@@ -27,22 +27,22 @@ Camera and microphone permissions must be declared in `Info.plist` and
 ## Use
 
 ```tsx
-import { Swalvo, SwalvoVideoView } from '@swalvo/react-native';
+import { Livqeno, LivqenoVideoView } from '@livqeno/react-native';
 
-const swalvo = new Swalvo({ token, endpoint, iceServers });
+const livqeno = new Livqeno({ token, endpoint, iceServers });
 
-const room = await swalvo.join(roomId);
+const room = await livqeno.join(roomId);
 await room.enableCamera();
 await room.enableMicrophone();
 ```
 
 ```tsx
-<SwalvoVideoView participant={participant} style={{ flex: 1 }} />
+<LivqenoVideoView participant={participant} style={{ flex: 1 }} />
 ```
 
 `audioRed` (Opus RED, default on) and `videoCodec` (`'vp8' | 'h264'`) pass
 through to the RTC client. End-to-end encrypted rooms are **not supported**
-yet — react-native-webrtc has no frame cryptor — and `swalvo.join()` fails
+yet — react-native-webrtc has no frame cryptor — and `livqeno.join()` fails
 with `E2EE_NOT_SUPPORTED` rather than joining a room it could not send to.
 
 ### Data messages and metadata
@@ -70,27 +70,27 @@ react-native-webrtc's `getDisplayMedia` returns a video track only, so
 ### Live streaming
 
 ```tsx
-import { joinLiveStream } from '@swalvo/react-native';
+import { joinLiveStream } from '@livqeno/react-native';
 
 const stream = await joinLiveStream(credentials);
 ```
 
 ## Exports
 
-`Swalvo`, `SwalvoVideoView` (with `visible` for pausing off-screen video),
-`SwalvoLiveStream`, `joinLiveStream`, `runConnectionTest`, the hooks
+`Livqeno`, `LivqenoVideoView` (with `visible` for pausing off-screen video),
+`LivqenoLiveStream`, `joinLiveStream`, `runConnectionTest`, the hooks
 (`useActiveSpeakers`, `useIsSpeaking`, `useConnectionQuality`,
 `useTrackSubscriptionState`, `useDataReceived`, `useParticipantMetadata`
 among them), and the
-`SwalvoConfig`, `SwalvoChatHandle`, `SwalvoAppState`, `LiveStreamCredentials`,
+`LivqenoConfig`, `LivqenoChatHandle`, `LivqenoAppState`, `LiveStreamCredentials`,
 `LiveStreamRole` types.
 
 ## Documentation
 
-- [React Native SDK reference](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/sdk/react-native.md)
-- Runnable example: [`examples/mobile-rtc-chat`](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/examples/mobile-rtc-chat)
+- [React Native SDK reference](https://docs.livqeno.com/sdk/react-native)
+- Runnable example: [`examples/mobile-rtc-chat`](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/examples/mobile-rtc-chat)
 
-Flutter? See [`swalvo_rtc`](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/sdks/flutter/swalvo_rtc).
+Flutter? See [`livqeno_rtc`](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/sdks/flutter/livqeno_rtc).
 
 ## License
 

@@ -6,7 +6,7 @@ import type { E2EEOptions } from './e2ee/types';
 export type VideoCodec = 'vp8' | 'h264' | 'vp9' | 'av1';
 
 export interface RTCClientConfig {
-  /** The RTC token your backend minted through Swalvo's Control API. Never mint one in the browser. */
+  /** The RTC token your backend minted through Livqeno's Control API. Never mint one in the browser. */
   token: string;
   /**
    * RTC infrastructure URL to connect to. It's the `endpoint` field out of
@@ -104,7 +104,7 @@ export interface RTCClientConfig {
    * (`E2EE_REQUIRED`).
    *
    * ```ts
-   * import { createRTCClient, createSharedKeyProvider } from '@swalvo/rtc';
+   * import { createRTCClient, createSharedKeyProvider } from '@livqeno/rtc';
    * const client = createRTCClient({ token, endpoint, e2ee: { keyProvider: createSharedKeyProvider(passphrase) } });
    * ```
    */
@@ -154,9 +154,9 @@ interface DecodedTokenPayload {
 /**
  * Decodes the JWT payload. Doesn't verify it; the server is the source of truth.
  *
- * Reads Swalvo's own claim names (`rid`/`rnm`/`sub`/`exp`, see
+ * Reads Livqeno's own claim names (`rid`/`rnm`/`sub`/`exp`, see
  * `RtcTokenClaims` in the control plane). It used to read `video.room`,
- * which was LiveKit's claim shape and stopped existing when Swalvo's own
+ * which was LiveKit's claim shape and stopped existing when Livqeno's own
  * token signer replaced it — so every field here came back `undefined` and
  * `assertTokenMatchesRoom` below silently passed everything.
  */

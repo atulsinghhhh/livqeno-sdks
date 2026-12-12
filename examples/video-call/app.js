@@ -1,7 +1,7 @@
-// Swalvo video-call example: built entirely on @swalvo/rtc's public API.
+// Livqeno video-call example: built entirely on @livqeno/rtc's public API.
 // No SDP, no ICE candidates, and no RTCPeerConnection appear anywhere in
 // this file.
-import { createRTCClient, isRTCError } from '@swalvo/rtc';
+import { createRTCClient, isRTCError } from '@livqeno/rtc';
 
 const $ = (id) => document.getElementById(id);
 

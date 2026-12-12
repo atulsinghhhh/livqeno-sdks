@@ -22,7 +22,7 @@ export function registerKeysListCommand(keys: Command): void {
         }
 
         if (list.length === 0) {
-          printEmpty('No API keys yet.', 'Run `swalvo keys create` to create one.');
+          printEmpty('No API keys yet.', 'Run `livqeno keys create` to create one.');
           return;
         }
 

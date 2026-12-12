@@ -11,7 +11,7 @@
 
 ### Patch Changes
 
-- [`e2ee5c3`](https://github.com/atulsinghhhh/swalvo-sdks/commit/e2ee5c31cd9409b1ad399fb688789f19c65eb34e) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Fix RavenLiveStream losing a participant under React Strict Mode's dev-only double-invoke
+- [`e2ee5c3`](https://github.com/atulsinghhhh/Raven/commit/e2ee5c31cd9409b1ad399fb688789f19c65eb34e) Thanks [@atulsinghhhh](https://github.com/atulsinghhhh)! - Fix RavenLiveStream losing a participant under React Strict Mode's dev-only double-invoke
 
   Reported as: two browsers, one host live-streaming, one viewer joining —
   the viewer's browser never showed the host's video. Reproduced against a

@@ -5,7 +5,7 @@ import { runCommand } from '../../lib/exec.js';
 import { printInfo, printSuccess } from '../../lib/output.js';
 import { withErrorHandling } from '../../lib/run.js';
 
-const SDK_PACKAGE_NAME = '@swalvo/rtc';
+const SDK_PACKAGE_NAME = '@livqeno/rtc';
 
 export function registerSdkInstallCommand(sdk: Command): void {
   sdk

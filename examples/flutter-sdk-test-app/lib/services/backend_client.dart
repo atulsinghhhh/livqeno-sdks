@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:swalvo_rtc/swalvo_rtc.dart' show SwalvoIceServer;
+import 'package:livqeno_rtc/livqeno_rtc.dart' show LivqenoIceServer;
 
 /// Thrown for any non-2xx response from the dev-helper backend. Carries
-/// the backend's own sanitized error message (never a raw Swalvo secret —
+/// the backend's own sanitized error message (never a raw Livqeno secret —
 /// the backend itself never echoes the API key back).
 class BackendException implements Exception {
   BackendException(this.message, {this.statusCode});
@@ -55,7 +55,7 @@ class SessionCredentials {
       chatApiUrl: chat['apiUrl'] as String,
       chatRoomId: chat['roomId'] as String,
       iceServers: (rtc['iceServers'] as List<dynamic>? ?? const [])
-          .map((value) => SwalvoIceServer.fromJson(value as Map<String, dynamic>))
+          .map((value) => LivqenoIceServer.fromJson(value as Map<String, dynamic>))
           .toList(growable: false),
     );
   }
@@ -67,7 +67,7 @@ class SessionCredentials {
   final String chatToken;
   final String chatApiUrl;
   final String chatRoomId;
-  final List<SwalvoIceServer> iceServers;
+  final List<LivqenoIceServer> iceServers;
 }
 
 class LiveStatus {
@@ -87,7 +87,7 @@ class LiveStatus {
 }
 
 /// Talks only to this example's own dev-helper backend (`server.mjs`) —
-/// never directly to Swalvo. See app_config.dart and server.mjs for why.
+/// never directly to Livqeno. See app_config.dart and server.mjs for why.
 class BackendClient {
   BackendClient({required this.baseUrl, http.Client? httpClient}) : _http = httpClient ?? http.Client();
 
@@ -98,11 +98,11 @@ class BackendClient {
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Future<void> configure({required String apiKey, String? swalvoBaseUrl}) async {
+  Future<void> configure({required String apiKey, String? livqenoBaseUrl}) async {
     final response = await _http.post(
       _uri('/api/configure'),
       headers: _jsonHeaders,
-      body: jsonEncode({'apiKey': apiKey, if (swalvoBaseUrl != null) 'baseUrl': swalvoBaseUrl}),
+      body: jsonEncode({'apiKey': apiKey, if (livqenoBaseUrl != null) 'baseUrl': livqenoBaseUrl}),
     );
     _checkOk(response);
   }
@@ -124,8 +124,8 @@ class BackendClient {
   }
 
   /// Returns the raw decoded credential JSON: it mirrors
-  /// `SwalvoLiveStreamCredentials.fromJson` field-for-field (see
-  /// swalvo_live's types.dart), so the caller passes it straight through
+  /// `LivqenoLiveStreamCredentials.fromJson` field-for-field (see
+  /// livqeno_live's types.dart), so the caller passes it straight through
   /// rather than this client re-modeling it.
   Future<Map<String, dynamic>> createLiveHost({
     String? streamId,

@@ -1,4 +1,4 @@
-import { SwalvoError } from './errors';
+import { LivqenoError } from './errors';
 import { SDK_VERSION } from './version';
 
 const RETRYABLE_STATUS_CODES = new Set([429, 502, 503, 504]);
@@ -7,8 +7,8 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_MAX_RETRIES = 2;
 const BASE_RETRY_DELAY_MS = 300;
 
-export interface SwalvoClientOptions {
-  /** Required. A project API key (`rvk_....secret`). Never hardcode it; pass it from an environment variable your own code reads explicitly, e.g. `apiKey: process.env.SWALVO_API_KEY`. */
+export interface LivqenoClientOptions {
+  /** Required. A project API key (`rvk_....secret`). Never hardcode it; pass it from an environment variable your own code reads explicitly, e.g. `apiKey: process.env.LIVQENO_API_KEY`. */
   apiKey: string;
   /**
    * Defaults to http://localhost:4100 (local dev). Override for any real
@@ -42,19 +42,19 @@ interface RequestOptions {
  * could reach, and this class's own `toString` and inspect output leave it
  * out too (Phase 10 spec §7).
  */
-export class SwalvoHttpClient {
+export class LivqenoHttpClient {
   readonly #apiKey: string;
   private readonly baseUrl: string;
   private readonly timeout: number;
   private readonly maxRetries: number;
 
-  constructor(options: SwalvoClientOptions) {
+  constructor(options: LivqenoClientOptions) {
     if (!options || typeof options !== 'object') {
-      throw new SwalvoError('new Swalvo(options) requires a configuration object', { code: 'RAVEN_INVALID_CONFIG' });
+      throw new LivqenoError('new Livqeno(options) requires a configuration object', { code: 'RAVEN_INVALID_CONFIG' });
     }
     if (!options.apiKey || typeof options.apiKey !== 'string') {
-      throw new SwalvoError(
-        'apiKey is required; pass your Swalvo project API key, e.g. apiKey: process.env.SWALVO_API_KEY',
+      throw new LivqenoError(
+        'apiKey is required; pass your Livqeno project API key, e.g. apiKey: process.env.LIVQENO_API_KEY',
         {
           code: 'RAVEN_INVALID_CONFIG',
         },
@@ -70,8 +70,8 @@ export class SwalvoHttpClient {
     // this only fires when it's unambiguous, never for a request with
     // NODE_ENV unset, e.g. most local dev and test setups.
     if (!options.baseUrl && process.env.NODE_ENV === 'production') {
-      throw new SwalvoError(
-        'baseUrl is required outside local development. Pass your Swalvo API host, e.g. ' +
+      throw new LivqenoError(
+        'baseUrl is required outside local development. Pass your Livqeno API host, e.g. ' +
           "baseUrl: 'https://api.livqeno.com' (or your self-hosted deployment's URL) — " +
           `omitting it defaults to ${DEFAULT_BASE_URL}, which does not exist in production.`,
         { code: 'RAVEN_INVALID_CONFIG' },
@@ -86,7 +86,7 @@ export class SwalvoHttpClient {
 
   /** Never returns the API key, so this client is safe to log, inspect or JSON.stringify. */
   toString(): string {
-    return `SwalvoHttpClient(${this.baseUrl})`;
+    return `LivqenoHttpClient(${this.baseUrl})`;
   }
 
   toJSON(): unknown {
@@ -110,7 +110,7 @@ export class SwalvoHttpClient {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${this.#apiKey}`,
-            'User-Agent': `Swalvo-Server-SDK/${SDK_VERSION} (node)`,
+            'User-Agent': `Livqeno-Server-SDK/${SDK_VERSION} (node)`,
           },
           body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
           signal: controller.signal,
@@ -123,8 +123,8 @@ export class SwalvoHttpClient {
           attempt++;
           continue;
         }
-        throw new SwalvoError(
-          isTimeout ? `Request timed out after ${this.timeout}ms` : 'Could not reach the Swalvo API',
+        throw new LivqenoError(
+          isTimeout ? `Request timed out after ${this.timeout}ms` : 'Could not reach the Livqeno API',
           {
             code: isTimeout ? 'RAVEN_TIMEOUT' : 'RAVEN_NETWORK_ERROR',
             cause: error,
@@ -170,10 +170,10 @@ export class SwalvoHttpClient {
   }
 }
 
-function mapErrorResponse(status: number, payload: unknown, requestId?: string): SwalvoError {
+function mapErrorResponse(status: number, payload: unknown, requestId?: string): LivqenoError {
   const message = extractMessage(payload) ?? `Request failed with status ${status}`;
   const code = extractCode(payload) ?? codeForStatus(status);
-  return new SwalvoError(message, { code, statusCode: status, requestId, details: payload });
+  return new LivqenoError(message, { code, statusCode: status, requestId, details: payload });
 }
 
 function codeForStatus(status: number): string {
@@ -206,9 +206,9 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** @deprecated Renamed to {@link SwalvoClientOptions}. */
-export type RavenClientOptions = SwalvoClientOptions;
-/** @deprecated Renamed to {@link SwalvoHttpClient}. */
-export const RavenHttpClient = SwalvoHttpClient;
-/** @deprecated Renamed to {@link SwalvoHttpClient}. */
-export type RavenHttpClient = SwalvoHttpClient;
+/** @deprecated Renamed to {@link LivqenoClientOptions}. */
+export type RavenClientOptions = LivqenoClientOptions;
+/** @deprecated Renamed to {@link LivqenoHttpClient}. */
+export const RavenHttpClient = LivqenoHttpClient;
+/** @deprecated Renamed to {@link LivqenoHttpClient}. */
+export type RavenHttpClient = LivqenoHttpClient;

@@ -10,7 +10,7 @@ export default defineConfig({
   platform: 'browser',
   treeshake: true,
   minify: false,
-  external: ['react', 'react-dom', '@swalvo/rtc', '@swalvo/chat'],
+  external: ['react', 'react-dom', '@livqeno/rtc', '@livqeno/chat'],
   // esbuild strips a source-level "use client" directive once several files
   // get bundled together, because it can't prove the directive still applies
   // to the concatenated output. A `banner` runs into the same problem when

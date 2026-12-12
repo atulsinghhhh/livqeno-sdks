@@ -1,8 +1,8 @@
-import { RTCError, type LogLevel, type Room } from '@swalvo/rtc';
-import { Swalvo } from './swalvo';
-import type { SwalvoAppState } from './internal/lifecycle';
-import type { ChatMessage } from '@swalvo/chat';
-import type { SwalvoChatHandle, LiveStreamCredentials, LiveStreamRole } from './types';
+import { RTCError, type LogLevel, type RTCClient, type Room } from '@livqeno/rtc';
+import { Livqeno } from './livqeno';
+import type { LivqenoAppState } from './internal/lifecycle';
+import type { ChatMessage } from '@livqeno/chat';
+import type { LivqenoChatHandle, LiveStreamCredentials, LiveStreamRole } from './types';
 
 /** A stage signal from the stream's chat (live-streaming-v2.md §3.4). */
 export interface LiveStageEvent {
@@ -15,27 +15,37 @@ export interface LiveStageEvent {
 const SERVER_ONLY_STAGE_ACTIONS = new Set(['invited', 'promoted', 'demoted']);
 const VIEWER_STAGE_ACTIONS = new Set(['raise_hand', 'lower_hand']);
 
-export interface SwalvoLiveStreamOptions {
+export interface LivqenoLiveStreamOptions {
   logLevel?: LogLevel;
   /** Defaults to true. */
   autoReconnect?: boolean;
-  /** Fresh RTC token for this stream's room and identity. See `SwalvoConfig.refreshToken`. */
+  /** Fresh RTC token for this stream's room and identity. See `LivqenoConfig.refreshToken`. */
   refreshToken?: () => Promise<string>;
-  /** Set false if your app already owns the audio session. */
+  /** Set false if your app already owns the audio session (e.g. it runs InCallManager itself). */
   manageAudioSession?: boolean;
-  onAppStateChange?: (state: SwalvoAppState) => void;
+  /** Camera codec offered first. Force `'h264'` where VP8 misbehaves (see `LivqenoConfig.videoCodec`). */
+  videoCodec?: 'vp8' | 'h264';
+  /** See `LivqenoConfig.adaptiveStream`. Defaults to true. */
+  adaptiveStream?: boolean;
+  /** See `LivqenoConfig.autoSubscribe`. Defaults to true. */
+  autoSubscribe?: boolean;
+  /** See `LivqenoConfig.audioRed`. Defaults to true. */
+  audioRed?: boolean;
+  /** Defaults to true. Telemetry is best-effort and never blocks a call. */
+  telemetry?: boolean;
+  onAppStateChange?: (state: LivqenoAppState) => void;
   onNetworkReconnect?: () => void;
   onChatTokenExpiring?: () => Promise<string> | string;
 }
 
 /**
- * Swalvo Live Streaming on React Native (Phase 14).
+ * Livqeno Live Streaming on React Native (Phase 14).
  *
- * A thin wrapper round `Swalvo` on purpose, not a parallel implementation.
+ * A thin wrapper round `Livqeno` on purpose, not a parallel implementation.
  * A stream's host and viewers are ordinary RTC participants in one room,
- * and its chat is an ordinary `@swalvo/chat` conversation. Both are
- * exactly what `Swalvo` already joins and connects to. So every mobile-only
- * concern `Swalvo.join()` handles already, permissions, audio session, app
+ * and its chat is an ordinary `@livqeno/chat` conversation. Both are
+ * exactly what `Livqeno` already joins and connects to. So every mobile-only
+ * concern `Livqeno.join()` handles already, permissions, audio session, app
  * lifecycle, network recovery, applies to a live stream untouched rather
  * than being solved a second time here.
  *
@@ -46,26 +56,26 @@ export interface SwalvoLiveStreamOptions {
  * await stream.leave();
  * ```
  */
-export class SwalvoLiveStream {
+export class LivqenoLiveStream {
   readonly streamId: string;
   readonly role: LiveStreamRole;
   readonly identity?: string;
-  /** Undefined only for an HLS viewer without chat: there is nothing for Swalvo to connect. */
-  private readonly swalvo?: Swalvo;
+  /** Undefined only for an HLS viewer without chat: there is nothing for Livqeno to connect. */
+  private readonly livqeno?: Livqeno;
   private readonly chatRootMessageId?: string | null;
   private readonly credentials: LiveStreamCredentials;
 
-  constructor(credentials: LiveStreamCredentials, options: SwalvoLiveStreamOptions = {}) {
+  constructor(credentials: LiveStreamCredentials, options: LivqenoLiveStreamOptions = {}) {
     this.streamId = credentials.streamId;
     this.role = credentials.role;
     this.identity = credentials.identity;
     this.chatRootMessageId = credentials.chatRootMessageId;
     this.credentials = credentials;
 
-    // A BROADCAST viewer (playback, no rtc) gets a chat-only Swalvo: HLS is
+    // A BROADCAST viewer (playback, no rtc) gets a chat-only Livqeno: HLS is
     // played by <LiveStreamPlayer>, not by WebRTC (live-streaming-v2.md §3.5).
     if (!credentials.rtc && !credentials.chat) return;
-    this.swalvo = new Swalvo({
+    this.livqeno = new Livqeno({
       token: credentials.rtc?.token,
       endpoint: credentials.rtc?.endpoint,
       iceServers: credentials.rtc?.iceServers,
@@ -77,6 +87,11 @@ export class SwalvoLiveStream {
       autoReconnect: options.autoReconnect,
       refreshToken: options.refreshToken,
       manageAudioSession: options.manageAudioSession,
+      videoCodec: options.videoCodec,
+      adaptiveStream: options.adaptiveStream,
+      autoSubscribe: options.autoSubscribe,
+      audioRed: options.audioRed,
+      telemetry: options.telemetry,
       onAppStateChange: options.onAppStateChange,
       onNetworkReconnect: options.onNetworkReconnect,
       onChatTokenExpiring: options.onChatTokenExpiring,
@@ -90,7 +105,29 @@ export class SwalvoLiveStream {
 
   /** The room, once joined. Always undefined for an HLS viewer. */
   get room(): Room | undefined {
-    return this.swalvo?.room;
+    return this.livqeno?.room;
+  }
+
+  /**
+   * The underlying RTC client, so an app can publish tracks it captured
+   * itself: `room.publish(stream.client.createCustomTrack(track, { source: 'camera' }))`.
+   * Undefined for an HLS viewer, which has no RTC connection.
+   */
+  get client(): RTCClient | undefined {
+    return this.livqeno?.rtcClient;
+  }
+
+  /**
+   * Flips between the front and back camera on the published camera track.
+   * Resolves to false when there is no live camera track to flip (not
+   * publishing, or the platform track has no switch).
+   */
+  async switchCamera(): Promise<boolean> {
+    const track = this.room?.localParticipant.tracks.find((t) => t.kind === 'camera');
+    const media = track?.mediaStreamTrack as { _switchCamera?: () => void } | undefined;
+    if (typeof media?._switchCamera !== 'function') return false;
+    media._switchCamera();
+    return true;
   }
 
   /** `rtc` (in the room) or `hls` (a BROADCAST viewer: render `<LiveStreamPlayer url={stream.playbackUrl} />`). */
@@ -166,12 +203,12 @@ export class SwalvoLiveStream {
   }
 
   /** Only here when the stream has a chat conversation attached. */
-  get chat(): SwalvoChatHandle | undefined {
-    return this.swalvo?.chat;
+  get chat(): LivqenoChatHandle | undefined {
+    return this.livqeno?.chat;
   }
 
-  get appState(): SwalvoAppState {
-    return this.swalvo?.appState ?? 'active';
+  get appState(): LivqenoAppState {
+    return this.livqeno?.appState ?? 'active';
   }
 
   /**
@@ -194,7 +231,7 @@ export class SwalvoLiveStream {
       return undefined;
     }
     // A cascaded viewer's credential names an edge room (§3.1).
-    return this.swalvo!.join(this.credentials.rtcRoom ?? this.streamId, {
+    return this.livqeno!.join(this.credentials.rtcRoom ?? this.streamId, {
       requestPermissions: options.requestPermissions ?? this.isHost,
     });
   }
@@ -216,16 +253,16 @@ export class SwalvoLiveStream {
 
   /** Leaves the room and closes the chat connection. Safe to call twice. */
   async leave(): Promise<void> {
-    await this.swalvo?.dispose();
+    await this.livqeno?.dispose();
   }
 }
 
-/** `SwalvoLiveStream.join()` in a single call, which is the common case. */
+/** `LivqenoLiveStream.join()` in a single call, which is the common case. */
 export async function joinLiveStream(
   credentials: LiveStreamCredentials,
-  options: SwalvoLiveStreamOptions = {},
-): Promise<SwalvoLiveStream> {
-  const stream = new SwalvoLiveStream(credentials, options);
+  options: LivqenoLiveStreamOptions = {},
+): Promise<LivqenoLiveStream> {
+  const stream = new LivqenoLiveStream(credentials, options);
   await stream.join();
   return stream;
 }

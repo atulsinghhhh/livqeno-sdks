@@ -1,4 +1,4 @@
-import type { SwalvoApiClient } from './api-client.js';
+import type { LivqenoApiClient } from './api-client.js';
 import { CliError } from './errors.js';
 import type { Project } from './types.js';
 
@@ -11,7 +11,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  * Anything that isn't a known name is treated as an ID, so an unknown one
  * still gets the API's own "Project not found".
  */
-export async function lookupProject(client: SwalvoApiClient, ref: string): Promise<Project> {
+export async function lookupProject(client: LivqenoApiClient, ref: string): Promise<Project> {
   if (UUID_PATTERN.test(ref)) return client.getProject(ref);
 
   const matches = (await client.listProjects()).filter((project) => project.name === ref);

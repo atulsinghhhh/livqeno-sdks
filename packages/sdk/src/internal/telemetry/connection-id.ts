@@ -1,7 +1,7 @@
 /**
  * Generated client-side, once per `join()`, and never changed for the life
  * of that connection. This is the id a developer sees in the dashboard, in
- * `swalvo connections inspect`, and in every error report (Phase 9 spec §8).
+ * `livqeno connections inspect`, and in every error report (Phase 9 spec §8).
  *
  * Prefers `crypto.randomUUID()`, which every SDK-supported browser has.
  * The manual fallback only ever matters in odd test or embedding

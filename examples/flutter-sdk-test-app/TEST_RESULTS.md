@@ -14,7 +14,7 @@ prove things an emulator/Simulator can't (a real camera sensor, real
 cellular/Wi-Fi handoff, real device permission UX).
 
 **Follow-up pass, same day (2026-10-10), continuing from the pass below:**
-closed the `swalvo_live` test-coverage gap (§3.3) with a reviewed, minimal
+closed the `livqeno_live` test-coverage gap (§3.3) with a reviewed, minimal
 seam; audited everything that would be staged by a commit of this app,
 `third_party/`, and `.github/workflows/` for necessity and secrets (§4.10)
 — found and fixed a real leaked API key and a real `.gitignore` gap;
@@ -26,7 +26,7 @@ same document had made in the pass below it. No JavaScript SDK work was
 started this pass.
 
 **Third pass, same day (2026-10-10): the fresh-clone blocker is now closed.**
-Committed this app and `third_party/flutter_webrtc-1.6.2-hotfix.4-swalvo-patch`
+Committed this app and `third_party/flutter_webrtc-1.6.2-hotfix.4-livqeno-patch`
 (`eb2260c`), then fixed two now-stale CI comments that asserted the
 platform directories were uncommitted (`8f98131`). Verified from a genuine
 second `git clone` of the repository at `8f98131` — not the working tree
@@ -99,7 +99,7 @@ eb2260c feat(flutter): commit flutter-sdk-test-app and the vendored flutter_webr
 ```
 
 Before staging anything: dry-run (`git add -A -n`) over exactly
-`examples/flutter-sdk-test-app`, `third_party/flutter_webrtc-1.6.2-hotfix.4-swalvo-patch`,
+`examples/flutter-sdk-test-app`, `third_party/flutter_webrtc-1.6.2-hotfix.4-livqeno-patch`,
 `.github/workflows/ci.yml`, `.github/workflows/flutter-ios.yml`, and
 `.gitignore` — 471 files. Confirmed none of `build/`, `.dart_tool/`,
 `android/.gradle`, `pubspec_overrides.yaml`, or `*.iml` were in that list
@@ -130,7 +130,7 @@ and doesn't prove.
 | Step (mirrors `ci.yml`'s `flutter-webrtc-patch` job exactly) | Result |
 |---|---|
 | Write `pubspec_overrides.yaml` (the exact heredoc the job writes) | done |
-| `flutter pub get` | **PASS** — resolved `swalvo_rtc`/`swalvo_chat`/`swalvo_live` to `../../sdks/flutter/*` and `flutter_webrtc` to `../../third_party/flutter_webrtc-1.6.2-hotfix.4-swalvo-patch`, all from the committed tree |
+| `flutter pub get` | **PASS** — resolved `livqeno_rtc`/`livqeno_chat`/`livqeno_live` to `../../sdks/flutter/*` and `flutter_webrtc` to `../../third_party/flutter_webrtc-1.6.2-hotfix.4-livqeno-patch`, all from the committed tree |
 | Grep `pubspec.lock` for the patched-fork path (the job's own assertion step) | **PASS** |
 | `flutter analyze --fatal-infos` | **PASS** — 0 issues |
 | `flutter build apk --debug` | **PASS** — Gradle assembled `build/app/outputs/flutter-apk/app-debug.apk` in ~25s, no errors (Kotlin-Gradle-Plugin and Java-8-obsolete lines are pre-existing warnings, not failures) |
@@ -138,9 +138,9 @@ and doesn't prove.
 
 | Step (mirrors `flutter-ios.yml`'s OS-independent `flutter-test` job) | Result |
 |---|---|
-| `swalvo_rtc`: `flutter pub get && flutter analyze --fatal-infos && flutter test` | **PASS** — 0 issues, 196/196 |
-| `swalvo_chat`: same | **PASS** — 0 issues, 67/67 |
-| `swalvo_live`: same | **PASS** — 0 issues, 13/13 |
+| `livqeno_rtc`: `flutter pub get && flutter analyze --fatal-infos && flutter test` | **PASS** — 0 issues, 196/196 |
+| `livqeno_chat`: same | **PASS** — 0 issues, 67/67 |
+| `livqeno_live`: same | **PASS** — 0 issues, 13/13 |
 
 Ran on this machine (macOS, same Flutter 3.47.2 as `flutter-ios.yml`
 pins), so this is genuine evidence for that job's Dart-level logic, not
@@ -169,13 +169,13 @@ versions, which don't exist yet).
 
 | Package / check | Result | Notes |
 |---|---|---|
-| `flutter analyze` — `swalvo_rtc` | **PASS** | 0 issues |
-| `flutter analyze` — `swalvo_chat` | **PASS** | 0 issues |
-| `flutter analyze` — `swalvo_live` | **PASS** | 0 issues |
+| `flutter analyze` — `livqeno_rtc` | **PASS** | 0 issues |
+| `flutter analyze` — `livqeno_chat` | **PASS** | 0 issues |
+| `flutter analyze` — `livqeno_live` | **PASS** | 0 issues |
 | `flutter analyze` — `flutter-sdk-test-app` (`--fatal-infos`) | **PASS** | 0 issues |
-| `flutter test` — `swalvo_rtc` | **PASS** | 200/200 (199 baseline + 1 new regression test, §3) |
-| `flutter test` — `swalvo_chat` | **PASS** | 70/70 (67 baseline + 3 new regression tests, §3) |
-| `flutter test` — `swalvo_live` | **PASS** | 15/15 (13 baseline + 2 new lifecycle-cleanup regression tests this follow-up pass — see §3.3) |
+| `flutter test` — `livqeno_rtc` | **PASS** | 200/200 (199 baseline + 1 new regression test, §3) |
+| `flutter test` — `livqeno_chat` | **PASS** | 70/70 (67 baseline + 3 new regression tests, §3) |
+| `flutter test` — `livqeno_live` | **PASS** | 15/15 (13 baseline + 2 new lifecycle-cleanup regression tests this follow-up pass — see §3.3) |
 | `flutter test` — `flutter-sdk-test-app` | **PASS** | 19/19 (redaction, ring buffer, `BackendClient` request/error shaping, Config/Checklist screen state machines) |
 | `flutter test integration_test` — `flutter-sdk-test-app` | **NOT RUN** | Analyzed clean; needs an attached device/Simulator to actually execute, which the real emulator runs below used instead |
 | `apps/api` — chat module (`npx jest --testPathPattern="modules/chat"`) | **PASS** | 368/368, 40 suites (365 baseline + a new 5-test file, §3) |
@@ -208,7 +208,7 @@ debug-APK smoke test (§3).
 | 11 | Camera/microphone permissions are handled correctly | **PASS** | Sequential camera-then-mic system permission dialogs, both granted cleanly |
 | 12 | Live-stream host/viewer flows work where supported | **PASS** | Host and viewer both join, correct `role`/`delivery` reported; status-refresh fetches real, matching data on both devices (`GET /api/live/:id/status`) |
 | 13 | Repeated joins/leaves don't leak resources | **PASS** | Left and rejoined the same room multiple times across both clients; no stale participants |
-| 14 | Backend or network failure produces a recoverable error | **PASS** | `Swalvo.join()` fails with a clean, readable `SwalvoException` — no crash, no hang, Join re-enabled for retry |
+| 14 | Backend or network failure produces a recoverable error | **PASS** | `Livqeno.join()` fails with a clean, readable `LivqenoException` — no crash, no hang, Join re-enabled for retry |
 
 Full narrative history (the camera-crash fix, the viewer/status-refresh
 follow-up, the chat-idempotency bug, today's smoke-retest) is in §4.
@@ -220,7 +220,7 @@ and already covered in §4.7 for the fourth (`apps/api`). Each: reproduced →
 root-caused → minimal fix → regression test (where a test seam exists) →
 full suite re-run.
 
-### 3.1 `swalvo_rtc`: a reconnect attempt racing `dispose()` leaks a socket and can rejoin a room nobody asked for
+### 3.1 `livqeno_rtc`: a reconnect attempt racing `dispose()` leaks a socket and can rejoin a room nobody asked for
 
 **File:** `lib/src/internal/signaling_client.dart`, `_openAndJoin`.
 **Found by:** targeted code audit of dispose/listener/timer patterns (this
@@ -248,9 +248,9 @@ opens. Asserts the late socket is closed (`closeCalled`) and never sent a
 `room.join` (`sent.isEmpty`). Confirmed to fail without the fix, pass with
 it.
 
-**Suite after fix:** `swalvo_rtc` 200/200, `flutter analyze` clean.
+**Suite after fix:** `livqeno_rtc` 200/200, `flutter analyze` clean.
 
-### 3.2 `swalvo_chat`: three related `dispose()`/connection-failure defects
+### 3.2 `livqeno_chat`: three related `dispose()`/connection-failure defects
 
 **File:** `lib/src/chat_client.dart`. Found by targeted audit, with one of
 the three (3.2c) then independently reproduced live on a real Android
@@ -263,7 +263,7 @@ drive a reconnect — but that also skips the only other code
 (`_handleSocketClosed`) that completes/fails the `_connected` `Completer`
 `connect()` is awaiting. No error, no success, forever.
 **Fix:** `_teardownSocket()` now completes `_connected` with a
-`SwalvoChatException(connectionClosed)` if it's still pending, before
+`LivqenoChatException(connectionClosed)` if it's still pending, before
 cancelling the subscription.
 
 **(b) `dispose()` never failed in-flight requests.** `disconnect()` already
@@ -277,7 +277,7 @@ independent of (a)/(b).** `WebSocketChannel.connect` (the real transport —
 confirmed by reading `package:web_socket_channel`'s source) completes a
 separate `channel.ready` Future with an error when the underlying
 connection fails — distinct from the `stream` this class listens to.
-Nothing in `swalvo_chat` ever read `ready`, so Dart reports that
+Nothing in `livqeno_chat` ever read `ready`, so Dart reports that
 `Completer.completeError` as a top-level **"Unhandled Exception"**.
 **Reproduced live, unprompted, on a real Android device** via `adb logcat`
 while this pass's other emulator work was running in the background — one
@@ -294,7 +294,7 @@ before.
 **Regression tests:** `test/chat_client_test.dart`, new `dispose() lifecycle
 races` and `connection-failure handling` groups (3 tests): (a) a `connect()`
 left awaiting a `FakeChatSocket` that never calls `acceptConnection`, then
-disposed, resolves with a `SwalvoChatException` within 500ms rather than
+disposed, resolves with a `LivqenoChatException` within 500ms rather than
 hanging; (b) a pending `markAsRead()` after `connected()` fails immediately
 on `dispose()`, well inside the 15s `requestTimeout`; (c) `FakeChatSocket`
 extended with a `readyAccessed` flag and an injectable `readyError` —
@@ -304,12 +304,12 @@ best-effort, timing-dependent diagnostic this pass found isn't reliably
 assertable in a unit test — see that test's own comment for why). All three
 confirmed to fail without their respective fix, pass with it.
 
-**Suite after fix:** `swalvo_chat` 70/70, `flutter analyze` clean.
+**Suite after fix:** `livqeno_chat` 70/70, `flutter analyze` clean.
 
-### 3.3 `swalvo_live`: a chat connection that fails after the RTC room already joined is never disposed
+### 3.3 `livqeno_live`: a chat connection that fails after the RTC room already joined is never disposed
 
 **File:** `lib/src/live_stream.dart`, `join()` and `_connectChat()`. Found
-by targeted audit (traced `SwalvoChat`'s constructor to confirm it
+by targeted audit (traced `LivqenoChat`'s constructor to confirm it
 allocates a real REST client immediately, so this is a real leak, not
 theoretical).
 
@@ -325,23 +325,23 @@ even reroute through.
 mirroring the existing `room.leave(); room.dispose();` discipline.
 
 **Regression tests added this follow-up pass** (closing the gap left
-above). Reviewed the API impact before adding anything: `swalvo_rtc`'s
-`SwalvoRoom` has a private constructor (confirmed via `grep` —
-`SwalvoRoom._(...)`, only constructible from within that package's own
-`room.dart`), so no test outside `swalvo_rtc` can ever obtain a real,
-network-free one. Rather than ask `swalvo_rtc` to expose one (a
+above). Reviewed the API impact before adding anything: `livqeno_rtc`'s
+`LivqenoRoom` has a private constructor (confirmed via `grep` —
+`LivqenoRoom._(...)`, only constructible from within that package's own
+`room.dart`), so no test outside `livqeno_rtc` can ever obtain a real,
+network-free one. Rather than ask `livqeno_rtc` to expose one (a
 cross-package API change, out of scope here) or force a real signaling
 round trip in a unit test, `live_stream.dart` now declares a minimal,
-additive, `@visibleForTesting` seam, entirely local to `swalvo_live`:
+additive, `@visibleForTesting` seam, entirely local to `livqeno_live`:
 
 - `LiveStreamRoomCleanup` — an abstract interface narrowed to exactly the
   two calls the cleanup path needs (`leave()`, `dispose()`). `join()`
-  always wraps the real `SwalvoRoom` in a trivial pass-through
+  always wraps the real `LivqenoRoom` in a trivial pass-through
   (`_RealRoomCleanup`) — never alternate behavior.
-- `SwalvoLiveStream.connectChatOrCleanUp` — the single, now de-duplicated
+- `LivqenoLiveStream.connectChatOrCleanUp` — the single, now de-duplicated
   implementation both of `join()`'s chat-attach sites call, made public
-  and `@visibleForTesting` (not exported from the `swalvo_live.dart`
-  barrel — src-level import only, same convention `swalvo_rtc`'s own
+  and `@visibleForTesting` (not exported from the `livqeno_live.dart`
+  barrel — src-level import only, same convention `livqeno_rtc`'s own
   tests use) specifically so a test can drive the real failure-and-cleanup
   logic without a network.
 
@@ -354,16 +354,16 @@ New test file `test/live_stream_join_failure_test.dart`, two cases, both
 confirmed to fail without their respective fix and pass with it:
 1. A chat whose `connect()` fails deterministically (a `connectChannel`
    that throws synchronously — no fake socket needed, `_openSocket`'s own
-   try/catch converts it into a `SwalvoChatException` immediately) after a
+   try/catch converts it into a `LivqenoChatException` immediately) after a
    fake room: asserts `leave()` then `dispose()` were called on the room,
    in that order, and that `chat` itself was disposed
    (`ChangeNotifier.addListener` asserting post-dispose is the standard
-   Flutter-test proof, since `SwalvoChat` has no public `isDisposed`
+   Flutter-test proof, since `LivqenoChat` has no public `isDisposed`
    getter of its own).
 2. The same chat failure with `room: null` (the HLS-viewer path): asserts
    chat is disposed and nothing touches a room that was never there.
 
-**Suite after fix:** `swalvo_live` 15/15 (13 baseline + 2 new), `flutter
+**Suite after fix:** `livqeno_live` 15/15 (13 baseline + 2 new), `flutter
 analyze --fatal-infos` clean.
 
 ### 3.4 Real-device smoke test after 3.1–3.3
@@ -406,7 +406,7 @@ make.
 
 ### Flaky-test note (not a regression)
 
-A first run of `swalvo_rtc`'s `ice_recovery_test.dart` (real-timer-based:
+A first run of `livqeno_rtc`'s `ice_recovery_test.dart` (real-timer-based:
 12s/26s/52s/65s wall-clock waits, not `fakeAsync`) showed 3 failures with
 `MissingPluginException` and `TimeoutException`, while two Android emulators
 and heavy Docker/background load were running concurrently (`uptime` load
@@ -426,12 +426,12 @@ Continuing the numbering from earlier sessions' investigation narrative
 (§4.1–4.6 below predate this pass; §4.7 is from earlier today; §4.8–4.9 are
 new this pass).
 
-### 4.1 The camera crash — `swalvo_rtc` + `flutter_webrtc` (the original ask)
+### 4.1 The camera crash — `livqeno_rtc` + `flutter_webrtc` (the original ask)
 
 **Two separate, independently necessary fixes**, not one:
 
-**(a) `swalvo_rtc`'s own lifecycle bug (fixed in source, both call sites in
-`sdks/flutter/swalvo_rtc/lib/src/internal/engine.dart`):** every
+**(a) `livqeno_rtc`'s own lifecycle bug (fixed in source, both call sites in
+`sdks/flutter/livqeno_rtc/lib/src/internal/engine.dart`):** every
 peer-connection teardown called `pc.close()`, never `pc.dispose()`.
 `flutter_webrtc`'s native side only removes a `PeerConnection`'s observer
 from its own process-lifetime registry on `dispose()`
@@ -450,8 +450,8 @@ crashed on `PeerConnectionObserver.getTransceiversTrack()`'s unguarded
 `peerConnection.getTransceivers()`.
 
 Fixed by vendoring a locally patched `flutter_webrtc` 1.6.2+hotfix.4 into
-`third_party/flutter_webrtc-1.6.2-hotfix.4-swalvo-patch/` (three minimal,
-documented patches — see `SWALVO_PATCH_NOTES.md` in that directory). **This
+`third_party/flutter_webrtc-1.6.2-hotfix.4-livqeno-patch/` (three minimal,
+documented patches — see `LIVQENO_PATCH_NOTES.md` in that directory). **This
 protects only this example app.** See
 `docs/sdk/flutter-webrtc-patch-distribution.md` (new this pass) for the
 full analysis of why, the pub.dev constraints that rule out the easy fixes,
@@ -467,7 +467,7 @@ recreate — no code change needed.
 
 8 already-written, already-committed migrations had never been applied to
 the connected database. Fixed with
-`pnpm --filter @swalvo/api run prisma:migrate:deploy` — no schema authored.
+`pnpm --filter @livqeno/api run prisma:migrate:deploy` — no schema authored.
 
 ### 4.4 Emulator-only networking (reverted after every use; documented, not a defect)
 
@@ -483,7 +483,7 @@ which doesn't resolve to the host machine from inside the Android emulator
 
 Rebuilding the tab list on every `build()` call looked like "navigate to a
 different screen" to Flutter, silently disposing the Chat tab's live
-`SwalvoChat` connection. Fixed in `lib/screens/dashboard_screen.dart` with
+`LivqenoChat` connection. Fixed in `lib/screens/dashboard_screen.dart` with
 an `IndexedStack`. Re-verified immune to this specific cause during this
 pass's follow-up testing (direct re-test: join a room, check Diagnostics,
 come back — session survives).
@@ -554,7 +554,7 @@ the same instant both saw the target room as absent
 `rooms.create()`; the loser got a raw `BackendException(409)` surfaced
 straight to the user instead of just using the room.
 
-**Fix:** `@swalvo/server`'s own `rooms.create()` and
+**Fix:** `@livqeno/server`'s own `rooms.create()` and
 `chat.createConversation()` already support a documented `getOrCreate: true`
 flag for exactly this race (see
 `apps/api/src/modules/rooms/dto/create-room.dto.ts`'s own comment: "two
@@ -570,12 +570,12 @@ the conversation, which had the identical latent race.
 
 This follow-up pass audited every file that would actually be staged by a
 bulk `git add` of `examples/flutter-sdk-test-app`,
-`third_party/flutter_webrtc-1.6.2-hotfix.4-swalvo-patch`, and
+`third_party/flutter_webrtc-1.6.2-hotfix.4-livqeno-patch`, and
 `.github/workflows` — not by inspection alone, but via
 `git add -A -n` dry-runs, to see the literal, authoritative list rather
 than guess from a directory listing.
 
-**Found: `.env.example` contained a real, live `SWALVO_API_KEY`** — the
+**Found: `.env.example` contained a real, live `LIVQENO_API_KEY`** — the
 same key used throughout this and the prior session's live testing — in
 place of the placeholder the file's own surrounding comments and this
 app's `README.md` both use (`rvk_xxx.yyy`). Not a hypothetical: this file
@@ -591,7 +591,7 @@ keys).
 
 **Found: `pubspec_overrides.yaml` was not `.gitignore`d anywhere**, despite
 being documented repeatedly, by name, throughout this app's own
-`README.md`, `third_party/.../SWALVO_PATCH_NOTES.md`, and this very
+`README.md`, `third_party/.../LIVQENO_PATCH_NOTES.md`, and this very
 document as "local, untracked" — confirmed via the same dry run, which
 listed it for staging. **Fixed**: added
 `examples/*/pubspec_overrides.yaml` and
@@ -673,7 +673,7 @@ host).
 
 | Check | Result | Notes |
 |---|---|---|
-| Declared platform support (`dart:io` audit) | **PASS** | `swalvo_live/lib/src/live_player.dart` imports `dart:io` unconditionally but only *uses* it behind `if (kIsWeb) return;` — empirically confirmed this still compiles clean for web (`flutter build web` succeeded); not a bug, see note below |
+| Declared platform support (`dart:io` audit) | **PASS** | `livqeno_live/lib/src/live_player.dart` imports `dart:io` unconditionally but only *uses* it behind `if (kIsWeb) return;` — empirically confirmed this still compiles clean for web (`flutter build web` succeeded); not a bug, see note below |
 | `flutter build web` (`flutter-sdk-test-app`) | **PASS** | Clean build, ~32s compile |
 | Page load, Config screen render (CanvasKit) | **PASS** | Full UI renders correctly; DOM `textContent` finds nothing (expected — CanvasKit draws to `<canvas>`, not real DOM text; drove the rest via coordinates + screenshots, same method as the Android pass) |
 | API key configure + Save & Connect, real `/api/configure` call | **PASS** | Blocked by §4.8 until fixed; clean after |
@@ -686,7 +686,7 @@ host).
 | Console/page errors throughout (`page.on('console'/'pageerror')`) | **PASS** | Zero errors after the §4.8/§4.9 fixes (only benign WebGL performance warnings beforehand) |
 | Live Streaming tab on web | **NOT RUN** | Built on the same already-verified RTC (above) and chat (above) primitives; not independently exercised this pass beyond that — not claiming redundant coverage it doesn't have |
 | Secure-context / HTTPS restrictions | **NOT RUN** | Tested over plain `http://localhost` only, where Chromium already treats `localhost` as a secure-context exception; a real deployed HTTPS origin's behavior (mixed content, stricter permission prompts) wasn't exercised |
-| Autoplay restrictions (`SwalvoLivePlayer`/HLS) | **NOT RUN** | No BROADCAST/HLS-mode stream was exercised on web this pass (§5's Live Streaming row) |
+| Autoplay restrictions (`LivqenoLivePlayer`/HLS) | **NOT RUN** | No BROADCAST/HLS-mode stream was exercised on web this pass (§5's Live Streaming row) |
 
 **`dart:io` note, so a future reader doesn't re-flag it:** this pass
 initially suspected `live_player.dart`'s unconditional `import 'dart:io'
@@ -744,18 +744,18 @@ response standing in for one.
 
 ## 9. Unsupported / gaps (confirmed by reading the SDK source, not assumed)
 
-- **No native RTMP/WHIP publish in `swalvo_live`.** A host joins the
+- **No native RTMP/WHIP publish in `livqeno_live`.** A host joins the
   stream's RTC room; there is no encoder/ingest code path in Flutter.
   Confirmed live, both Android (§2 scenario 12) and Web (§5): `delivery:
   rtc` for the host role in both.
-- **No raw WebRTC `getStats()` surface in `swalvo_rtc`.** `SwalvoRoom`
+- **No raw WebRTC `getStats()` surface in `livqeno_rtc`.** `LivqenoRoom`
   exposes `connectionQuality` (`excellent/good/poor/lost/unknown`) and
   `mediaState`, not bitrate/packet-loss/jitter counters. Confirmed these
   are real (not hardcoded) by observing `connectionQuality` genuinely
   change on both Android and Web.
-- **No SDK-level viewer count.** `swalvo_live` has no `viewerCount` field;
+- **No SDK-level viewer count.** `livqeno_live` has no `viewerCount` field;
   the Live tab's status comes from the dev-helper backend's
-  `GET /api/live/:id/status`, which forwards `@swalvo/server`'s
+  `GET /api/live/:id/status`, which forwards `@livqeno/server`'s
   `liveStreams.get()`.
 
 ## 10. Remaining limitations and exact next steps
@@ -786,11 +786,11 @@ else is unchanged or newly found.
    pass (`docs/sdk/flutter-webrtc-patch-distribution.md`) — republishing a
    renamed fork needs verification on iOS/macOS/Windows/Linux this
    environment cannot do, and a pub.dev publish credential this agent
-   doesn't have. Not urgent today (`swalvo_rtc` isn't published yet) but
+   doesn't have. Not urgent today (`livqeno_rtc` isn't published yet) but
    becomes so the moment it is. The override that wires the local patch in
    is now also `.gitignore`d repo-wide (§4.10), closing the specific risk
    of it being committed by accident in the meantime.
-4. ~~`swalvo_live` has no `join()`/`leave()` lifecycle test coverage at
+4. ~~`livqeno_live` has no `join()`/`leave()` lifecycle test coverage at
    all~~ — **CLOSED this follow-up pass.** A minimal, reviewed,
    backward-compatible `@visibleForTesting` seam was added
    (`LiveStreamRoomCleanup`, `connectChatOrCleanUp` — see §3.3) and two
@@ -813,9 +813,9 @@ else is unchanged or newly found.
 
 ```bash
 # --- Mocked / automated (§1) ---
-cd sdks/flutter/swalvo_rtc && flutter analyze && flutter test
-cd sdks/flutter/swalvo_chat && flutter analyze && flutter test
-cd sdks/flutter/swalvo_live && flutter analyze && flutter test
+cd sdks/flutter/livqeno_rtc && flutter analyze && flutter test
+cd sdks/flutter/livqeno_chat && flutter analyze && flutter test
+cd sdks/flutter/livqeno_live && flutter analyze && flutter test
 cd examples/flutter-sdk-test-app && flutter analyze --fatal-infos && flutter test
 cd apps/api && npx jest --testPathPattern="modules/chat" && npx tsc --noEmit
 
@@ -823,7 +823,7 @@ cd apps/api && npx jest --testPathPattern="modules/chat" && npx tsc --noEmit
 cd examples/flutter-sdk-test-app
 node server.mjs &                 # dev-helper backend, port 8792
 flutter emulators --launch Pixel_10
-flutter build apk --debug --dart-define=SWALVO_BACKEND_URL=http://10.0.2.2:8792
+flutter build apk --debug --dart-define=LIVQENO_BACKEND_URL=http://10.0.2.2:8792
 adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-debug.apk
 # repeat install for a second, concurrently-booted emulator
 
@@ -839,7 +839,7 @@ docker compose up -d --no-deps api coturn sfu
 # --- Flutter Web, real backend, headless Chromium (§5) ---
 cd examples/flutter-sdk-test-app
 node server.mjs &
-flutter build web --dart-define=SWALVO_BACKEND_URL=http://localhost:8792
+flutter build web --dart-define=LIVQENO_BACKEND_URL=http://localhost:8792
 cd build/web && python3 -m http.server 8793 &
 # Drive with Playwright (chromium.launch with
 # --use-fake-device-for-media-stream --use-fake-ui-for-media-stream);

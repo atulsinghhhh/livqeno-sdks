@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { RTCView } from 'react-native-webrtc';
-import type { LocalParticipant, RemoteParticipant, Room, Track, TrackKind } from '@swalvo/rtc';
+import type { LocalParticipant, RemoteParticipant, Room, Track, TrackKind } from '@livqeno/rtc';
 import { reportViewVisibility, withdrawView } from './internal/view-visibility';
 
-export interface SwalvoVideoViewProps {
+export interface LivqenoVideoViewProps {
   /** Whose video to show. Local or remote; the component doesn't care. */
   participant?: LocalParticipant | RemoteParticipant;
   /**
@@ -50,19 +50,19 @@ export interface SwalvoVideoViewProps {
  * The one part of the SDK that couldn't be shared with web. A browser
  * attaches a track to a `<video>` element; React Native has no DOM, and
  * video has to end up in a native `SurfaceView` on Android or `UIView` on
- * iOS. So `SwalvoVideoView` takes the very same `participant` object a web
+ * iOS. So `LivqenoVideoView` takes the very same `participant` object a web
  * app would hand `<ParticipantView>` and routes it to the native renderer
  * instead.
  *
  * ```tsx
- * <SwalvoVideoView participant={remote} room={room} style={{ flex: 1 }} />
- * <SwalvoVideoView participant={local} room={room} style={styles.pip} zOrder={1} />
+ * <LivqenoVideoView participant={remote} room={room} style={{ flex: 1 }} />
+ * <LivqenoVideoView participant={local} room={room} style={styles.pip} zOrder={1} />
  * ```
  *
  * No WebRTC types in the props, and none needed in your code either
  * (spec §2).
  */
-export function SwalvoVideoView({
+export function LivqenoVideoView({
   participant,
   room,
   source = 'camera',
@@ -72,7 +72,7 @@ export function SwalvoVideoView({
   zOrder,
   placeholder,
   visible = true,
-}: SwalvoVideoViewProps) {
+}: LivqenoVideoViewProps) {
   // A counter, not the track itself. The SDK mutates track objects in
   // place, so storing one in state and comparing references misses updates.
   // Bumping a version on every relevant room event forces the re-read
@@ -148,7 +148,7 @@ export function SwalvoVideoView({
   // Identity against the room, not a type check. LocalParticipant and
   // RemoteParticipant are structurally identical, and `instanceof` can't be
   // trusted in a monorepo where Metro might resolve two copies of
-  // @swalvo/rtc. With no room we can't know, so we don't guess.
+  // @livqeno/rtc. With no room we can't know, so we don't guess.
   const shouldMirror = mirror ?? (source === 'camera' && room?.localParticipant === participant);
 
   if (!streamUrl) {
@@ -183,12 +183,12 @@ function findVideoTrack(
 }
 
 /**
- * Bridges a Swalvo track to the native renderer.
+ * Bridges a Livqeno track to the native renderer.
  *
- * `track.mediaStream` is public API on `@swalvo/rtc`, and under React
+ * `track.mediaStream` is public API on `@livqeno/rtc`, and under React
  * Native it holds a `react-native-webrtc` `MediaStream`, which carries the
  * `toURL()` the native view binds to. Going through the public surface is
- * what keeps `@swalvo/rtc` unmodified. The cast covers the one method
+ * what keeps `@livqeno/rtc` unmodified. The cast covers the one method
  * React Native adds that the DOM type never declares.
  */
 function toStreamUrl(track: Track): string | undefined {

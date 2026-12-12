@@ -1,10 +1,10 @@
 import { createChatClient } from '../src/client';
 import { validateConfig } from '../src/config';
-import { SwalvoChatAuthenticationError } from '../src/errors';
+import { LivqenoChatAuthenticationError } from '../src/errors';
 import { fakeToken } from './helpers/token';
 
 /**
- * Endpoint resolution is the developer-facing half of Swalvo's URL model: an
+ * Endpoint resolution is the developer-facing half of Livqeno's URL model: an
  * application forwards the mint response and never composes a WebSocket
  * address itself. These tests pin that contract from the outside, because
  * every one of them is a shape somebody will actually pass.
@@ -42,7 +42,7 @@ describe('chat endpoint resolution', () => {
 
   it('maps http to ws for a local control plane, so the same code works unhosted', () => {
     // §8 of the URL model: local development must not need different
-    // application code, only a different SWALVO_API_URL on the backend.
+    // application code, only a different LIVQENO_API_URL on the backend.
     const resolved = validateConfig({ token: fakeToken(), apiUrl: 'http://localhost:4100' });
 
     expect(resolved.chatUrl).toBe('ws://localhost:4100/v1/chat/ws');
@@ -66,7 +66,7 @@ describe('chat endpoint resolution', () => {
       caught = error as Error;
     }
 
-    expect(caught).toBeInstanceOf(SwalvoChatAuthenticationError);
+    expect(caught).toBeInstanceOf(LivqenoChatAuthenticationError);
     expect(caught?.message).toContain('chatUrl');
     expect(caught?.message).toContain('apiUrl');
   });
@@ -74,12 +74,12 @@ describe('chat endpoint resolution', () => {
   it('rejects an already-expired token before any socket is opened', () => {
     const expired = fakeToken({ exp: Math.floor(Date.now() / 1000) - 60 });
 
-    expect(() => validateConfig({ token: expired })).toThrow(SwalvoChatAuthenticationError);
+    expect(() => validateConfig({ token: expired })).toThrow(LivqenoChatAuthenticationError);
   });
 
   it('rejects a malformed token', () => {
     expect(() => validateConfig({ token: 'not-a-jwt', apiUrl: 'https://api.livqeno.com' })).toThrow(
-      SwalvoChatAuthenticationError,
+      LivqenoChatAuthenticationError,
     );
   });
 });

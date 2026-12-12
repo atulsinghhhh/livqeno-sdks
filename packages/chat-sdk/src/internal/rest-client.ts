@@ -1,4 +1,4 @@
-import { SwalvoChatConnectionError, toSwalvoChatError } from '../errors';
+import { LivqenoChatConnectionError, toLivqenoChatError } from '../errors';
 
 /**
  * The HTTP half of the SDK.
@@ -49,7 +49,7 @@ export class RestClient {
     } catch (error) {
       // fetch only rejects on a genuine network failure: DNS, offline,
       // CORS. An HTTP error status resolves, and gets handled below.
-      throw new SwalvoChatConnectionError('Could not reach Swalvo', 'NETWORK_ERROR', error);
+      throw new LivqenoChatConnectionError('Could not reach Livqeno', 'NETWORK_ERROR', error);
     }
 
     if (response.status === 204) {
@@ -68,10 +68,10 @@ export class RestClient {
       | undefined;
 
     if (!response.ok) {
-      // The server's own Swalvo error code, not the HTTP status, so a caller
+      // The server's own Livqeno error code, not the HTTP status, so a caller
       // can tell MESSAGE_TOO_LARGE from ATTACHMENT_TOO_LARGE even though
       // both come back 413.
-      const error = toSwalvoChatError(
+      const error = toLivqenoChatError(
         chatCodeOf(payload),
         payload?.message ?? `Request failed with status ${response.status}`,
         {
@@ -93,8 +93,8 @@ export class RestClient {
  * Over HTTP the API reports the canonical `RAVEN_*` code in `code` and the
  * chat plane's own code (the one the WebSocket `error` frame carries, and
  * the one this SDK's error classes are keyed on) in `legacyCode`. Reading
- * `code` alone turned every REST failure into a generic `SwalvoChatError`
- * — a `RATE_LIMITED` over HTTP was not a `SwalvoRateLimitError` — so the
+ * `code` alone turned every REST failure into a generic `LivqenoChatError`
+ * — a `RATE_LIMITED` over HTTP was not a `LivqenoRateLimitError` — so the
  * chat code wins when there is one, and a bare `RAVEN_` prefix is stripped
  * as the fallback for bodies that carry no legacy field.
  */

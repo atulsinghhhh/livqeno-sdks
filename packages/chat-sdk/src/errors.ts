@@ -1,7 +1,7 @@
 /**
- * Every error `@swalvo/chat` raises is one of these. Nobody using it ever
+ * Every error `@livqeno/chat` raises is one of these. Nobody using it ever
  * sees a raw `CloseEvent`, a Postgres constraint name or a Redis timeout.
- * That's the infrastructure Swalvo is supposed to be hiding (Phase 12
+ * That's the infrastructure Livqeno is supposed to be hiding (Phase 12
  * spec §42).
  */
 export type ChatErrorCode =
@@ -41,8 +41,8 @@ export type ChatErrorCode =
   | 'NETWORK_ERROR'
   | 'INTERNAL_ERROR';
 
-/** Base class for every Swalvo Chat error. Catch this to catch them all. */
-export class SwalvoChatError extends Error {
+/** Base class for every Livqeno Chat error. Catch this to catch them all. */
+export class LivqenoChatError extends Error {
   readonly code: ChatErrorCode;
   readonly cause?: unknown;
   /**
@@ -58,46 +58,46 @@ export class SwalvoChatError extends Error {
 
   constructor(code: ChatErrorCode, message: string, cause?: unknown) {
     super(message);
-    this.name = 'SwalvoChatError';
+    this.name = 'LivqenoChatError';
     this.code = code;
     this.cause = cause;
   }
 }
 
 /** The socket could not be opened, was lost, or gave up reconnecting. */
-export class SwalvoChatConnectionError extends SwalvoChatError {
+export class LivqenoChatConnectionError extends LivqenoChatError {
   constructor(message: string, code: ChatErrorCode = 'CONNECTION_FAILED', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoChatConnectionError';
+    this.name = 'LivqenoChatConnectionError';
   }
 }
 
 /** The chat token is missing, malformed, expired or revoked. Mint a new one. */
-export class SwalvoChatAuthenticationError extends SwalvoChatError {
+export class LivqenoChatAuthenticationError extends LivqenoChatError {
   constructor(message: string, code: ChatErrorCode = 'INVALID_TOKEN', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoChatAuthenticationError';
+    this.name = 'LivqenoChatAuthenticationError';
   }
 }
 
 /** Authenticated, but not allowed to do this. Wrong scope, or not a member. */
-export class SwalvoChatPermissionError extends SwalvoChatError {
+export class LivqenoChatPermissionError extends LivqenoChatError {
   constructor(message: string, code: ChatErrorCode = 'PERMISSION_DENIED', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoChatPermissionError';
+    this.name = 'LivqenoChatPermissionError';
   }
 }
 
 /** A message operation failed: too large, not found, already deleted. */
-export class SwalvoMessageError extends SwalvoChatError {
+export class LivqenoMessageError extends LivqenoChatError {
   constructor(message: string, code: ChatErrorCode = 'INVALID_MESSAGE', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoMessageError';
+    this.name = 'LivqenoMessageError';
   }
 }
 
 /** Slow down. `retryAfterSeconds` is how long, when the server told us. */
-export class SwalvoRateLimitError extends SwalvoChatError {
+export class LivqenoRateLimitError extends LivqenoChatError {
   readonly retryAfterSeconds?: number;
   /**
    * Which limit tripped, when the server says. `"conversation"` is the
@@ -108,7 +108,7 @@ export class SwalvoRateLimitError extends SwalvoChatError {
 
   constructor(message: string, retryAfterSeconds?: number, scope?: string) {
     super('RATE_LIMITED', message);
-    this.name = 'SwalvoRateLimitError';
+    this.name = 'LivqenoRateLimitError';
     this.retryAfterSeconds = retryAfterSeconds;
     this.scope = scope;
   }
@@ -124,26 +124,26 @@ export class SwalvoRateLimitError extends SwalvoChatError {
  * their mind, which is why the outbox marks these sends `failed` rather
  * than queueing them.
  */
-export class SwalvoModerationError extends SwalvoChatError {
+export class LivqenoModerationError extends LivqenoChatError {
   constructor(message: string, code: 'MUTED' | 'BANNED' | 'BLOCKED' = 'MUTED', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoModerationError';
+    this.name = 'LivqenoModerationError';
   }
 }
 
 /**
  * The conversation is in slow mode and this user sent too recently.
  *
- * Separate from `SwalvoRateLimitError` on purpose: a rate limit is the
+ * Separate from `LivqenoRateLimitError` on purpose: a rate limit is the
  * platform protecting itself, slow mode is a moderator's choice the UI
  * usually shows as a countdown on the send button.
  */
-export class SwalvoSlowModeError extends SwalvoChatError {
+export class LivqenoSlowModeError extends LivqenoChatError {
   readonly retryAfterSeconds?: number;
 
   constructor(message: string, retryAfterSeconds?: number) {
     super('SLOW_MODE', message);
-    this.name = 'SwalvoSlowModeError';
+    this.name = 'LivqenoSlowModeError';
     this.retryAfterSeconds = retryAfterSeconds;
   }
 }
@@ -154,48 +154,48 @@ export class SwalvoSlowModeError extends SwalvoChatError {
  * `"moderation_unavailable"` when the hook could not be reached and the
  * project is configured to fail closed.
  */
-export class SwalvoMessageBlockedError extends SwalvoChatError {
+export class LivqenoMessageBlockedError extends LivqenoChatError {
   readonly reason?: string;
 
   constructor(message: string, reason?: string) {
     super('MESSAGE_BLOCKED', message);
-    this.name = 'SwalvoMessageBlockedError';
+    this.name = 'LivqenoMessageBlockedError';
     this.reason = reason;
   }
 }
 
 /** The room/conversation doesn't exist, or this connection isn't in it. */
-export class SwalvoRoomError extends SwalvoChatError {
+export class LivqenoRoomError extends LivqenoChatError {
   constructor(message: string, code: ChatErrorCode = 'ROOM_NOT_FOUND', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoRoomError';
+    this.name = 'LivqenoRoomError';
   }
 }
 
 /** An attachment upload, download, or reference failed. */
-export class SwalvoAttachmentError extends SwalvoChatError {
+export class LivqenoAttachmentError extends LivqenoChatError {
   constructor(message: string, code: ChatErrorCode = 'ATTACHMENT_NOT_FOUND', cause?: unknown) {
     super(code, message, cause);
-    this.name = 'SwalvoAttachmentError';
+    this.name = 'LivqenoAttachmentError';
   }
 }
 
-export function isSwalvoChatError(value: unknown): value is SwalvoChatError {
-  return value instanceof SwalvoChatError;
+export function isLivqenoChatError(value: unknown): value is LivqenoChatError {
+  return value instanceof LivqenoChatError;
 }
 
 /**
  * Turns a server error code into the most specific class we have.
  *
  * One mapping, shared by the WebSocket and REST paths, so
- * `catch (e) { if (e instanceof SwalvoRateLimitError) ... }` behaves the same
+ * `catch (e) { if (e instanceof LivqenoRateLimitError) ... }` behaves the same
  * no matter how the call was made.
  */
-export function toSwalvoChatError(
+export function toLivqenoChatError(
   code: string | undefined,
   message: string,
   extra: { retryAfterSeconds?: number; reason?: string; scope?: string } = {},
-): SwalvoChatError {
+): LivqenoChatError {
   const chatCode = (code ?? 'INTERNAL_ERROR') as ChatErrorCode;
 
   switch (chatCode) {
@@ -203,37 +203,37 @@ export function toSwalvoChatError(
     case 'TOKEN_EXPIRED':
     case 'TOKEN_REVOKED':
     case 'UNAUTHORIZED':
-      return new SwalvoChatAuthenticationError(message, chatCode);
+      return new LivqenoChatAuthenticationError(message, chatCode);
 
     case 'PERMISSION_DENIED':
     case 'NOT_A_MEMBER':
     case 'ORIGIN_NOT_ALLOWED':
-      return new SwalvoChatPermissionError(message, chatCode);
+      return new LivqenoChatPermissionError(message, chatCode);
 
     case 'ROOM_NOT_FOUND':
     case 'NOT_IN_ROOM':
     case 'TOO_MANY_SUBSCRIPTIONS':
     case 'CONVERSATION_ARCHIVED':
-      return new SwalvoRoomError(message, chatCode);
+      return new LivqenoRoomError(message, chatCode);
 
     case 'RATE_LIMITED':
-      return new SwalvoRateLimitError(message, extra.retryAfterSeconds, extra.scope);
+      return new LivqenoRateLimitError(message, extra.retryAfterSeconds, extra.scope);
 
     case 'MUTED':
     case 'BANNED':
     case 'BLOCKED':
-      return new SwalvoModerationError(message, chatCode);
+      return new LivqenoModerationError(message, chatCode);
 
     case 'SLOW_MODE':
-      return new SwalvoSlowModeError(message, extra.retryAfterSeconds);
+      return new LivqenoSlowModeError(message, extra.retryAfterSeconds);
 
     case 'MESSAGE_BLOCKED':
-      return new SwalvoMessageBlockedError(message, extra.reason);
+      return new LivqenoMessageBlockedError(message, extra.reason);
 
     case 'ATTACHMENT_NOT_FOUND':
     case 'ATTACHMENTS_NOT_CONFIGURED':
     case 'ATTACHMENT_TOO_LARGE':
-      return new SwalvoAttachmentError(message, chatCode);
+      return new LivqenoAttachmentError(message, chatCode);
 
     case 'MESSAGE_NOT_FOUND':
     case 'MESSAGE_DELETED':
@@ -243,16 +243,16 @@ export function toSwalvoChatError(
     case 'INVALID_CURSOR':
     case 'MESSAGE_CANCELLED':
     case 'EVENTS_EXPIRED':
-      return new SwalvoMessageError(message, chatCode);
+      return new LivqenoMessageError(message, chatCode);
 
     case 'CONNECTION_FAILED':
     case 'CONNECTION_CLOSED':
     case 'NETWORK_ERROR':
     case 'TIMEOUT':
-      return new SwalvoChatConnectionError(message, chatCode);
+      return new LivqenoChatConnectionError(message, chatCode);
 
     default:
-      return new SwalvoChatError(chatCode, message);
+      return new LivqenoChatError(chatCode, message);
   }
 }
 
@@ -266,7 +266,7 @@ export function toSwalvoChatError(
  * one bad deploy into a retry storm.
  */
 export function isConnectivityError(error: unknown): boolean {
-  if (!(error instanceof SwalvoChatError)) return false;
+  if (!(error instanceof LivqenoChatError)) return false;
   return (
     error.code === 'CONNECTION_CLOSED' ||
     error.code === 'CONNECTION_FAILED' ||
@@ -275,52 +275,52 @@ export function isConnectivityError(error: unknown): boolean {
   );
 }
 
-// --- Deprecated Raven* aliases (renamed to Swalvo*). Same classes, so `instanceof` keeps working. ---
-/** @deprecated Renamed to {@link SwalvoChatError}. */
-export const RavenChatError = SwalvoChatError;
-/** @deprecated Renamed to {@link SwalvoChatError}. */
-export type RavenChatError = SwalvoChatError;
-/** @deprecated Renamed to {@link SwalvoChatConnectionError}. */
-export const RavenChatConnectionError = SwalvoChatConnectionError;
-/** @deprecated Renamed to {@link SwalvoChatConnectionError}. */
-export type RavenChatConnectionError = SwalvoChatConnectionError;
-/** @deprecated Renamed to {@link SwalvoChatAuthenticationError}. */
-export const RavenChatAuthenticationError = SwalvoChatAuthenticationError;
-/** @deprecated Renamed to {@link SwalvoChatAuthenticationError}. */
-export type RavenChatAuthenticationError = SwalvoChatAuthenticationError;
-/** @deprecated Renamed to {@link SwalvoChatPermissionError}. */
-export const RavenChatPermissionError = SwalvoChatPermissionError;
-/** @deprecated Renamed to {@link SwalvoChatPermissionError}. */
-export type RavenChatPermissionError = SwalvoChatPermissionError;
-/** @deprecated Renamed to {@link SwalvoMessageError}. */
-export const RavenMessageError = SwalvoMessageError;
-/** @deprecated Renamed to {@link SwalvoMessageError}. */
-export type RavenMessageError = SwalvoMessageError;
-/** @deprecated Renamed to {@link SwalvoRateLimitError}. */
-export const RavenRateLimitError = SwalvoRateLimitError;
-/** @deprecated Renamed to {@link SwalvoRateLimitError}. */
-export type RavenRateLimitError = SwalvoRateLimitError;
-/** @deprecated Renamed to {@link SwalvoModerationError}. */
-export const RavenModerationError = SwalvoModerationError;
-/** @deprecated Renamed to {@link SwalvoModerationError}. */
-export type RavenModerationError = SwalvoModerationError;
-/** @deprecated Renamed to {@link SwalvoSlowModeError}. */
-export const RavenSlowModeError = SwalvoSlowModeError;
-/** @deprecated Renamed to {@link SwalvoSlowModeError}. */
-export type RavenSlowModeError = SwalvoSlowModeError;
-/** @deprecated Renamed to {@link SwalvoMessageBlockedError}. */
-export const RavenMessageBlockedError = SwalvoMessageBlockedError;
-/** @deprecated Renamed to {@link SwalvoMessageBlockedError}. */
-export type RavenMessageBlockedError = SwalvoMessageBlockedError;
-/** @deprecated Renamed to {@link SwalvoRoomError}. */
-export const RavenRoomError = SwalvoRoomError;
-/** @deprecated Renamed to {@link SwalvoRoomError}. */
-export type RavenRoomError = SwalvoRoomError;
-/** @deprecated Renamed to {@link SwalvoAttachmentError}. */
-export const RavenAttachmentError = SwalvoAttachmentError;
-/** @deprecated Renamed to {@link SwalvoAttachmentError}. */
-export type RavenAttachmentError = SwalvoAttachmentError;
-/** @deprecated Renamed to {@link isSwalvoChatError}. */
-export const isRavenChatError = isSwalvoChatError;
-/** @deprecated Renamed to {@link toSwalvoChatError}. */
-export const toRavenChatError = toSwalvoChatError;
+// --- Deprecated Raven* aliases (renamed to Livqeno*). Same classes, so `instanceof` keeps working. ---
+/** @deprecated Renamed to {@link LivqenoChatError}. */
+export const RavenChatError = LivqenoChatError;
+/** @deprecated Renamed to {@link LivqenoChatError}. */
+export type RavenChatError = LivqenoChatError;
+/** @deprecated Renamed to {@link LivqenoChatConnectionError}. */
+export const RavenChatConnectionError = LivqenoChatConnectionError;
+/** @deprecated Renamed to {@link LivqenoChatConnectionError}. */
+export type RavenChatConnectionError = LivqenoChatConnectionError;
+/** @deprecated Renamed to {@link LivqenoChatAuthenticationError}. */
+export const RavenChatAuthenticationError = LivqenoChatAuthenticationError;
+/** @deprecated Renamed to {@link LivqenoChatAuthenticationError}. */
+export type RavenChatAuthenticationError = LivqenoChatAuthenticationError;
+/** @deprecated Renamed to {@link LivqenoChatPermissionError}. */
+export const RavenChatPermissionError = LivqenoChatPermissionError;
+/** @deprecated Renamed to {@link LivqenoChatPermissionError}. */
+export type RavenChatPermissionError = LivqenoChatPermissionError;
+/** @deprecated Renamed to {@link LivqenoMessageError}. */
+export const RavenMessageError = LivqenoMessageError;
+/** @deprecated Renamed to {@link LivqenoMessageError}. */
+export type RavenMessageError = LivqenoMessageError;
+/** @deprecated Renamed to {@link LivqenoRateLimitError}. */
+export const RavenRateLimitError = LivqenoRateLimitError;
+/** @deprecated Renamed to {@link LivqenoRateLimitError}. */
+export type RavenRateLimitError = LivqenoRateLimitError;
+/** @deprecated Renamed to {@link LivqenoModerationError}. */
+export const RavenModerationError = LivqenoModerationError;
+/** @deprecated Renamed to {@link LivqenoModerationError}. */
+export type RavenModerationError = LivqenoModerationError;
+/** @deprecated Renamed to {@link LivqenoSlowModeError}. */
+export const RavenSlowModeError = LivqenoSlowModeError;
+/** @deprecated Renamed to {@link LivqenoSlowModeError}. */
+export type RavenSlowModeError = LivqenoSlowModeError;
+/** @deprecated Renamed to {@link LivqenoMessageBlockedError}. */
+export const RavenMessageBlockedError = LivqenoMessageBlockedError;
+/** @deprecated Renamed to {@link LivqenoMessageBlockedError}. */
+export type RavenMessageBlockedError = LivqenoMessageBlockedError;
+/** @deprecated Renamed to {@link LivqenoRoomError}. */
+export const RavenRoomError = LivqenoRoomError;
+/** @deprecated Renamed to {@link LivqenoRoomError}. */
+export type RavenRoomError = LivqenoRoomError;
+/** @deprecated Renamed to {@link LivqenoAttachmentError}. */
+export const RavenAttachmentError = LivqenoAttachmentError;
+/** @deprecated Renamed to {@link LivqenoAttachmentError}. */
+export type RavenAttachmentError = LivqenoAttachmentError;
+/** @deprecated Renamed to {@link isLivqenoChatError}. */
+export const isRavenChatError = isLivqenoChatError;
+/** @deprecated Renamed to {@link toLivqenoChatError}. */
+export const toRavenChatError = toLivqenoChatError;

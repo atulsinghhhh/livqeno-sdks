@@ -1,3 +1,4 @@
+import type { IceReport } from './ice-report';
 import type { LocalTrack, TrackKind } from '../../track';
 import type { RemoteParticipant, LocalParticipant, Participant, ParticipantMetadataSnapshot } from '../../participant';
 import type { RemoteTrack } from '../../track';
@@ -159,10 +160,10 @@ export interface SFUAdapterEventMap {
  * The boundary between the public Room API and whatever actually
  * implements the connection.
  *
- * This interface is the reason swapping LiveKit out for Swalvo's own SFU
+ * This interface is the reason swapping LiveKit out for Livqeno's own SFU
  * didn't touch the public API. `Room` and `RTCClient` are written against
  * it, never against a particular implementation, so trading
- * `internal/sfu/livekit-adapter.ts` for `internal/sfu/swalvo-adapter.ts`
+ * `internal/sfu/livekit-adapter.ts` for `internal/sfu/livqeno-adapter.ts`
  * came down to one line in the default factory. It also lets tests drive
  * Room/Client logic through a fake adapter instead of a real browser and
  * WebRTC stack.
@@ -192,6 +193,8 @@ export interface SFUAdapter {
    * actually explain a failed connection.
    */
   getIceConnectionState?(): string | undefined;
+  /** What kinds of ICE server and candidate this connection has, for failure reports. See `IceReport`. */
+  getIceReport?(): IceReport;
   getSignalingState?(): string | undefined;
   /**
    * The SFU's own view of the connection. It can disagree with the local

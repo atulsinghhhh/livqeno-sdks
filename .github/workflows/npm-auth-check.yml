@@ -31,7 +31,7 @@ env:
   NODE_VERSION: "22"
   # The scope whose packages release.yml publishes. Kept here so the
   # assertions below have one place to change.
-  NPM_SCOPE: "@swalvo"
+  NPM_SCOPE: "@livqeno"
 
 jobs:
   whoami:

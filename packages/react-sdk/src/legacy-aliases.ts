@@ -1,48 +1,48 @@
 // Deprecated Raven* names, kept so code written against the pre-rename
 // package keeps compiling: change the import path, nothing else. Each is
-// the very same value as its Swalvo* replacement.
-import { SwalvoRoom, type SwalvoRoomProps } from './swalvo-room';
-import { useSwalvo, useSwalvoClient, useSwalvoError, type UseSwalvoResult } from './hooks';
-import { SwalvoAudio, SwalvoVideo, type SwalvoAudioProps, type SwalvoVideoProps } from './components';
-import type { SwalvoConnectionState, SwalvoSnapshot } from './store';
-import { SwalvoLiveStream, type SwalvoLiveStreamProps } from './live/swalvo-live-stream';
-import type { SwalvoLiveStreamContextValue, SwalvoLiveStreamStatus } from './live/live-context';
+// the very same value as its Livqeno* replacement.
+import { LivqenoRoom, type LivqenoRoomProps } from './livqeno-room';
+import { useLivqeno, useLivqenoClient, useLivqenoError, type UseLivqenoResult } from './hooks';
+import { LivqenoAudio, LivqenoVideo, type LivqenoAudioProps, type LivqenoVideoProps } from './components';
+import type { LivqenoConnectionState, LivqenoSnapshot } from './store';
+import { LivqenoLiveStream, type LivqenoLiveStreamProps } from './live/livqeno-live-stream';
+import type { LivqenoLiveStreamContextValue, LivqenoLiveStreamStatus } from './live/live-context';
 
-/** @deprecated Renamed to {@link SwalvoRoom}. */
-export const RavenRoom = SwalvoRoom;
-/** @deprecated Renamed to {@link SwalvoRoomProps}. */
-export type RavenRoomProps = SwalvoRoomProps;
+/** @deprecated Renamed to {@link LivqenoRoom}. */
+export const RavenRoom = LivqenoRoom;
+/** @deprecated Renamed to {@link LivqenoRoomProps}. */
+export type RavenRoomProps = LivqenoRoomProps;
 
-/** @deprecated Renamed to {@link useSwalvo}. */
-export const useRaven = useSwalvo;
-/** @deprecated Renamed to {@link useSwalvoClient}. */
-export const useRavenClient = useSwalvoClient;
-/** @deprecated Renamed to {@link useSwalvoError}. */
-export const useRavenError = useSwalvoError;
-/** @deprecated Renamed to {@link UseSwalvoResult}. */
-export type UseRavenResult = UseSwalvoResult;
+/** @deprecated Renamed to {@link useLivqeno}. */
+export const useRaven = useLivqeno;
+/** @deprecated Renamed to {@link useLivqenoClient}. */
+export const useRavenClient = useLivqenoClient;
+/** @deprecated Renamed to {@link useLivqenoError}. */
+export const useRavenError = useLivqenoError;
+/** @deprecated Renamed to {@link UseLivqenoResult}. */
+export type UseRavenResult = UseLivqenoResult;
 
-/** @deprecated Renamed to {@link SwalvoVideo}. */
-export const RavenVideo = SwalvoVideo;
-/** @deprecated Renamed to {@link SwalvoVideoProps}. */
-export type RavenVideoProps = SwalvoVideoProps;
-/** @deprecated Renamed to {@link SwalvoAudio}. */
-export const RavenAudio = SwalvoAudio;
-/** @deprecated Renamed to {@link SwalvoAudioProps}. */
-export type RavenAudioProps = SwalvoAudioProps;
+/** @deprecated Renamed to {@link LivqenoVideo}. */
+export const RavenVideo = LivqenoVideo;
+/** @deprecated Renamed to {@link LivqenoVideoProps}. */
+export type RavenVideoProps = LivqenoVideoProps;
+/** @deprecated Renamed to {@link LivqenoAudio}. */
+export const RavenAudio = LivqenoAudio;
+/** @deprecated Renamed to {@link LivqenoAudioProps}. */
+export type RavenAudioProps = LivqenoAudioProps;
 
-/** @deprecated Renamed to {@link SwalvoConnectionState}. */
-export type RavenConnectionState = SwalvoConnectionState;
-/** @deprecated Renamed to {@link SwalvoSnapshot}. */
-export type RavenSnapshot = SwalvoSnapshot;
+/** @deprecated Renamed to {@link LivqenoConnectionState}. */
+export type RavenConnectionState = LivqenoConnectionState;
+/** @deprecated Renamed to {@link LivqenoSnapshot}. */
+export type RavenSnapshot = LivqenoSnapshot;
 
-/** @deprecated Renamed to {@link SwalvoLiveStream}. */
-export const RavenLiveStream = SwalvoLiveStream;
-/** @deprecated Renamed to {@link SwalvoLiveStreamProps}. */
-export type RavenLiveStreamProps = SwalvoLiveStreamProps;
-/** @deprecated Renamed to {@link SwalvoLiveStreamContextValue}. */
-export type RavenLiveStreamContextValue = SwalvoLiveStreamContextValue;
-/** @deprecated Renamed to {@link SwalvoLiveStreamStatus}. */
-export type RavenLiveStreamStatus = SwalvoLiveStreamStatus;
+/** @deprecated Renamed to {@link LivqenoLiveStream}. */
+export const RavenLiveStream = LivqenoLiveStream;
+/** @deprecated Renamed to {@link LivqenoLiveStreamProps}. */
+export type RavenLiveStreamProps = LivqenoLiveStreamProps;
+/** @deprecated Renamed to {@link LivqenoLiveStreamContextValue}. */
+export type RavenLiveStreamContextValue = LivqenoLiveStreamContextValue;
+/** @deprecated Renamed to {@link LivqenoLiveStreamStatus}. */
+export type RavenLiveStreamStatus = LivqenoLiveStreamStatus;
 
 export * from './chat/legacy-aliases';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packs every publishable package with the real packer and inspects the
 // manifest *inside the tarball* — the only artifact that matters, and the
-// one nobody was looking at when @swalvo/rtc@0.1.0 went out with
+// one nobody was looking at when @livqeno/rtc@0.1.0 went out with
 // `workspace:*` in its dependencies.
 //
 // The release workflow previously ran `npm publish --dry-run` here, which
@@ -89,7 +89,7 @@ try {
     // is actually going to the registry under that name.
     for (const field of DEP_FIELDS) {
       for (const dep of Object.keys(packed[field] ?? {})) {
-        if (!dep.startsWith('@swalvo/')) continue;
+        if (!dep.startsWith('@livqeno/')) continue;
         const siblingDir = dirs.find((d) => {
           const manifestPath = join(packagesDir, d, 'package.json');
           return existsSync(manifestPath) && readManifest(manifestPath).name === dep;

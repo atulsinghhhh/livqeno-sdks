@@ -1,8 +1,8 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, fireEvent, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { SwalvoRoom } from '../src/swalvo-room';
+import { LivqenoRoom } from '../src/livqeno-room';
 import { useAgentState, useTranscription } from '../src/hooks';
 import { AgentVisualizer, Captions } from '../src/video/captions';
 import { VideoConference } from '../src/video/video-conference';
@@ -26,9 +26,9 @@ function seg(overrides: Record<string, unknown> = {}) {
 
 async function hookInRoom<T>(hook: () => T, room: VideoRoom) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <SwalvoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
+    <LivqenoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
       {children}
-    </SwalvoRoom>
+    </LivqenoRoom>
   );
   const result = renderHook(hook, { wrapper });
   await act(async () => {
@@ -98,18 +98,18 @@ describe('<Captions>', () => {
   it('shows the speaker, italic-marks interim text, and is a polite live region', async () => {
     const alice = new FakePeer('alice', JSON.stringify({ name: 'Alice' }));
     const { container, room } = await renderInRoom(<Captions />, videoRoom([alice]));
-    const region = container.querySelector('.swalvo-captions')!;
+    const region = container.querySelector('.livqeno-captions')!;
     expect(region).toHaveAttribute('aria-live', 'polite');
     expect(region).toHaveAttribute('data-empty');
 
     act(() => room.emit('transcriptionSegment', seg({ text: 'hello every' })));
-    const interim = container.querySelector('.swalvo-captions__line[data-interim]')!;
+    const interim = container.querySelector('.livqeno-captions__line[data-interim]')!;
     expect(interim).toHaveTextContent('Alice: hello every');
     expect(interim).toHaveAttribute('aria-hidden', 'true');
 
     act(() => room.emit('transcriptionSegment', seg({ text: 'hello everyone', final: true })));
     expect(container.querySelector('[data-interim]')).toBeNull();
-    expect(container.querySelector('.swalvo-captions__line[data-final]')).toHaveTextContent('Alice: hello everyone');
+    expect(container.querySelector('.livqeno-captions__line[data-final]')).toHaveTextContent('Alice: hello everyone');
   });
 
   it('fades finals after fadeAfterMs and keeps at most maxLines', async () => {
@@ -122,14 +122,14 @@ describe('<Captions>', () => {
       for (const id of ['a', 'b', 'c'])
         room.emit('transcriptionSegment', seg({ segmentId: id, text: id, final: true }));
     });
-    expect(Array.from(container.querySelectorAll('.swalvo-captions__line')).map((n) => n.textContent)).toEqual([
+    expect(Array.from(container.querySelectorAll('.livqeno-captions__line')).map((n) => n.textContent)).toEqual([
       'b',
       'c',
     ]);
     act(() => {
       jest.advanceTimersByTime(1100);
     });
-    expect(container.querySelectorAll('.swalvo-captions__line')).toHaveLength(0);
+    expect(container.querySelectorAll('.livqeno-captions__line')).toHaveLength(0);
   });
 });
 
@@ -142,9 +142,9 @@ describe('<AgentVisualizer>', () => {
       <AgentVisualizer participant={agent as never} barCount={3} />,
       videoRoom([agent]),
     );
-    const root = container.querySelector('.swalvo-agent-visualizer')!;
+    const root = container.querySelector('.livqeno-agent-visualizer')!;
     expect(root).toHaveAttribute('data-state', 'thinking');
-    expect(container.querySelectorAll('.swalvo-agent-visualizer__bar')).toHaveLength(3);
+    expect(container.querySelectorAll('.livqeno-agent-visualizer__bar')).toHaveLength(3);
     expect(screen.getByRole('status')).toHaveTextContent('agent-agt_1 · Thinking');
     act(() => {
       agent.agentState = 'speaking';
@@ -160,25 +160,25 @@ describe('<VideoConference captions>', () => {
   it('adds a Captions toggle and overlay only when asked', async () => {
     const { container, unmount } = await renderInRoom(<VideoConference />, videoRoom());
     expect(screen.queryByRole('button', { name: 'Captions' })).toBeNull();
-    expect(container.querySelector('.swalvo-captions')).toBeNull();
+    expect(container.querySelector('.livqeno-captions')).toBeNull();
     unmount();
 
     resetFakeRtc();
     const rendered = await renderInRoom(<VideoConference captions />, videoRoom());
     const toggle = screen.getByRole('button', { name: 'Captions' });
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(rendered.container.querySelector('.swalvo-video-conference__captions')).not.toBeNull();
+    expect(rendered.container.querySelector('.livqeno-video-conference__captions')).not.toBeNull();
     act(() => rendered.room.emit('transcriptionSegment', seg({ final: true })));
-    expect(rendered.container.querySelector('.swalvo-captions__line')).toHaveTextContent('alice: hello');
+    expect(rendered.container.querySelector('.livqeno-captions__line')).toHaveTextContent('alice: hello');
 
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    expect(rendered.container.querySelector('.swalvo-captions')).toBeNull();
+    expect(rendered.container.querySelector('.livqeno-captions')).toBeNull();
   });
 
   it('can start with captions off', async () => {
     const { container } = await renderInRoom(<VideoConference captions={{ defaultEnabled: false }} />, videoRoom());
     expect(screen.getByRole('button', { name: 'Captions' })).toHaveAttribute('aria-pressed', 'false');
-    expect(container.querySelector('.swalvo-captions')).toBeNull();
+    expect(container.querySelector('.livqeno-captions')).toBeNull();
   });
 });

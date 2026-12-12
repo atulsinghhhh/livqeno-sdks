@@ -8,13 +8,13 @@ import {
   type ConnectionTestReport,
   type ConnectionTestStage,
   type DeviceInfo,
-} from '@swalvo/rtc';
+} from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import { CameraIcon, CameraOffIcon, MicIcon, MicOffIcon } from './icons';
 import { initialsOf, type LocalUserChoices } from './types';
 import { useAudioLevel, useDeviceList } from './video-hooks';
 
-// legacy: kept so choices saved before the Swalvo rename are still found.
+// legacy: kept so choices saved before the Livqeno rename are still found.
 const STORAGE_KEY = 'raven-user-choices';
 
 const DEFAULT_CHOICES: LocalUserChoices = {
@@ -116,12 +116,12 @@ export interface PreJoinProps {
 /**
  * The lobby before a call: camera preview, a live microphone level, device
  * pickers, a name field, and an optional network test. Works outside
- * `<SwalvoRoom>` — it needs no room, only the browser's media devices.
+ * `<LivqenoRoom>` — it needs no room, only the browser's media devices.
  *
  * ```tsx
  * const [choices, setChoices] = useState<LocalUserChoices>();
  * return choices
- *   ? <SwalvoRoom {...grant}><VideoConference userChoices={choices} /></SwalvoRoom>
+ *   ? <LivqenoRoom {...grant}><VideoConference userChoices={choices} /></LivqenoRoom>
  *   : <PreJoin onSubmit={setChoices} />;
  * ```
  */
@@ -197,41 +197,41 @@ export function PreJoin({
   const meter = Math.round(level * 100);
 
   return (
-    <form className={cx('swalvo-video', 'swalvo-prejoin', className)} onSubmit={submit} aria-label="Join call">
-      <div className="swalvo-prejoin__preview" data-video-muted={!video.track || undefined}>
+    <form className={cx('livqeno-video', 'livqeno-prejoin', className)} onSubmit={submit} aria-label="Join call">
+      <div className="livqeno-prejoin__preview" data-video-muted={!video.track || undefined}>
         {video.track ? (
           <video
             ref={videoRef}
-            className="swalvo-prejoin__video"
+            className="livqeno-prejoin__video"
             autoPlay
             playsInline
             muted
             style={{ transform: 'scaleX(-1)' }}
           />
         ) : (
-          <div className="swalvo-participant-tile__placeholder" aria-hidden="true">
-            <span className="swalvo-avatar">{initialsOf(choices.username || '?')}</span>
+          <div className="livqeno-participant-tile__placeholder" aria-hidden="true">
+            <span className="livqeno-avatar">{initialsOf(choices.username || '?')}</span>
           </div>
         )}
         {video.error ? (
-          <p className="swalvo-prejoin__error" role="alert">
+          <p className="livqeno-prejoin__error" role="alert">
             {mediaErrorMessage(video.error, 'camera')}
           </p>
         ) : null}
       </div>
 
-      <div className="swalvo-prejoin__controls">
-        <div className="swalvo-prejoin__row">
+      <div className="livqeno-prejoin__controls">
+        <div className="livqeno-prejoin__row">
           <button
             type="button"
-            className="swalvo-button swalvo-track-toggle"
+            className="livqeno-button livqeno-track-toggle"
             data-source="microphone"
             data-enabled={choices.audioEnabled || undefined}
             aria-pressed={choices.audioEnabled}
             onClick={() => update({ audioEnabled: !choices.audioEnabled })}
           >
             {choices.audioEnabled ? <MicIcon /> : <MicOffIcon />}
-            <span className="swalvo-button__label">Microphone</span>
+            <span className="livqeno-button__label">Microphone</span>
           </button>
           <DeviceSelect
             id={ids.mic}
@@ -242,7 +242,7 @@ export function PreJoin({
           />
         </div>
         <div
-          className="swalvo-audio-meter"
+          className="livqeno-audio-meter"
           role="meter"
           aria-label="Microphone level"
           aria-valuemin={0}
@@ -250,25 +250,25 @@ export function PreJoin({
           aria-valuenow={meter}
           data-active={(choices.audioEnabled && !!audio.track) || undefined}
         >
-          <span className="swalvo-audio-meter__fill" style={{ transform: `scaleX(${level})` }} />
+          <span className="livqeno-audio-meter__fill" style={{ transform: `scaleX(${level})` }} />
         </div>
         {audio.error ? (
-          <p className="swalvo-prejoin__error" role="alert">
+          <p className="livqeno-prejoin__error" role="alert">
             {mediaErrorMessage(audio.error, 'microphone')}
           </p>
         ) : null}
 
-        <div className="swalvo-prejoin__row">
+        <div className="livqeno-prejoin__row">
           <button
             type="button"
-            className="swalvo-button swalvo-track-toggle"
+            className="livqeno-button livqeno-track-toggle"
             data-source="camera"
             data-enabled={choices.videoEnabled || undefined}
             aria-pressed={choices.videoEnabled}
             onClick={() => update({ videoEnabled: !choices.videoEnabled })}
           >
             {choices.videoEnabled ? <CameraIcon /> : <CameraOffIcon />}
-            <span className="swalvo-button__label">Camera</span>
+            <span className="livqeno-button__label">Camera</span>
           </button>
           <DeviceSelect
             id={ids.camera}
@@ -280,13 +280,13 @@ export function PreJoin({
         </div>
 
         {showUsername && (
-          <div className="swalvo-prejoin__field">
-            <label htmlFor={ids.name} className="swalvo-label">
+          <div className="livqeno-prejoin__field">
+            <label htmlFor={ids.name} className="livqeno-label">
               {usernameLabel}
             </label>
             <input
               id={ids.name}
-              className="swalvo-input"
+              className="livqeno-input"
               value={choices.username}
               autoComplete="name"
               onChange={(e) => update({ username: e.target.value })}
@@ -294,7 +294,7 @@ export function PreJoin({
           </div>
         )}
 
-        <button type="submit" className="swalvo-button swalvo-prejoin__join" data-variant="primary" disabled={!valid}>
+        <button type="submit" className="livqeno-button livqeno-prejoin__join" data-variant="primary" disabled={!valid}>
           {joinLabel}
         </button>
 
@@ -326,13 +326,13 @@ function DeviceSelect({
   onChange: (deviceId: string) => void;
 }) {
   return (
-    <div className="swalvo-prejoin__field" data-inline>
-      <label htmlFor={id} className="swalvo-label swalvo-visually-hidden">
+    <div className="livqeno-prejoin__field" data-inline>
+      <label htmlFor={id} className="livqeno-label livqeno-visually-hidden">
         {label} device
       </label>
       <select
         id={id}
-        className="swalvo-select"
+        className="livqeno-select"
         value={devices.some((d) => d.deviceId === value) ? value : ''}
         disabled={devices.length === 0}
         onChange={(e) => onChange(e.target.value)}
@@ -367,7 +367,7 @@ const STATUS_LABELS: Record<CheckStatus, string> = { passed: 'Passed', failed: '
 
 function Status({ status }: { status: CheckStatus }) {
   return (
-    <span className="swalvo-status" data-status={status}>
+    <span className="livqeno-status" data-status={status}>
       {STATUS_LABELS[status]}
     </span>
   );
@@ -421,10 +421,10 @@ function ConnectionTest({ options }: { options: NonNullable<PreJoinProps['connec
   };
 
   return (
-    <section className="swalvo-connection-test" aria-label="Connection test">
+    <section className="livqeno-connection-test" aria-label="Connection test">
       <button
         type="button"
-        className="swalvo-button swalvo-connection-test__run"
+        className="livqeno-button livqeno-connection-test__run"
         aria-busy={running || undefined}
         data-pending={running || undefined}
         onClick={() => {
@@ -433,42 +433,42 @@ function ConnectionTest({ options }: { options: NonNullable<PreJoinProps['connec
       >
         {running ? 'Testing…' : report ? 'Test again' : 'Test connection'}
       </button>
-      <div aria-live="polite" className="swalvo-connection-test__live">
+      <div aria-live="polite" className="livqeno-connection-test__live">
         {running && (
-          <p className="swalvo-connection-test__stage">
-            <span className="swalvo-spinner" aria-hidden="true" /> {stage ? STAGE_LABELS[stage] : 'Starting…'}
+          <p className="livqeno-connection-test__stage">
+            <span className="livqeno-spinner" aria-hidden="true" /> {stage ? STAGE_LABELS[stage] : 'Starting…'}
           </p>
         )}
         {error && (
-          <p className="swalvo-prejoin__error" role="alert">
+          <p className="livqeno-prejoin__error" role="alert">
             Connection test failed: {error}
           </p>
         )}
         {report && (
-          <div className="swalvo-connection-test__results" data-ok={report.ok || undefined}>
-            <p className="swalvo-connection-test__summary">
+          <div className="livqeno-connection-test__results" data-ok={report.ok || undefined}>
+            <p className="livqeno-connection-test__summary">
               {report.ok ? 'Your device can join calls.' : "Your device can't connect to calls right now."}
             </p>
-            <dl className="swalvo-connection-test__checks">
+            <dl className="livqeno-connection-test__checks">
               <dt>Camera</dt>
               <dd>
                 <Status status={report.camera.status} />
                 {report.camera.message && (
-                  <span className="swalvo-connection-test__detail"> {report.camera.message}</span>
+                  <span className="livqeno-connection-test__detail"> {report.camera.message}</span>
                 )}
               </dd>
               <dt>Microphone</dt>
               <dd>
                 <Status status={report.microphone.status} />
                 {report.microphone.message && (
-                  <span className="swalvo-connection-test__detail"> {report.microphone.message}</span>
+                  <span className="livqeno-connection-test__detail"> {report.microphone.message}</span>
                 )}
               </dd>
               <dt>Server</dt>
               <dd>
                 <Status status={report.signaling.status} />
                 {report.signaling.durationMs !== undefined && (
-                  <span className="swalvo-connection-test__detail"> {Math.round(report.signaling.durationMs)} ms</span>
+                  <span className="livqeno-connection-test__detail"> {Math.round(report.signaling.durationMs)} ms</span>
                 )}
               </dd>
               <dt>Media</dt>
@@ -478,7 +478,7 @@ function ConnectionTest({ options }: { options: NonNullable<PreJoinProps['connec
               <dt>Route</dt>
               <dd>{routeLabel(report)}</dd>
               <dt>Relay (UDP / TCP / TLS)</dt>
-              <dd className="swalvo-connection-test__turn">
+              <dd className="livqeno-connection-test__turn">
                 <Status status={report.turn.udp} /> <Status status={report.turn.tcp} />{' '}
                 <Status status={report.turn.tls} />
               </dd>
@@ -492,7 +492,7 @@ function ConnectionTest({ options }: { options: NonNullable<PreJoinProps['connec
               <dd>{fmt(report.network.upstreamKbps, 'kbps')}</dd>
             </dl>
             {report.issues.length > 0 && (
-              <ul className="swalvo-connection-test__issues">
+              <ul className="livqeno-connection-test__issues">
                 {report.issues.map((issue) => (
                   <li key={issue.code} data-severity={issue.severity}>
                     {issue.message}

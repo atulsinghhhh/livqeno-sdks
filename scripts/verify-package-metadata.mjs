@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packagesDir = join(repoRoot, 'packages');
 
-const EXPECTED_REPO_URL = 'github.com/atulsinghhhh/swalvo-sdks';
+const EXPECTED_REPO_URL = 'github.com/atulsinghhhh/livqeno-sdks';
 const PREPUBLISH_GUARD = 'node ../../scripts/assert-publish-safe.mjs';
 
 /** @type {{pkg: string, problem: string}[]} */
@@ -91,7 +91,7 @@ for (const dir of dirs) {
   // --- unpublishable dependency ranges ------------------------------------
   // `workspace:*` is rewritten to a concrete version by pnpm at pack time —
   // and ONLY by pnpm. This check used to wave it through on that basis,
-  // which is how @swalvo/rtc@0.1.0 and @swalvo/live@0.1.0 reached
+  // which is how @livqeno/rtc@0.1.0 and @livqeno/live@0.1.0 reached
   // the registry with a `"workspace:*"` sibling dependency intact, public
   // and completely uninstallable. A manifest range is not evidence of what
   // ends up in the tarball, so the real assertion now lives in

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
-import type { DeviceKind, Room } from '@swalvo/rtc';
+import type { DeviceKind, Room } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
 import {
   CameraIcon,
@@ -61,7 +61,7 @@ export function TrackToggle({
     <button
       type="button"
       {...rest}
-      className={cx('swalvo-button', 'swalvo-track-toggle', className)}
+      className={cx('livqeno-button', 'livqeno-track-toggle', className)}
       data-source={source}
       data-enabled={enabled || undefined}
       data-pending={pending || undefined}
@@ -75,7 +75,7 @@ export function TrackToggle({
       }}
     >
       {toggleIcon(source, enabled)}
-      {showLabel && <span className="swalvo-button__label">{children ?? label}</span>}
+      {showLabel && <span className="livqeno-button__label">{children ?? label}</span>}
     </button>
   );
 }
@@ -100,12 +100,12 @@ export function DisconnectButton({
     <button
       {...rest}
       {...buttonProps}
-      className={cx('swalvo-button', 'swalvo-disconnect-button', className)}
+      className={cx('livqeno-button', 'livqeno-disconnect-button', className)}
       data-variant="danger"
       aria-label={showLabel ? undefined : 'Leave'}
     >
       <LeaveIcon />
-      {showLabel && <span className="swalvo-button__label">{children ?? 'Leave'}</span>}
+      {showLabel && <span className="livqeno-button__label">{children ?? 'Leave'}</span>}
     </button>
   );
 }
@@ -122,14 +122,14 @@ export function ChatToggle({ showLabel = true, className, children, ...rest }: C
     <button
       type="button"
       {...rest}
-      className={cx('swalvo-button', 'swalvo-chat-toggle', className)}
+      className={cx('livqeno-button', 'livqeno-chat-toggle', className)}
       data-enabled={chat.open || undefined}
       aria-pressed={chat.open}
       aria-label={showLabel ? undefined : 'Chat'}
       onClick={chat.toggle}
     >
       <ChatIcon />
-      {showLabel && <span className="swalvo-button__label">{children ?? 'Chat'}</span>}
+      {showLabel && <span className="livqeno-button__label">{children ?? 'Chat'}</span>}
     </button>
   );
 }
@@ -205,12 +205,12 @@ export function ControlBar({
       role="toolbar"
       aria-label="Call controls"
       {...rest}
-      className={cx('swalvo-control-bar', className)}
+      className={cx('livqeno-control-bar', className)}
       data-variation={variation}
       onKeyDown={handleKeyDown}
     >
       {show.microphone && (
-        <div className="swalvo-button-group">
+        <div className="livqeno-button-group">
           <TrackToggle
             source="microphone"
             showLabel={showLabel}
@@ -227,7 +227,7 @@ export function ControlBar({
         </div>
       )}
       {show.camera && (
-        <div className="swalvo-button-group">
+        <div className="livqeno-button-group">
           <TrackToggle
             source="camera"
             showLabel={showLabel}

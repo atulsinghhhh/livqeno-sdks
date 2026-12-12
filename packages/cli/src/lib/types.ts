@@ -229,7 +229,7 @@ export interface ProjectDiagnostics {
 // Worth noticing what these carry and what they don't: activity metadata,
 // never message text. The CLI reads the same dashboard-facing endpoints the
 // web dashboard does, and those pointedly don't return message contents
-// (docs/security/chat.md#privacy). A `swalvo chat` command that dumped
+// (docs/security/chat.md#privacy). A `livqeno chat` command that dumped
 // customers' messages into a terminal would be the wrong tool entirely.
 // ---------------------------------------------------------------------------
 

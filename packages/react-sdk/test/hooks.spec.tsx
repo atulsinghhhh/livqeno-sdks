@@ -1,16 +1,16 @@
-jest.mock('@swalvo/rtc', () => require('./helpers/fake-rtc-client'));
+jest.mock('@livqeno/rtc', () => require('./helpers/fake-rtc-client'));
 
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { FakeParticipant, FakeRoom, lastClient, resetFakeRtc } from './helpers/fake-rtc-client';
-import { SwalvoRoom } from '../src/swalvo-room';
+import { LivqenoRoom } from '../src/livqeno-room';
 import { useCamera, useMicrophone, useParticipants, useRemoteParticipants } from '../src/hooks';
 
 async function renderJoined(children: React.ReactNode) {
   const room = new FakeRoom('room-1');
   render(
-    <SwalvoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
+    <LivqenoRoom token="t" endpoint="wss://rtc.example.com" room="room-1">
       {children}
-    </SwalvoRoom>,
+    </LivqenoRoom>,
   );
   await act(async () => {
     lastClient().pendingJoin.resolve(room);

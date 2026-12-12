@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { CaptionStore } from '@swalvo/rtc';
+import { CaptionStore } from '@livqeno/rtc';
 import type {
   AgentState,
   CaptionSnapshot,
@@ -19,18 +19,18 @@ import type {
   TrackSubscriptionState,
   TranscriptionSegment,
   TranscriptionState,
-} from '@swalvo/rtc';
-import { SwalvoStoreContext, useSwalvoStore } from './context';
-import type { SwalvoConnectionState, SwalvoSnapshot } from './store';
+} from '@livqeno/rtc';
+import { LivqenoStoreContext, useLivqenoStore } from './context';
+import type { LivqenoConnectionState, LivqenoSnapshot } from './store';
 
 /** The full snapshot plus `join` and `leave`. Use the narrower hooks below where you can, and avoid re-rendering on unrelated changes. */
-export interface UseSwalvoResult extends SwalvoSnapshot {
+export interface UseLivqenoResult extends LivqenoSnapshot {
   join(roomId: string): Promise<void>;
   leave(): Promise<void>;
 }
 
-export function useSwalvo(): UseSwalvoResult {
-  const store = useSwalvoStore();
+export function useLivqeno(): UseLivqenoResult {
+  const store = useLivqenoStore();
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
   return useMemo(
     () => ({ ...snapshot, join: store.join.bind(store), leave: store.leave.bind(store) }),
@@ -39,28 +39,28 @@ export function useSwalvo(): UseSwalvoResult {
 }
 
 export function useRoom(): Room | undefined {
-  const store = useSwalvoStore();
+  const store = useLivqenoStore();
   return useSyncExternalStore(store.subscribe, () => store.getSnapshot().room);
 }
 
 /** @internal Exposed mostly so `examples/` and advanced integrations can reach the raw client before a room exists. */
-export function useSwalvoClient(): RTCClient | undefined {
-  const store = useSwalvoStore();
+export function useLivqenoClient(): RTCClient | undefined {
+  const store = useLivqenoStore();
   return useSyncExternalStore(store.subscribe, () => store.getSnapshot().client);
 }
 
-export function useConnectionState(): SwalvoConnectionState {
-  const store = useSwalvoStore();
+export function useConnectionState(): LivqenoConnectionState {
+  const store = useLivqenoStore();
   return useSyncExternalStore(store.subscribe, () => store.getSnapshot().connectionState);
 }
 
 export function useLocalParticipant() {
-  const store = useSwalvoStore();
+  const store = useLivqenoStore();
   return useSyncExternalStore(store.subscribe, () => store.getSnapshot().localParticipant);
 }
 
 export function useRemoteParticipants() {
-  const store = useSwalvoStore();
+  const store = useLivqenoStore();
   return useSyncExternalStore(store.subscribe, () => store.getSnapshot().remoteParticipants);
 }
 
@@ -71,8 +71,8 @@ export function useParticipants(): (LocalParticipant | RemoteParticipant)[] {
   return useMemo(() => (local ? [local, ...remote] : [...remote]), [local, remote]);
 }
 
-export function useSwalvoError(): RTCError | undefined {
-  const store = useSwalvoStore();
+export function useLivqenoError(): RTCError | undefined {
+  const store = useLivqenoStore();
   return useSyncExternalStore(store.subscribe, () => store.getSnapshot().error);
 }
 
@@ -135,15 +135,15 @@ export function useMicrophone(): LocalMediaControl {
 // state (docs/architecture/phase2-media-contracts.md §2–§4).
 //
 // The participant- and track-level hooks read straight off the object they
-// are given, so they work inside or outside <SwalvoRoom>. Each subscribes to
+// are given, so they work inside or outside <LivqenoRoom>. Each subscribes to
 // exactly the one event that can change its answer, which is what keeps a
 // 25-tile grid from re-rendering every tile on every speaker update.
 // ---------------------------------------------------------------------------
 
-/** The room from context when there is one; never throws outside `<SwalvoRoom>`. */
+/** The room from context when there is one; never throws outside `<LivqenoRoom>`. */
 /** @internal Shared with the video UI kit; not part of the public barrel. */
 export function useOptionalRoom(): Room | undefined {
-  const store = useContext(SwalvoStoreContext);
+  const store = useContext(LivqenoStoreContext);
   const subscribe = useCallback((listener: () => void) => (store ? store.subscribe(listener) : () => {}), [store]);
   return useSyncExternalStore(subscribe, () => store?.getSnapshot().room);
 }
@@ -217,7 +217,7 @@ export interface TrackSubscriptionInfo {
  * Whether the SFU is forwarding `track` to you, and at which layer. Show a
  * "paused — poor connection" overlay on `state === 'paused_bandwidth'`
  * instead of a frozen frame. Needs the room, so either render it inside
- * `<SwalvoRoom>` or pass the room explicitly.
+ * `<LivqenoRoom>` or pass the room explicitly.
  */
 export function useTrackSubscriptionState(track: RemoteTrack | undefined, room?: Room): TrackSubscriptionInfo {
   const contextRoom = useOptionalRoom();
@@ -272,7 +272,7 @@ export interface UseTranscriptionOptions {
   participant?: Participant;
   /** How many final segments to keep. Default 100. */
   maxSegments?: number;
-  /** Defaults to the room from `<SwalvoRoom>`. */
+  /** Defaults to the room from `<LivqenoRoom>`. */
   room?: Room;
 }
 

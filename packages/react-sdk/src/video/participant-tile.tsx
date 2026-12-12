@@ -1,9 +1,9 @@
 'use client';
 
 import type { HTMLAttributes, ReactNode } from 'react';
-import type { RemoteTrack, Room } from '@swalvo/rtc';
+import type { RemoteTrack, Room } from '@livqeno/rtc';
 import { cx } from '../chat/ui/cx';
-import { SwalvoVideo } from '../components';
+import { LivqenoVideo } from '../components';
 import { useE2EEState, useIsSpeaking, useOptionalRoom, useTrackSubscriptionState } from '../hooks';
 import { ConnectionQualityIndicator } from './connection-quality-indicator';
 import { LockIcon, MicOffIcon, PinIcon, WarningIcon } from './icons';
@@ -23,7 +23,7 @@ export interface ParticipantTileProps extends Omit<HTMLAttributes<HTMLDivElement
   mirrorLocalCamera?: boolean;
   /** Extra content rendered over the tile, e.g. a hand-raise badge. */
   children?: ReactNode;
-  /** Use this room instead of the one from `<SwalvoRoom>`. */
+  /** Use this room instead of the one from `<LivqenoRoom>`. */
   room?: Room;
 }
 
@@ -80,7 +80,7 @@ export function ParticipantTile({
   return (
     <div
       {...rest}
-      className={cx('swalvo-participant-tile', className)}
+      className={cx('livqeno-participant-tile', className)}
       role="group"
       aria-label={tileLabel}
       data-participant={participant.identity}
@@ -94,30 +94,30 @@ export function ParticipantTile({
       data-e2ee={e2ee ?? (encrypted ? 'ok' : undefined)}
     >
       {showVideo ? (
-        <SwalvoVideo
+        <LivqenoVideo
           track={track}
           muted
-          className="swalvo-participant-tile__video"
+          className="livqeno-participant-tile__video"
           data-mirrored={mirrored || undefined}
           data-fit={isScreen ? 'contain' : 'cover'}
           style={mirrored ? { transform: 'scaleX(-1)' } : undefined}
         />
       ) : (
-        <div className="swalvo-participant-tile__placeholder" aria-hidden="true">
-          <span className="swalvo-avatar">{initialsOf(textName)}</span>
+        <div className="livqeno-participant-tile__placeholder" aria-hidden="true">
+          <span className="livqeno-avatar">{initialsOf(textName)}</span>
         </div>
       )}
 
       {paused && (
-        <div className="swalvo-participant-tile__notice" role="status">
+        <div className="livqeno-participant-tile__notice" role="status">
           Video paused to save bandwidth
         </div>
       )}
 
-      <div className="swalvo-participant-tile__meta">
+      <div className="livqeno-participant-tile__meta">
         {!isScreen && audioMuted && (
           <span
-            className="swalvo-participant-tile__muted"
+            className="livqeno-participant-tile__muted"
             role="img"
             aria-label="Microphone off"
             title="Microphone off"
@@ -125,14 +125,14 @@ export function ParticipantTile({
             <MicOffIcon width={14} height={14} />
           </span>
         )}
-        <span className="swalvo-participant-tile__name">
+        <span className="livqeno-participant-tile__name">
           {displayName}
-          {isLocal && <span className="swalvo-participant-tile__you"> (you)</span>}
-          {isScreen && <span className="swalvo-participant-tile__source">, screen</span>}
+          {isLocal && <span className="livqeno-participant-tile__you"> (you)</span>}
+          {isScreen && <span className="livqeno-participant-tile__source">, screen</span>}
         </span>
         {encrypted && !e2eeFailed && (
           <span
-            className="swalvo-e2ee-badge"
+            className="livqeno-e2ee-badge"
             data-state="ok"
             role="img"
             aria-label="End-to-end encrypted"
@@ -143,7 +143,7 @@ export function ParticipantTile({
         )}
         {e2eeFailed && (
           <span
-            className="swalvo-e2ee-badge"
+            className="livqeno-e2ee-badge"
             data-state={e2ee}
             role="img"
             aria-label={isLocal ? 'Encryption failed' : "Can't decrypt this participant's media"}
@@ -158,7 +158,7 @@ export function ParticipantTile({
       {showPinButton && layout && (
         <button
           type="button"
-          className="swalvo-participant-tile__pin swalvo-button"
+          className="livqeno-participant-tile__pin livqeno-button"
           data-variant="ghost"
           aria-pressed={pinned}
           aria-label={`Pin ${textName}`}

@@ -1,9 +1,9 @@
-import type { SwalvoHttpClient } from '../http-client';
+import type { LivqenoHttpClient } from '../http-client';
 import type { ConnectionDetail, ConnectionSummary, ListConnectionsParams } from '../types';
 
 /** Real event-sourced RTC connection data (Phase 9 observability), read from your backend. */
 export class ConnectionsResource {
-  constructor(private readonly http: SwalvoHttpClient) {}
+  constructor(private readonly http: LivqenoHttpClient) {}
 
   list(params: ListConnectionsParams = {}): Promise<ConnectionSummary[]> {
     return this.http.request<ConnectionSummary[]>('/v1/connections', {

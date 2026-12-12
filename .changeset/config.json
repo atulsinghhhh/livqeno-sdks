@@ -3,7 +3,7 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "atulsinghhhh/swalvo-sdks"
+      "repo": "atulsinghhhh/livqeno-sdks"
     }
   ],
   "commit": false,

@@ -1,4 +1,4 @@
-import { SwalvoChatStore } from '../src/chat/chat-store';
+import { LivqenoChatStore } from '../src/chat/chat-store';
 
 /**
  * Drives the store against a hand-rolled fake `ChatClient`.
@@ -82,14 +82,14 @@ function message(id: string, overrides: Record<string, unknown> = {}) {
 
 /** Wires a store to a fake client, going round createChatClient. */
 async function connectedStore(client: FakeChatClient) {
-  const store = new SwalvoChatStore();
+  const store = new LivqenoChatStore();
   (store as unknown as { client: unknown }).client = client;
   (store as unknown as { patch: (p: unknown) => void }).patch({ client, userId: client.userId });
   await store.connect('conv_1');
   return store;
 }
 
-describe('SwalvoChatStore', () => {
+describe('LivqenoChatStore', () => {
   it('loads history oldest-first, which is render order', async () => {
     const client = new FakeChatClient();
     // The API returns newest-first.
@@ -245,7 +245,7 @@ describe('SwalvoChatStore', () => {
       const client = new FakeChatClient();
       client.page = { data: [message('msg_1')], nextCursor: null, hasMore: false };
       const connectSpy = jest.spyOn(client, 'connect');
-      const store = new SwalvoChatStore();
+      const store = new LivqenoChatStore();
 
       await store.attachExisting(client as never, 'conv_1');
 
@@ -258,7 +258,7 @@ describe('SwalvoChatStore', () => {
 
     it('reacts to events on the adopted client, same as a client from connect()', async () => {
       const client = new FakeChatClient();
-      const store = new SwalvoChatStore();
+      const store = new LivqenoChatStore();
       await store.attachExisting(client as never, 'conv_1');
 
       client.emit('message', message('msg_1'));
@@ -271,7 +271,7 @@ describe('SwalvoChatStore', () => {
     it('unsubscribes from client events without calling client.disconnect()', async () => {
       const client = new FakeChatClient();
       const disconnectSpy = jest.spyOn(client, 'disconnect');
-      const store = new SwalvoChatStore();
+      const store = new LivqenoChatStore();
       await store.attachExisting(client as never, 'conv_1');
 
       store.detachExisting();

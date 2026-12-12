@@ -1,18 +1,18 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import {
-  SwalvoPermissionError,
+  LivqenoPermissionError,
   toPermissionError,
-  type SwalvoPermissionKind,
-  type SwalvoPermissionStatus,
+  type LivqenoPermissionKind,
+  type LivqenoPermissionStatus,
 } from './errors';
 
 export interface PermissionResult {
-  camera: SwalvoPermissionStatus;
-  microphone: SwalvoPermissionStatus;
+  camera: LivqenoPermissionStatus;
+  microphone: LivqenoPermissionStatus;
 }
 
 const ANDROID_PERMISSION: Record<
-  SwalvoPermissionKind,
+  LivqenoPermissionKind,
   'android.permission.CAMERA' | 'android.permission.RECORD_AUDIO'
 > = {
   camera: 'android.permission.CAMERA',
@@ -75,7 +75,7 @@ export const permissions = {
    *
    * Call it as often as you like. Both platforms no-op once granted.
    */
-  async request(kinds: SwalvoPermissionKind[] = ['camera', 'microphone']): Promise<PermissionResult> {
+  async request(kinds: LivqenoPermissionKind[] = ['camera', 'microphone']): Promise<PermissionResult> {
     const result: PermissionResult = { camera: 'unavailable', microphone: 'unavailable' };
 
     if (Platform.OS === 'android') {
@@ -103,24 +103,24 @@ export const permissions = {
   },
 
   /**
-   * Like `request()`, but throws `SwalvoPermissionError` on anything short
+   * Like `request()`, but throws `LivqenoPermissionError` on anything short
    * of a grant. That includes `blocked`, which carries `requiresSettings`
    * so your UI can send the user to Settings instead of prompting again to
    * no effect.
    */
-  async require(kinds: SwalvoPermissionKind[] = ['camera', 'microphone']): Promise<void> {
+  async require(kinds: LivqenoPermissionKind[] = ['camera', 'microphone']): Promise<void> {
     const result = await permissions.request(kinds);
 
     for (const kind of kinds) {
       const status = result[kind];
       if (status !== 'granted' && status !== 'unavailable') {
-        throw new SwalvoPermissionError(kind, status);
+        throw new LivqenoPermissionError(kind, status);
       }
     }
   },
 };
 
-function mapAndroidResult(value: string | undefined): SwalvoPermissionStatus {
+function mapAndroidResult(value: string | undefined): LivqenoPermissionStatus {
   switch (value) {
     case PermissionsAndroid.RESULTS.GRANTED:
       return 'granted';
@@ -133,10 +133,10 @@ function mapAndroidResult(value: string | undefined): SwalvoPermissionStatus {
   }
 }
 
-async function probeIosPermission(kind: SwalvoPermissionKind): Promise<SwalvoPermissionStatus> {
+async function probeIosPermission(kind: LivqenoPermissionKind): Promise<LivqenoPermissionStatus> {
   const mediaDevices = (globalThis as { navigator?: { mediaDevices?: MediaDevices } }).navigator?.mediaDevices;
   if (!mediaDevices?.getUserMedia) {
-    // bootstrapSwalvoNative() hasn't run. That's not a permission problem,
+    // bootstrapLivqenoNative() hasn't run. That's not a permission problem,
     // and reporting one sends the developer down entirely the wrong path.
     return 'unavailable';
   }

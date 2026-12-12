@@ -1,15 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { ChatClient, ChatConnectionState, ChatMessage, PresenceStatus, SwalvoChatError } from '@swalvo/chat';
-import { useSwalvoChatStore } from './chat-context';
-import type { SwalvoChatSnapshot } from './chat-store';
+import type { ChatClient, ChatConnectionState, ChatMessage, PresenceStatus, LivqenoChatError } from '@livqeno/chat';
+import { useLivqenoChatStore } from './chat-context';
+import type { LivqenoChatSnapshot } from './chat-store';
 // Called inside a hook body only, so the import cycle with
 // conversation-hooks.ts is never observed at module-evaluation time.
 import { useRoomTyping } from './conversation-hooks';
 
 /**
- * Chat hooks for `@swalvo/react`.
+ * Chat hooks for `@livqeno/react`.
  *
  * Every hook reads exactly one slice of the store's snapshot, so a
  * component that only renders typing indicators doesn't re-render on every
@@ -19,7 +19,7 @@ import { useRoomTyping } from './conversation-hooks';
  * reach for the rest of the time.
  */
 
-export interface UseChatResult extends SwalvoChatSnapshot {
+export interface UseChatResult extends LivqenoChatSnapshot {
   send(text: string, options?: { replyTo?: string }): Promise<void>;
   loadMore(limit?: number): Promise<void>;
   connect(room: string): Promise<void>;
@@ -28,7 +28,7 @@ export interface UseChatResult extends SwalvoChatSnapshot {
 
 /** The full snapshot plus actions. Use the narrower hooks where you can. */
 export function useChat(): UseChatResult {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 
   return useMemo(
@@ -45,7 +45,7 @@ export function useChat(): UseChatResult {
 
 /** The underlying `ChatClient`, for whatever the hooks don't cover. */
 export function useChatClient(): ChatClient | undefined {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   return useSyncExternalStore(
     store.subscribe,
     () => store.getSnapshot().client,
@@ -54,7 +54,7 @@ export function useChatClient(): ChatClient | undefined {
 }
 
 export function useChatConnectionState(): ChatConnectionState {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   return useSyncExternalStore(
     store.subscribe,
     () => store.getSnapshot().connectionState,
@@ -62,8 +62,8 @@ export function useChatConnectionState(): ChatConnectionState {
   );
 }
 
-export function useChatError(): SwalvoChatError | undefined {
-  const store = useSwalvoChatStore();
+export function useChatError(): LivqenoChatError | undefined {
+  const store = useLivqenoChatStore();
   return useSyncExternalStore(
     store.subscribe,
     () => store.getSnapshot().error,
@@ -82,7 +82,7 @@ export interface UseMessagesResult {
 
 /** The message list, plus the two things anyone does with it: send, and page back. */
 export function useMessages(): UseMessagesResult {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   const messages = useSyncExternalStore(
     store.subscribe,
     () => store.getSnapshot().messages,
@@ -104,7 +104,7 @@ export function useMessages(): UseMessagesResult {
 
 /** Who's present, as `{ userId: status }`. Ephemeral; never durable state. */
 export function usePresence(): Record<string, PresenceStatus> {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   return useSyncExternalStore(
     store.subscribe,
     () => store.getSnapshot().presence,
@@ -130,7 +130,7 @@ export interface UseTypingResult {
  * is what a multi-conversation UI (or `<MessageComposer room>`) needs.
  */
 export function useTyping(room?: string): UseTypingResult {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   const client = useChatClient();
   const providerTyping = useSyncExternalStore(
     store.subscribe,
@@ -184,13 +184,13 @@ export interface UseReactionsResult {
   remove(messageId: string, emoji: string): Promise<void>;
   /** Set while a reaction call is in flight, for disabling a button. */
   pending: boolean;
-  error?: SwalvoChatError;
+  error?: LivqenoChatError;
 }
 
 export function useReactions(): UseReactionsResult {
   const client = useChatClient();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<SwalvoChatError>();
+  const [error, setError] = useState<LivqenoChatError>();
 
   const run = useCallback(
     async (action: () => Promise<unknown>) => {
@@ -200,7 +200,7 @@ export function useReactions(): UseReactionsResult {
       try {
         await action();
       } catch (err) {
-        setError(err as SwalvoChatError);
+        setError(err as LivqenoChatError);
       } finally {
         setPending(false);
       }
@@ -225,7 +225,7 @@ export interface UseReadReceiptsResult {
 }
 
 export function useReadReceipts(): UseReadReceiptsResult {
-  const store = useSwalvoChatStore();
+  const store = useLivqenoChatStore();
   const client = useChatClient();
   const receipts = useSyncExternalStore(
     store.subscribe,

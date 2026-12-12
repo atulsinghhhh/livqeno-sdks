@@ -1,4 +1,4 @@
-import { __resetBootstrapForTests, bootstrapSwalvoNative } from '../src/internal/bootstrap';
+import { __resetBootstrapForTests, bootstrapLivqenoNative } from '../src/internal/bootstrap';
 import { __calls, __resetCalls } from './mocks/react-native-webrtc';
 
 beforeEach(() => {
@@ -6,16 +6,16 @@ beforeEach(() => {
   __resetCalls();
 });
 
-describe('bootstrapSwalvoNative', () => {
+describe('bootstrapLivqenoNative', () => {
   it('registers the WebRTC globals', () => {
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
     expect(__calls.registerGlobals).toBe(1);
   });
 
   it('registers exactly once however many times it is called', () => {
-    bootstrapSwalvoNative();
-    bootstrapSwalvoNative();
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
+    bootstrapLivqenoNative();
+    bootstrapLivqenoNative();
 
     // Register twice and you replace globals that live objects are already
     // holding references to. The kind of fault that only shows up on a
@@ -50,16 +50,16 @@ describe('base64 polyfill', () => {
     delete globalRef.atob;
     delete globalRef.btoa;
 
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
 
     expect(typeof globalRef.atob).toBe('function');
     expect(typeof globalRef.btoa).toBe('function');
   });
 
-  it('round-trips, so @swalvo/chat can decode a token payload', () => {
+  it('round-trips, so @livqeno/chat can decode a token payload', () => {
     delete globalRef.atob;
     delete globalRef.btoa;
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
 
     const payload = JSON.stringify({ sub: 'alice', pid: 'project_1', exp: 1787058553 });
     const encoded = globalRef.btoa!(payload);
@@ -70,7 +70,7 @@ describe('base64 polyfill', () => {
 
   it('decodes unpadded base64url-style input, which is what a JWT segment is', () => {
     delete globalRef.atob;
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
 
     // A JWT payload segment turns up with its '=' padding stripped.
     expect(globalRef.atob!('YWJjZA')).toBe('abcd');
@@ -81,7 +81,7 @@ describe('base64 polyfill', () => {
     const existing = jest.fn(() => 'untouched');
     globalRef.atob = existing as unknown as typeof globalRef.atob;
 
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
 
     // Replacing Hermes' native implementation would be slower and might
     // differ in the edge cases, all for nothing.
@@ -90,7 +90,7 @@ describe('base64 polyfill', () => {
 
   it('rejects input that is not base64 instead of returning nonsense', () => {
     delete globalRef.atob;
-    bootstrapSwalvoNative();
+    bootstrapLivqenoNative();
 
     expect(() => globalRef.atob!('not valid !!')).toThrow(/not valid base64/);
   });

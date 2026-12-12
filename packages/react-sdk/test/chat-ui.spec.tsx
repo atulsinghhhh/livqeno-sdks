@@ -15,7 +15,7 @@ import { FakeChatClient, inboxRow, message } from './helpers/fake-chat-client';
 /**
  * The Phase 3 hooks and the UI kit, rendered inside <ChatProvider client>
  * against a fake client. The inbox and moderation state are the real
- * @swalvo/chat classes (see helpers/fake-chat-client.ts).
+ * @livqeno/chat classes (see helpers/fake-chat-client.ts).
  */
 function renderWith(client: FakeChatClient, children: ReactNode) {
   return render(<ChatProvider client={client as never}>{children}</ChatProvider>);
@@ -172,12 +172,12 @@ describe('<MessageList>', () => {
     );
     await settle();
 
-    expect(container.querySelectorAll('.swalvo-message')).toHaveLength(10);
+    expect(container.querySelectorAll('.livqeno-message')).toHaveLength(10);
     expect(screen.getByText('text 29')).toBeTruthy();
     expect(screen.queryByText('text 0')).toBeNull();
 
     fireEvent.click(screen.getByText('Load older messages'));
-    expect(container.querySelectorAll('.swalvo-message')).toHaveLength(20);
+    expect(container.querySelectorAll('.livqeno-message')).toHaveLength(20);
   });
 
   it('shows a failed send with retry and delete buttons that drive the outbox', async () => {
@@ -197,7 +197,7 @@ describe('<MessageList>', () => {
     const { container } = renderWith(client, <MessageList room="conv_1" markReadOnView={false} />);
     await settle();
 
-    const row = container.querySelector('.swalvo-message')!;
+    const row = container.querySelector('.livqeno-message')!;
     expect(row.getAttribute('data-status')).toBe('failed');
     expect(row.getAttribute('data-own')).toBe('true');
     expect(screen.getByText('Blocked by moderation')).toBeTruthy();
@@ -206,7 +206,7 @@ describe('<MessageList>', () => {
       fireEvent.click(screen.getByText('Retry'));
     });
     expect(client.outbox.retry).toHaveBeenCalledWith('cm_f');
-    await waitFor(() => expect(container.querySelector('.swalvo-message')!.getAttribute('data-status')).toBe('sent'));
+    await waitFor(() => expect(container.querySelector('.livqeno-message')!.getAttribute('data-status')).toBe('sent'));
   });
 
   it('renders a link preview card', async () => {

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from swalvo._types import CreateTokenParams, ListConnectionsParams, ListErrorsParams, TokenPermissions
-from swalvo.resources.connections import ConnectionsResource
-from swalvo.resources.errors import ErrorsResource
-from swalvo.resources.projects import ProjectsResource
-from swalvo.resources.rooms import RoomsResource
-from swalvo.resources.tokens import TokensResource
+from livqeno._types import CreateTokenParams, ListConnectionsParams, ListErrorsParams, TokenPermissions
+from livqeno.resources.connections import ConnectionsResource
+from livqeno.resources.errors import ErrorsResource
+from livqeno.resources.projects import ProjectsResource
+from livqeno.resources.rooms import RoomsResource
+from livqeno.resources.tokens import TokensResource
 
 
 def _fake_http(return_value=None):
@@ -26,7 +26,7 @@ def test_projects_get_calls_v1_project() -> None:
     assert project["id"] == "p1"
 
 
-def test_tokens_create_posts_the_swalvo_permission_vocabulary() -> None:
+def test_tokens_create_posts_the_livqeno_permission_vocabulary() -> None:
     http = _fake_http({"token": "t"})
     resource = TokensResource(http)
 

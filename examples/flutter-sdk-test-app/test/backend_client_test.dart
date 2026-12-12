@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:swalvo_sdk_test_app/services/backend_client.dart';
+import 'package:livqeno_sdk_test_app/services/backend_client.dart';
 
 http.Client _fakeClient(Future<http.Response> Function(http.Request request) handler) =>
     MockClient((request) async => handler(request));
@@ -20,7 +20,7 @@ void main() {
         }),
       );
 
-      await client.configure(apiKey: 'rvk_test.secret', swalvoBaseUrl: 'http://localhost:4100');
+      await client.configure(apiKey: 'rvk_test.secret', livqenoBaseUrl: 'http://localhost:4100');
 
       expect(captured!.url.toString(), 'http://backend.test/api/configure');
       final body = jsonDecode(captured!.body) as Map<String, dynamic>;

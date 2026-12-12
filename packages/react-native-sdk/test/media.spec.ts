@@ -7,7 +7,7 @@ import { reportViewVisibility, withdrawView } from '../src/internal/view-visibil
 const configs: Record<string, unknown>[] = [];
 const coreTests: unknown[] = [];
 
-jest.mock('@swalvo/rtc', () => ({
+jest.mock('@livqeno/rtc', () => ({
   createRTCClient: (config: Record<string, unknown>) => {
     configs.push(config);
     return { join: async () => ({}), leave: async () => undefined };
@@ -61,10 +61,10 @@ describe('view visibility', () => {
   });
 });
 
-describe('Swalvo media options', () => {
+describe('Livqeno media options', () => {
   it('hands adaptiveStream and autoSubscribe to the shared core', () => {
-    const { Swalvo } = require('../src/swalvo') as typeof import('../src/swalvo');
-    new Swalvo({ token: 't', endpoint: 'wss://rtc.example', adaptiveStream: false, autoSubscribe: false });
+    const { Livqeno } = require('../src/livqeno') as typeof import('../src/livqeno');
+    new Livqeno({ token: 't', endpoint: 'wss://rtc.example', adaptiveStream: false, autoSubscribe: false });
     expect(configs.at(-1)).toMatchObject({ adaptiveStream: false, autoSubscribe: false });
   });
 

@@ -1,16 +1,16 @@
 {
-  "name": "@swalvo/rtc",
+  "name": "@livqeno/rtc",
   "version": "0.5.0",
-  "description": "Official browser SDK for the Swalvo hosted platform — join a room, publish camera/microphone, subscribe to remote media. Hides SDP/ICE/STUN/TURN/SFU behind a small typed API.",
+  "description": "Official browser SDK for the Livqeno hosted platform — join a room, publish camera/microphone, subscribe to remote media. Hides SDP/ICE/STUN/TURN/SFU behind a small typed API.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atulsinghhhh/swalvo-sdks.git",
+    "url": "git+https://github.com/atulsinghhhh/livqeno-sdks.git",
     "directory": "packages/sdk"
   },
-  "homepage": "https://github.com/atulsinghhhh/swalvo-sdks/tree/main/packages/sdk#readme",
+  "homepage": "https://github.com/atulsinghhhh/livqeno-sdks/tree/main/packages/sdk#readme",
   "bugs": {
-    "url": "https://github.com/atulsinghhhh/swalvo-sdks/issues"
+    "url": "https://github.com/atulsinghhhh/livqeno-sdks/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -42,10 +42,10 @@
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
-    "@types/node": "^22.10.2",
+    "@types/node": "^22.20.7",
     "jest": "^29.7.0",
-    "jest-environment-jsdom": "^30.5.1",
-    "ts-jest": "^29.2.5",
+    "jest-environment-jsdom": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2"
   },
@@ -63,7 +63,7 @@
     }
   },
   "keywords": [
-    "swalvo",
+    "livqeno",
     "webrtc",
     "rtc",
     "video",

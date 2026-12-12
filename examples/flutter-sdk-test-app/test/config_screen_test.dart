@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:swalvo_sdk_test_app/config/app_config.dart';
-import 'package:swalvo_sdk_test_app/screens/config_screen.dart';
-import 'package:swalvo_sdk_test_app/services/backend_client.dart';
-import 'package:swalvo_sdk_test_app/services/diagnostic_log.dart';
+import 'package:livqeno_sdk_test_app/config/app_config.dart';
+import 'package:livqeno_sdk_test_app/screens/config_screen.dart';
+import 'package:livqeno_sdk_test_app/services/backend_client.dart';
+import 'package:livqeno_sdk_test_app/services/diagnostic_log.dart';
 
 Future<void> _pumpConfigScreen(
   WidgetTester tester, {

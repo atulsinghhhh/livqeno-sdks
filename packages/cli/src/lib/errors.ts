@@ -52,12 +52,12 @@ export function notLoggedInError(): CliError {
   return new CliError('auth', 'Not logged in.', {
     // Both paths, because the browser one is no use in CI or a container.
     // Which is precisely where this error tends to turn up.
-    suggestion: 'Run `swalvo login`, or set SWALVO_TOKEN if there is no browser here (CI, containers, SSH)',
+    suggestion: 'Run `livqeno login`, or set LIVQENO_TOKEN if there is no browser here (CI, containers, SSH)',
   });
 }
 
 export function noProjectSelectedError(): CliError {
-  return new CliError('usage', 'No Swalvo project selected.', {
-    suggestion: 'Run `swalvo init` in this directory, or `swalvo projects use <project>`',
+  return new CliError('usage', 'No Livqeno project selected.', {
+    suggestion: 'Run `livqeno init` in this directory, or `livqeno projects use <project>`',
   });
 }

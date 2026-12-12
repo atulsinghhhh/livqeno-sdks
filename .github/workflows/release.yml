@@ -1,6 +1,6 @@
 name: Release
 
-# Changesets-driven release for the eight public @swalvo/* packages.
+# Changesets-driven release for the eight public @livqeno/* packages.
 #
 #   PR carrying a changeset
 #      ↓ merged to main
@@ -113,7 +113,7 @@ jobs:
       #
       # This step used to run `npm publish --dry-run`, which lists the files
       # in the tarball but never validates dependency ranges — so it passed
-      # happily on @swalvo/rtc@0.1.0, whose published manifest still read
+      # happily on @livqeno/rtc@0.1.0, whose published manifest still read
       # a `"workspace:*"` sibling dependency and failed for every installer
       # on earth with EUNSUPPORTEDPROTOCOL.
       - name: Verify packed manifests are installable

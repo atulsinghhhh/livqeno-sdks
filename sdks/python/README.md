@@ -1,8 +1,4 @@
-# swalvo
-
-> **Coming soon.** This SDK is not published to PyPI yet, so `pip install swalvo`
-> will not find it today. Until it ships, use the `@swalvo/server` package for
-> Node.js, or call the HTTP API directly. See <https://docs.livqeno.com>.
+# livqeno
 
 Livqeno's official **Python server SDK** — mint short-lived RTC and chat
 tokens, manage rooms and live streams, and read connection/error
@@ -25,14 +21,14 @@ servers yourself. Learn more: <https://livqeno.com>
 
 ```bash
 # Not on PyPI yet — see docs/releases.md.
-pip install "git+https://github.com/atulsinghhhh/swalvo-sdks.git#subdirectory=sdks/python"
+pip install "git+https://github.com/atulsinghhhh/livqeno-sdks.git#subdirectory=sdks/python"
 ```
 
-Once published: `pip install swalvo`. Import it as `swalvo` —
-`from swalvo import Swalvo`.
+Once published: `pip install livqeno`. Import it as `livqeno` —
+`from livqeno import Livqeno`.
 
-> **Migrating from `livqeno-sdk` / `import raven`?** Install `swalvo` and
-> change `raven` to `swalvo` in your imports. The old `raven` package and
+> **Migrating from `livqeno-sdk` / `import raven`?** Install `livqeno` and
+> change `raven` to `livqeno` in your imports. The old `raven` package and
 > the `Raven`, `AsyncRaven` and `RavenError` names still work as deprecated
 > aliases (importing `raven` emits a `DeprecationWarning`). Error `code`
 > strings such as `RAVEN_NOT_FOUND` are unchanged.
@@ -44,37 +40,37 @@ caller can claim to be anyone.
 
 ```python
 import os
-from swalvo import Swalvo, CreateTokenParams
+from livqeno import Livqeno, CreateTokenParams
 
-swalvo = Swalvo(
-    api_key=os.environ["SWALVO_API_KEY"],
-    base_url=os.environ["SWALVO_API_URL"],  # https://api.livqeno.com
+livqeno = Livqeno(
+    api_key=os.environ["LIVQENO_API_KEY"],
+    base_url=os.environ["LIVQENO_API_URL"],  # https://api.livqeno.com
 )
 
-grant = swalvo.tokens.create(CreateTokenParams(room="room-1", identity="user-42"))
+grant = livqeno.tokens.create(CreateTokenParams(room="room-1", identity="user-42"))
 
 # grant is a TypedDict, keyed exactly as the API returns it:
 #   grant["token"]        short-lived, safe to hand to a browser
-#   grant["endpoint"]     Swalvo's signaling WebSocket
+#   grant["endpoint"]     Livqeno's signaling WebSocket
 #   grant["iceServers"]   never hand-build STUN/TURN config
 #   grant["expiresAt"]
 ```
 
-Hand `grant` to your frontend, which passes it to `@swalvo/rtc`. See
-[docs/sdk.md](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/sdk.md).
+Hand `grant` to your frontend, which passes it to `@livqeno/rtc`. See
+[the SDK overview](https://docs.livqeno.com/sdk).
 
 ## Async
 
 Every resource has an async twin with the same shape.
 
 ```python
-from swalvo import AsyncSwalvo, CreateTokenParams
+from livqeno import AsyncLivqeno, CreateTokenParams
 
-async with AsyncSwalvo(
-    api_key=os.environ["SWALVO_API_KEY"],
-    base_url=os.environ["SWALVO_API_URL"],  # https://api.livqeno.com
-) as swalvo:
-    grant = await swalvo.tokens.create(CreateTokenParams(room="room-1", identity="user-42"))
+async with AsyncLivqeno(
+    api_key=os.environ["LIVQENO_API_KEY"],
+    base_url=os.environ["LIVQENO_API_URL"],  # https://api.livqeno.com
+) as livqeno:
+    grant = await livqeno.tokens.create(CreateTokenParams(room="room-1", identity="user-42"))
 ```
 
 ## Resources
@@ -86,34 +82,34 @@ async with AsyncSwalvo(
 `update_participant_permissions`), changes a participant's metadata and
 attributes (`update_participant`) and sends server data messages
 (`send_data`). Verify webhook deliveries with
-`swalvo.verify_webhook(raw_body, request.headers, secret)` — pass the
+`livqeno.verify_webhook(raw_body, request.headers, secret)` — pass the
 headers mapping (it reads `swalvo-signature`, falling back to the legacy
 `raven-signature`) or a single header value.
 
 ## Errors
 
-Every non-2xx response and every transport failure raises `SwalvoError`,
+Every non-2xx response and every transport failure raises `LivqenoError`,
 carrying the API's error code and HTTP status so you can branch on the
 cause rather than parse a message. It is built only from the parsed error
 body and response metadata, so it can never carry your API key.
 
 ```python
-from swalvo import Swalvo, SwalvoError
+from livqeno import Livqeno, LivqenoError
 
 try:
-    swalvo.rooms.get("no-such-room")
-except SwalvoError as err:
+    livqeno.rooms.get("no-such-room")
+except LivqenoError as err:
     print(err.code, err.status_code, err.request_id)
 ```
 
 Codes are listed in
-[docs/error-codes.md](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/error-codes.md).
+[the error reference](https://docs.livqeno.com/reference/errors).
 
 ## Documentation
 
-- [Python server SDK reference](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/sdk/server/python.md)
-- [Server SDK security model](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/docs/security/server-sdk.md)
-- [Runnable example](https://github.com/atulsinghhhh/swalvo-sdks/tree/main/examples/python-server)
+- [Python server SDK reference](https://docs.livqeno.com/sdk/python)
+- [Server SDK security model](https://docs.livqeno.com/authentication/security)
+- [Runnable example](https://github.com/atulsinghhhh/livqeno-sdks/tree/main/examples/python-server)
 
 ## Development
 
@@ -135,4 +131,4 @@ CI runs all of the above against Python 3.10–3.13 on every pull request
 
 ## License
 
-MIT — see [LICENSE](https://github.com/atulsinghhhh/swalvo-sdks/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/atulsinghhhh/livqeno-sdks/blob/main/LICENSE).
